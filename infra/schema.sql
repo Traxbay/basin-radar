@@ -45,6 +45,14 @@ CREATE TABLE production_monthly (
 );
 CREATE INDEX prod_month_idx ON production_monthly (production_month);
 
+-- State/basin totals from the EIA API (not per well)
+CREATE TABLE IF NOT EXISTS eia_crude_production_monthly (
+    area_code        TEXT NOT NULL,             -- EIA duoarea, e.g. SND = North Dakota
+    production_month DATE NOT NULL,
+    oil_mbbl         NUMERIC(14,2) NOT NULL,    -- thousand barrels produced in the month
+    PRIMARY KEY (area_code, production_month)
+);
+
 -- ---------- Documents & chunks ----------
 CREATE TABLE documents (
     id           BIGSERIAL PRIMARY KEY,

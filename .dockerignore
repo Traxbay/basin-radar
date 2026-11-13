@@ -1,0 +1,10 @@
+# keep secrets, the Windows venv and bulky data out of the image
+.env
+.env.*
+.venv/
+.git/
+data/raw/
+data/processed/
+__pycache__/
+.ruff_cache/
+.pytest_cache/

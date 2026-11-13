@@ -1,0 +1,109 @@
+# api/main.py
+import os
+
+import httpx
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+from sqlalchemy import create_engine, make_url, text
+
+from ingest.regs import embed
+
+load_dotenv()
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
+LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.1:8b")
+
+app = FastAPI(title="Basin Radar", version="0.1.0")
+engine = create_engine(make_url(os.environ["DATABASE_URL"]).set(drivername="postgresql+psycopg"))
+
+
+class AskRequest(BaseModel):
+    question: str = Field(max_length=2000)
+    k: int = Field(5, ge=1, le=20)  # bounded: every chunk goes into the LLM prompt
+
+
+class Citation(BaseModel):
+    n: int  # the [n] the answer cites
+    document_id: int
+    title: str | None
+    source_url: str | None
+    score: float
+    snippet: str
+
+
+class AskResponse(BaseModel):
+    answer: str
+    citations: list[Citation]
+
+
+@app.get("/health")
+def health():
+    with engine.connect() as c:
+        c.execute(text("SELECT 1"))
+    return {"status": "ok"}
+
+
+@app.post("/ask", response_model=AskResponse)
+def ask(req: AskRequest):
+    if not req.question.strip():
+        raise HTTPException(400, "question must not be empty")
+
+    try:
+        vec = embed([req.question], prefix="search_query: ")[0]
+    except (RuntimeError, httpx.HTTPError) as e:
+        raise HTTPException(502, f"embedding service unavailable: {e}") from None
+
+    with engine.connect() as c:
+        rows = (
+            c.execute(
+                text("""
+            SELECT ch.document_id, ch.content, d.title, d.source_url,
+                   1 - (ch.embedding <=> CAST(:v AS vector)) AS score
+            FROM chunks ch JOIN documents d ON d.id = ch.document_id
+            ORDER BY ch.embedding <=> CAST(:v AS vector)
+            LIMIT :k
+        """),
+                {"v": str(vec), "k": req.k},
+            )
+            .mappings()
+            .all()
+        )
+    if not rows:
+        raise HTTPException(404, "no documents indexed yet")
+
+    context = "\n\n".join(f"[{i}] ({r['title']}) {r['content']}" for i, r in enumerate(rows, 1))
+    prompt = (
+        "Answer ONLY from the numbered context. Cite as [n]. "
+        "If the context is insufficient, say so explicitly.\n\n"
+        f"CONTEXT:\n{context}\n\nQUESTION: {req.question}\nANSWER:"
+    )
+    try:
+        llm = httpx.post(
+            f"{OLLAMA_URL}/api/generate",
+            json={
+                "model": LLM_MODEL,
+                "prompt": prompt,
+                "stream": False,
+                "options": {"temperature": 0},  # grounded answers, not creative ones
+            },
+            timeout=180,
+        )
+    except httpx.HTTPError as e:
+        raise HTTPException(502, f"LLM unavailable: {e}") from None
+    if llm.is_error:
+        raise HTTPException(502, f"LLM error: HTTP {llm.status_code}: {llm.text[:300]}")
+
+    return AskResponse(
+        answer=llm.json()["response"].strip(),
+        citations=[
+            Citation(
+                n=i,
+                document_id=r["document_id"],
+                title=r["title"],
+                source_url=r["source_url"],
+                score=round(r["score"], 3),
+                snippet=r["content"][:300],
+            )
+            for i, r in enumerate(rows, 1)
+        ],
+    )

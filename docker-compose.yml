@@ -20,6 +20,10 @@ services:
     build: .
     container_name: radar-api
     env_file: .env
+    environment:
+      # inside the container, .env's localhost addresses point at the container itself
+      DATABASE_URL: postgresql://radar:radar@db:5432/radar
+      OLLAMA_URL: http://host.docker.internal:11434
     ports:
       - "8000:8000"
     depends_on:
