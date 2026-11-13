@@ -1,15 +1,17 @@
 # ingest/regs.py
-"""ND flaring / gas-capture rules: download PDFs, extract, clean, chunk, embed, store."""
+"""ND flaring / gas-capture rules: download PDFs, extract and clean text, publish.
 
-import hashlib
+Chunking and embedding live here too; workers/enrich.py applies them when storing.
+"""
+
 import os
 import re
 from pathlib import Path
 
 import httpx
-from dotenv import load_dotenv
 from pypdf import PdfReader
-from sqlalchemy import Engine, create_engine, make_url, text
+
+from ingest.producer import publish
 
 REGS_DIR = Path("data/raw/regs")
 CHUNK_WORDS = 500  # ~650 tokens; nomic-embed-text handles 2048
@@ -113,52 +115,10 @@ def embed(texts: list[str], prefix: str = "search_document: ") -> list[list[floa
     return out
 
 
-def sha(text: str) -> str:
-    return hashlib.sha256(text.encode()).hexdigest()
-
-
-def ingest(engine: Engine, pdf: Path) -> int:
-    """Store one PDF as a document plus embedded chunks. Returns chunks added (0 if seen)."""
-    body = extract_text(pdf)
-    digest = sha(body)
-    with engine.connect() as conn:
-        if conn.execute(text("SELECT 1 FROM documents WHERE sha256 = :h"), {"h": digest}).first():
-            return 0
-    title, url, _ = SOURCES.get(pdf.name, (pdf.stem, None, None))
-    pieces = chunk_sections(body)
-    vectors = embed(pieces)  # before the transaction: slow, and nothing to roll back
-    with engine.begin() as conn:
-        doc_id = conn.execute(
-            text("""
-            INSERT INTO documents (source, doc_type, title, source_url, raw_text, sha256)
-            VALUES ('ndic', 'regulation', :title, :url, :body, :h) RETURNING id
-        """),
-            {"title": title, "url": url, "body": body, "h": digest},
-        ).scalar_one()
-        conn.execute(
-            text("""
-            INSERT INTO chunks (document_id, ordinal, content, token_count, embedding)
-            VALUES (:doc, :ord, :content, :tokens, CAST(:emb AS vector))
-        """),
-            [
-                {
-                    "doc": doc_id,
-                    "ord": i,
-                    "content": c,
-                    "tokens": round(len(c.split()) * 1.3),
-                    "emb": str(v),
-                }
-                for i, (c, v) in enumerate(zip(pieces, vectors, strict=True))
-            ],
-        )
-    return len(pieces)
-
-
 if __name__ == "__main__":
-    load_dotenv()
-    url = make_url(os.environ["DATABASE_URL"]).set(drivername="postgresql+psycopg")
-    engine = create_engine(url)
+    # publish only; workers/enrich.py chunks, embeds and stores
     download()
     for pdf in sorted(REGS_DIR.glob("*.pdf")):
-        n = ingest(engine, pdf)
-        print(f"{pdf.name}: {f'{n} chunks' if n else 'already ingested, skipped'}")
+        title, url, _ = SOURCES.get(pdf.name, (pdf.stem, None, None))
+        digest = publish("ndic", url, extract_text(pdf), "regulation", title)
+        print(f"{pdf.name}: published {digest[:12]}")

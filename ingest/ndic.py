@@ -1,5 +1,4 @@
 # ingest/ndic.py
-import os
 import re
 import sys
 from collections.abc import Iterable
@@ -7,8 +6,9 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 import pandas as pd
-from dotenv import load_dotenv
-from sqlalchemy import Connection, Engine, create_engine, make_url, text
+from sqlalchemy import Connection, Engine, text
+
+from ingest.db import engine_from_env
 
 MATCH_THRESHOLD = 0.8  # name-key similarity to treat two spellings as one operator
 LEGAL_SUFFIXES = {"LLC", "INC", "LP", "LTD", "CO", "COMPANY", "CORP", "CORPORATION"}
@@ -23,6 +23,11 @@ COLUMN_ALIASES = {
     "well_name": "well_name",
     "county": "county",
     "spud_date": "spud_date",
+    "production_month": "production_month",
+    "oil_(bbl)": "oil_bbl",
+    "gas_(mcf)": "gas_mcf",
+    "water_(bbl)": "water_bbl",
+    "days_on": "days_on",
 }
 
 
@@ -124,11 +129,34 @@ def load(path: Path, engine: Engine) -> int:
     return len(params)
 
 
+def load_production(path: Path, engine: Engine) -> int:
+    """Upsert monthly production. Wells must be loaded first (foreign key)."""
+    df = normalize(pd.read_csv(path, dtype=str))
+    df["api_number"] = df["api_number"].map(format_api)
+    cols = ["api_number", "production_month", "oil_bbl", "gas_mcf", "water_bbl", "days_on"]
+    rows = df[cols].drop_duplicates(["api_number", "production_month"])
+    rows = rows.astype(object).where(rows.notna(), None)
+    params = [dict(zip(cols, r, strict=True)) for r in rows.itertuples(index=False, name=None)]
+    with engine.begin() as conn:
+        conn.execute(
+            text("""
+            INSERT INTO production_monthly
+                (api_number, production_month, oil_bbl, gas_mcf, water_bbl, days_on)
+            VALUES (:api_number, CAST(:production_month AS date), CAST(:oil_bbl AS numeric),
+                    CAST(:gas_mcf AS numeric), CAST(:water_bbl AS numeric),
+                    CAST(:days_on AS integer))
+            ON CONFLICT (api_number, production_month) DO UPDATE SET
+                oil_bbl = EXCLUDED.oil_bbl, gas_mcf = EXCLUDED.gas_mcf,
+                water_bbl = EXCLUDED.water_bbl, days_on = EXCLUDED.days_on
+        """),
+            params,
+        )
+    return len(params)
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        sys.exit("usage: python -m ingest.ndic <wells.csv>")
-    load_dotenv()
-    # .env holds a plain postgresql:// URL; tell SQLAlchemy to use psycopg 3, not psycopg2
-    url = make_url(os.environ["DATABASE_URL"]).set(drivername="postgresql+psycopg")
-    n = load(Path(sys.argv[1]), create_engine(url))
-    print(f"loaded {n} wells (existing api_numbers updated)")
+    loaders = {"wells": load, "production": load_production}
+    if len(sys.argv) != 3 or sys.argv[1] not in loaders:
+        sys.exit("usage: python -m ingest.ndic wells|production <file.csv>")
+    n = loaders[sys.argv[1]](Path(sys.argv[2]), engine_from_env())
+    print(f"loaded {n} {sys.argv[1]} rows (existing keys updated)")

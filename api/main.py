@@ -1,12 +1,16 @@
 # api/main.py
 import os
+from pathlib import Path
 
 import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import create_engine, make_url, text
+from sqlalchemy import text
 
+from api.graphql_schema import graphql_app
+from ingest.db import engine_from_env
 from ingest.regs import embed
 
 load_dotenv()
@@ -14,7 +18,8 @@ OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.1:8b")
 
 app = FastAPI(title="Basin Radar", version="0.1.0")
-engine = create_engine(make_url(os.environ["DATABASE_URL"]).set(drivername="postgresql+psycopg"))
+engine = engine_from_env()
+app.include_router(graphql_app, prefix="/graphql")
 
 
 class AskRequest(BaseModel):
@@ -34,6 +39,11 @@ class Citation(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     citations: list[Citation]
+
+
+@app.get("/", include_in_schema=False)
+def index():
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
 @app.get("/health")

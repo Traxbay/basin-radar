@@ -4,8 +4,9 @@ import sys
 from datetime import date
 
 import httpx
-from dotenv import load_dotenv
-from sqlalchemy import Engine, create_engine, make_url, text
+from sqlalchemy import Engine, text
+
+from ingest.db import engine_from_env
 
 BASE = "https://api.eia.gov/v2/petroleum/crd/crpdn/data/"
 AREA = "SND"  # North Dakota; EIA has no Williston-only series, ND is ~all Williston output
@@ -57,8 +58,7 @@ def load(engine: Engine, records: list[dict]) -> int:
 
 
 if __name__ == "__main__":
-    load_dotenv()
     months = int(sys.argv[1]) if len(sys.argv) > 1 else 24
-    url = make_url(os.environ["DATABASE_URL"]).set(drivername="postgresql+psycopg")
-    n = load(create_engine(url), fetch_north_dakota(months))
+    engine = engine_from_env()  # also loads .env, which holds EIA_API_KEY
+    n = load(engine, fetch_north_dakota(months))
     print(f"loaded {n} months of North Dakota crude production")
