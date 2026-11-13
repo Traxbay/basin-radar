@@ -4,7 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from api import main
-from api.router import clean_sql, data_question, run_readonly
+from api.router import clean_sql, data_question, invented_filters, run_readonly
 from ingest.db import readonly_engine
 
 
@@ -26,6 +26,40 @@ def test_clean_sql_accepts_one_select_and_strips_fences():
 def test_clean_sql_rejects(raw):
     with pytest.raises(ValueError):
         clean_sql(raw, "Which county has the most active wells?")
+
+
+@pytest.mark.parametrize(
+    ("sql", "question", "invented"),
+    [
+        (  # the real failure: "deepest well" padded with a county and a formation
+            "SELECT * FROM wells w WHERE w.county_code = '061' AND w.formation = 'Bakken'",
+            "deepest well",
+            ["061", "Bakken"],
+        ),
+        (  # county code accepted when the question names the county
+            "SELECT * FROM wells w WHERE w.county_code = '061' AND w.formation = 'Three Forks'",
+            "What is the deepest Three Forks well in Mountrail County?",
+            [],
+        ),
+        (  # "plugged" covers 'Plugged & Abandoned'
+            "SELECT count(*) FROM wells w WHERE w.status = 'Plugged & Abandoned'",
+            "how many plugged wells are there?",
+            [],
+        ),
+        (
+            "SELECT * FROM permits pe WHERE pe.county = 'McKenzie'",
+            "permits filed in McKenzie County in 2024",
+            [],
+        ),
+        (
+            "SELECT * FROM operators o WHERE o.canonical_name ILIKE '%continental%'",
+            "Which county has the most active wells?",
+            ["continental"],
+        ),
+    ],
+)
+def test_invented_filters(sql, question, invented):
+    assert invented_filters(sql, question) == invented
 
 
 @pytest.mark.parametrize(
@@ -57,13 +91,13 @@ def test_readonly_role_can_read_but_not_write_or_see_documents():
             c.execute(text(sql))
 
 
-def test_database_result_survives_a_model_refusal(monkeypatch):
-    """The 8B model sometimes refuses despite valid rows; the rows must still reach the user."""
+def test_refused_database_rows_are_shown_but_not_claimed_as_the_answer(monkeypatch):
+    """A refusal may mean the SQL answered a different question: show rows, answered=False."""
     monkeypatch.setattr(main, "classify_route", lambda q: "SQL")
     monkeypatch.setattr(main, "query_database", lambda q: ("SELECT 2 AS n", ["n"], [(2,)]))
     monkeypatch.setattr(main, "generate", lambda prompt: main.REFUSAL)
     body = TestClient(main.app).post("/ask", json={"question": "how many?"}).json()
-    assert body["answered"] and body["route"] == "SQL" and "2" in body["answer"]
+    assert not body["answered"] and body["route"] == "SQL" and "2" in body["answer"]
     assert body["citations"][0]["kind"] == "database"
     assert body["citations"][0]["snippet"] == "SELECT 2 AS n"
 

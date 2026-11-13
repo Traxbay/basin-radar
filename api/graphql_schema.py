@@ -47,6 +47,12 @@ class Well:
     operator: str | None
     spud_date: date | None
     status: str | None
+    field_name: str | None
+    formation: str | None
+    total_depth_ft: int | None
+    tvd_ft: int | None
+    latitude: float | None
+    longitude: float | None
 
     @strawberry.field
     def production(self, months: int = 12) -> list[Production]:
@@ -56,7 +62,8 @@ class Well:
 
 WELL_SQL = """
     SELECT w.api_number, w.well_name, w.county_code, o.canonical_name AS operator,
-           w.spud_date, w.status
+           w.spud_date, w.status, w.field_name, w.formation, w.total_depth_ft, w.tvd_ft,
+           w.latitude, w.longitude
     FROM wells w LEFT JOIN operators o ON o.id = w.operator_id
 """
 

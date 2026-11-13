@@ -23,6 +23,10 @@ COLUMN_ALIASES = {
     "well_name": "well_name",
     "county": "county",
     "spud_date": "spud_date",
+    "field": "field_name",
+    "total_depth_(ft)": "total_depth_ft",
+    "td": "total_depth_ft",
+    "tvd_(ft)": "tvd_ft",
     "production_month": "production_month",
     "oil_(bbl)": "oil_bbl",
     "gas_(mcf)": "gas_mcf",
@@ -101,32 +105,33 @@ def load(path: Path, engine: Engine) -> int:
     df = normalize(pd.read_csv(path, dtype=str))
     df["api_number"] = df["api_number"].map(format_api)
     df["spud_date"] = pd.to_datetime(df["spud_date"]).dt.date
-    cols = ["api_number", "well_name", "county_code", "operator_raw", "spud_date", "status"]
-    rows = df[cols].drop_duplicates("api_number")
+    # optional in real exports: absent columns load as NULL instead of failing
+    extra = ["field_name", "formation", "total_depth_ft", "tvd_ft", "latitude", "longitude"]
+    cols = ["api_number", "well_name", "county_code", "operator_raw", "spud_date", "status", *extra]
+    rows = df.reindex(columns=cols).drop_duplicates("api_number")
     rows = rows.astype(object).where(rows.notna(), None)  # NaN/NaT -> NULL
 
     with engine.begin() as conn:
         op_ids = resolve_operators(conn, rows["operator_raw"].value_counts().index)
-        params = [
-            {
-                "api": api,
-                "name": name,
-                "county": county,
-                "op": op_ids.get(op),
-                "spud": spud,
-                "status": status,
-            }
-            for api, name, county, op, spud, status in rows.itertuples(index=False, name=None)
-        ]
+        params = [dict(zip(cols, r, strict=True)) for r in rows.itertuples(index=False, name=None)]
+        for p in params:
+            p["operator_id"] = op_ids.get(p.pop("operator_raw"))
         conn.execute(
             text("""
             INSERT INTO wells
-                (api_number, well_name, county_code, state_code, operator_id, spud_date, status)
-            VALUES (:api, :name, :county, '33', :op, :spud, :status)
+                (api_number, well_name, county_code, state_code, operator_id, spud_date, status,
+                 field_name, formation, total_depth_ft, tvd_ft, latitude, longitude)
+            VALUES (:api_number, :well_name, :county_code, '33', :operator_id, :spud_date,
+                    :status, :field_name, :formation, CAST(:total_depth_ft AS integer),
+                    CAST(:tvd_ft AS integer), CAST(:latitude AS numeric),
+                    CAST(:longitude AS numeric))
             ON CONFLICT (api_number) DO UPDATE SET
                 well_name = EXCLUDED.well_name, county_code = EXCLUDED.county_code,
                 operator_id = EXCLUDED.operator_id, spud_date = EXCLUDED.spud_date,
-                status = EXCLUDED.status
+                status = EXCLUDED.status, field_name = EXCLUDED.field_name,
+                formation = EXCLUDED.formation, total_depth_ft = EXCLUDED.total_depth_ft,
+                tvd_ft = EXCLUDED.tvd_ft, latitude = EXCLUDED.latitude,
+                longitude = EXCLUDED.longitude
         """),
             params,
         )

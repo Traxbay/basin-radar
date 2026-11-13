@@ -27,6 +27,29 @@ COUNTIES = {
     "089": ("Stark", 46.81, -102.66, 3),
 }
 
+# county code -> oil fields named in NDIC filings (real field names; the wells are fictional)
+FIELDS = {
+    "053": ["Blue Buttes", "Antelope", "Banks", "Keene", "Charlson"],
+    "105": ["Alger", "Tyrone", "Stony Creek", "Truax", "Williston"],
+    "061": ["Sanish", "Parshall", "Van Hook", "Alger", "Ross"],
+    "025": ["Killdeer", "Little Knife", "Murphy Creek", "Werner", "Dimmick Lake"],
+    "023": ["Ambrose", "Fortuna", "Stoneview", "Colgan", "Writing Rock"],
+    "013": ["Lignite", "Portal", "Black Slough", "Rennie Lake", "Woburn"],
+    "007": ["Fryburg", "Bullsnake", "Tree Top", "Medora", "Elkhorn Ranch"],
+    "089": ["Dickinson", "Gaylord", "Zenith", "Schefield", "Jim Creek"],
+}
+# Bakken/Three Forks target depth (true vertical feet) is shallower at the basin edges
+BASE_TVD_FT = {
+    "053": 10900,
+    "105": 10700,
+    "061": 10200,
+    "025": 10600,
+    "023": 9300,
+    "013": 9100,
+    "007": 10100,
+    "089": 9900,
+}
+
 # canonical name -> spellings seen in filings (exercise entity resolution)
 OPERATORS = {
     "Prairie Ridge Energy LLC": ["PRAIRIE RIDGE ENERGY LLC", "Prairie Ridge Energy, L.L.C."],
@@ -124,6 +147,30 @@ def make_wells(rng: random.Random) -> list[dict]:
     return wells
 
 
+def add_completion(wells: list[dict]) -> None:
+    """Field, formation and depths. A separate RNG per well, so adding these columns left every
+    earlier number (production, permits, spud dates) unchanged.
+    """
+    for w in wells:
+        rng = random.Random(f"{SEED}-completion-{w['api']}")
+        w["field"] = rng.choice(FIELDS[w["county_code"]])
+        w["formation"] = "Three Forks" if rng.random() < 0.3 else "Bakken"
+        if w["spud"] is None:  # permitted, not yet drilled
+            w["tvd"] = w["md"] = None
+            continue
+        tvd = BASE_TVD_FT[w["county_code"]] + rng.randint(-250, 250)
+        tvd += 60 if w["formation"] == "Three Forks" else 0  # sits just below the Bakken
+        lateral = rng.choice([4800, 9800, 9800, 9800, 14800]) + rng.randint(-300, 300)  # 1-3 mi
+        w["tvd"], w["md"] = tvd, tvd + 900 + lateral  # ~900 ft drilling the curve
+
+
+COMPLETION_HEADERS = ["Field", "Formation", "Total Depth (ft)", "TVD (ft)"]
+
+
+def completion(w: dict) -> list:
+    return [w["field"], w["formation"], w["md"] or "", w["tvd"] or ""]
+
+
 def write_wells(rng: random.Random, wells: list[dict]) -> None:
     rows = [
         [
@@ -136,6 +183,7 @@ def write_wells(rng: random.Random, wells: list[dict]) -> None:
             w["status"],
             w["lat"],
             w["lon"],
+            *completion(w),
         ]
         for w in wells
     ]
@@ -153,6 +201,7 @@ def write_wells(rng: random.Random, wells: list[dict]) -> None:
                 w["status"],
                 w["lat"],
                 w["lon"],
+                *completion(w),
             ]
         )
     with open(OUT / "wells.csv", "w", newline="", encoding="utf-8") as f:
@@ -168,6 +217,7 @@ def write_wells(rng: random.Random, wells: list[dict]) -> None:
                 "Status",
                 "Latitude",
                 "Longitude",
+                *COMPLETION_HEADERS,
             ]
         )
         out.writerows(rows)
@@ -253,6 +303,7 @@ def write_production(rng: random.Random, wells: list[dict]) -> int:
 def main() -> None:
     rng = random.Random(SEED)
     wells = make_wells(rng)
+    add_completion(wells)
     write_wells(rng, wells)
     write_permits(rng, wells)
     n = write_production(rng, wells)

@@ -70,6 +70,13 @@
   a { color: var(--accent); }
   pre.sql { margin: 6px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font-size: 0.8rem; white-space: pre-wrap; word-break: break-word; }
   #route { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+  .tablewrap { overflow-x: auto; margin-top: 8px; }
+  table { border-collapse: collapse; font-size: 0.85rem; width: 100%; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; text-transform: capitalize; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  details { margin-top: 6px; font-size: 0.85rem; color: var(--muted); }
+  summary { cursor: pointer; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -118,6 +125,16 @@ async function checkHealth() {
   }
 }
 
+// database rows as a table; numbers get thousands separators, column names lose underscores
+function resultTable(c) {
+  if (!c.rows || !c.rows.length) return `<div class="snippet">The query returned no rows.</div>`;
+  const cell = (v) => typeof v === "number" ? v.toLocaleString() : esc(v ?? "—");
+  return `<div class="tablewrap"><table>
+    <thead><tr>${c.columns.map((h) => `<th>${esc(h.replace(/_/g, " "))}</th>`).join("")}</tr></thead>
+    <tbody>${c.rows.map((r) => `<tr>${r.map((v) => `<td class="${typeof v === "number" ? "num" : ""}">${cell(v)}</td>`).join("")}</tr>`).join("")}</tbody>
+  </table></div>`;
+}
+
 function render(data) {
   // turn "[2]" in the answer into a link to source 2
   $("answer").innerHTML = esc(data.answer).replace(/\[(\d+)\]/g, '<a class="cite" href="#src-$1">$1</a>');
@@ -127,7 +144,7 @@ function render(data) {
   $("cites").innerHTML = data.citations.map((c) => `
     <li id="src-${c.n}">
       <div class="meta"><b>[${c.n}]</b> <span>${esc(c.title)}</span>${c.score != null ? `<span class="score">match ${c.score.toFixed(2)}</span>` : ""}</div>
-      ${c.kind === "database" ? `<pre class="sql">${esc(c.snippet)}</pre>` : `<div class="snippet">${esc(c.snippet)}…</div>`}
+      ${c.kind === "database" ? resultTable(c) + `<details><summary>show query</summary><pre class="sql">${esc(c.snippet)}</pre></details>` : `<div class="snippet">${esc(c.snippet)}…</div>`}
       ${c.source_url ? `<div class="snippet"><a href="${esc(c.source_url)}" target="_blank" rel="noopener">official source</a></div>` : ""}
     </li>`).join("");
   $("cites-title").hidden = !data.citations.length;

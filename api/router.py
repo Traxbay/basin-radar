@@ -6,6 +6,7 @@ import os
 import re
 import time
 from datetime import date
+from decimal import Decimal
 
 import httpx
 from dotenv import load_dotenv
@@ -20,11 +21,13 @@ OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.1:8b")
 ROUTES = ("HYBRID", "SQL", "DOCS")  # checked in this order if a reply names more than one
 MAX_ROWS = 50
+NO_SQL = "NO_SQL"  # the model's way to say the tables can't answer
 
 ROUTER_PROMPT = """Classify the question for a North Dakota oil and gas assistant.
 Reply with exactly one word:
-SQL    - needs numbers or lists from the database: counts, totals, rankings, time series of
-         wells, permits, operators or production
+SQL    - needs numbers, lists or facts from the database: counts, totals, rankings, time series,
+         or details of wells (depth, field, formation, location, status, dates), permits,
+         operators or production
 DOCS   - needs regulation text: rules, requirements, definitions, deadlines, exemptions
 HYBRID - needs both
 
@@ -36,7 +39,10 @@ SQL_PROMPT = """Write ONE PostgreSQL SELECT query that answers the question.
 Tables:
 operators(id, canonical_name, aliases text[])
 wells(api_number PRIMARY KEY (there is no id column), county_code, well_name,
-      operator_id -> operators.id, spud_date date, status)
+      operator_id -> operators.id, spud_date date, status, field_name, formation,
+      total_depth_ft (measured depth along the wellbore, including the horizontal lateral),
+      tvd_ft (true vertical depth), latitude, longitude)
+  formation is 'Bakken' or 'Three Forks'; depths are NULL for wells not yet drilled
   county_code is a 3-digit code: 007 Billings, 013 Burke, 023 Divide, 025 Dunn, 053 McKenzie,
   061 Mountrail, 089 Stark, 105 Williams
   status is one of: Active, Inactive, Permitted, Confidential, Plugged & Abandoned
@@ -60,6 +66,12 @@ Rules:
 - Never add a filter (date, status, county, operator) that the question does not ask for.
 - Today is {today}. Production data covers {first} to {last}; use that only to resolve words
   like "latest", "recent" or "last year".
+- "Deepest" or "longest" means total_depth_ft; also return tvd_ft.
+- "How many" questions return only a COUNT. Questions about one particular well also return
+  its identifying details (see the newest-well example).
+  Sorting a column with NULLs DESC needs NULLS LAST.
+- If no column above holds what the question asks for (for example drilling cost or
+  royalties), output exactly NO_SQL. Never substitute a different measure.
 - Output only the SQL. No explanation, no markdown.
 
 Examples:
@@ -72,6 +84,12 @@ Question: Which county produced the most gas in 2023?
 SQL: SELECT w.county_code, ROUND(SUM(p.gas_mcf)) AS gas_mcf FROM production_monthly p
 JOIN wells w ON w.api_number = p.api_number WHERE p.production_month >= '2023-01-01'
 AND p.production_month < '2024-01-01' GROUP BY w.county_code ORDER BY gas_mcf DESC LIMIT 1
+
+Question: What is the newest well in Burke County?
+SQL: SELECT w.well_name, w.api_number, o.canonical_name AS operator, w.county_code,
+w.field_name, w.formation, w.spud_date, w.total_depth_ft, w.tvd_ft FROM wells w
+JOIN operators o ON o.id = w.operator_id WHERE w.county_code = '013'
+ORDER BY w.spud_date DESC NULLS LAST LIMIT 1
 
 Question: Which county has the most plugged wells?
 SQL: SELECT w.county_code, COUNT(*) AS plugged_wells FROM wells w
@@ -149,13 +167,45 @@ def clean_sql(raw: str, question: str) -> str:
         raise ValueError("not a SELECT statement")
     if ";" in sql:
         raise ValueError("more than one statement")
-    for pattern in re.findall(r"(?i)\bILIKE\s+'%?([^'%]+)%?'", sql):
-        if pattern.strip().lower() not in question.lower():
-            raise ValueError(
-                f"the question does not mention '{pattern}': remove that filter and the join "
-                "it needed"
-            )
+    if invented := invented_filters(sql, question):
+        names = ", ".join(f"'{v}'" for v in invented)
+        raise ValueError(
+            f"the question does not mention {names}: remove every filter on these "
+            "(and any join it needed)"
+        )
     return sql
+
+
+COUNTIES = {
+    "007": "Billings",
+    "013": "Burke",
+    "023": "Divide",
+    "025": "Dunn",
+    "053": "McKenzie",
+    "061": "Mountrail",
+    "089": "Stark",
+    "105": "Williams",
+}
+# columns whose filter values must come from the question, never from the model's imagination
+FILTER_COLUMNS = r"county_code|county|formation|field_name|status"
+
+
+def invented_filters(sql: str, question: str) -> list[str]:
+    """Filter values in the SQL that the question never mentions.
+
+    The 8B model pads short questions with plausible filters ("deepest well" became
+    "deepest Bakken well in Mountrail over 20,000 ft"). Covers operator names (ILIKE) and
+    county / formation / field / status equality filters.
+    """
+    q = question.lower()
+    found = re.findall(r"(?i)\bILIKE\s+'%?([^'%]+)%?'", sql)
+    found += re.findall(rf"(?i)\b(?:\w+\.)?(?:{FILTER_COLUMNS})\s*(?:=|IN\s*\()\s*'([^']+)'", sql)
+    invented = []
+    for value in found:
+        words = {value.lower(), COUNTIES.get(value, value).lower(), value.split()[0].lower()}
+        if not any(w in q for w in words):  # "plugged" covers 'Plugged & Abandoned'
+            invented.append(value)
+    return invented
 
 
 def run_readonly(sql: str) -> tuple[list[str], list[tuple]]:
@@ -166,13 +216,13 @@ def run_readonly(sql: str) -> tuple[list[str], list[tuple]]:
 
 
 def query_database(question: str) -> tuple[str, list[str], list[tuple]] | None:
-    """Write and run SQL for the question; one retry with the error. None if both fail."""
+    """Write and run SQL for the question; up to two retries, each told the previous error."""
     with readonly_engine().connect() as c:
         first, last = c.execute(
             text("SELECT min(production_month), max(production_month) FROM production_monthly")
         ).one()
     retry = ""
-    for _ in range(2):
+    for _ in range(3):
         raw = generate(
             SQL_PROMPT.format(
                 q=question,
@@ -184,6 +234,9 @@ def query_database(question: str) -> tuple[str, list[str], list[tuple]] | None:
             ),
             max_tokens=400,
         )
+        if NO_SQL in raw:
+            log.info("sql: tables cannot answer this question")
+            return None
         try:
             sql = clean_sql(raw, question)
             cols, rows = run_readonly(sql)
@@ -194,6 +247,21 @@ def query_database(question: str) -> tuple[str, list[str], list[tuple]] | None:
             log.warning("sql failed: %s | %s", err, " ".join(raw.split()))
             retry = f"\nYour previous query failed.\nQuery: {raw}\nError: {err}\nFix it.\n"
     return None
+
+
+def jsonable(rows: list[tuple]) -> list[list]:
+    """Decimals -> float, dates -> ISO strings, so result rows can go out in the API response."""
+    return [
+        [
+            v
+            if v is None or isinstance(v, int | float | str)
+            else float(v)
+            if isinstance(v, Decimal)
+            else str(v)
+            for v in r
+        ]
+        for r in rows
+    ]
 
 
 def format_table(cols: list[str], rows: list[tuple]) -> str:

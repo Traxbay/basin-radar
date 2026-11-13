@@ -18,7 +18,13 @@ CREATE TABLE wells (
     well_name   TEXT,
     operator_id BIGINT REFERENCES operators(id),
     spud_date   DATE,
-    status      TEXT
+    status      TEXT,
+    field_name     TEXT,                    -- NDIC oil field, e.g. Sanish
+    formation      TEXT,                    -- target: Bakken | Three Forks
+    total_depth_ft INTEGER,                 -- measured depth along the wellbore (incl. lateral)
+    tvd_ft         INTEGER,                 -- true vertical depth of the target zone
+    latitude       NUMERIC(8,5),
+    longitude      NUMERIC(8,5)
 );
 CREATE INDEX wells_county ON wells (state_code, county_code);
 
