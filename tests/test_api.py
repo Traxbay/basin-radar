@@ -10,6 +10,12 @@ def test_health():
     assert client.get("/health").status_code == 200
 
 
+def test_metrics_counts_tables():
+    body = client.get("/metrics").json()
+    assert set(body) == {"documents", "chunks", "wells", "permits", "production_rows"}
+    assert all(isinstance(v, int) for v in body.values())
+
+
 def test_index_serves_the_web_page():
     r = client.get("/")
     assert (
@@ -32,8 +38,18 @@ def test_ask_returns_citations():
     if r.status_code == 404:
         pytest.skip("corpus not ingested")
     body = r.json()
-    assert body["citations"], "answer must be grounded in retrieved chunks"
-    assert body["answer"]
+    assert body["answered"] and body["citations"], "answer must be grounded in retrieved chunks"
+    assert len(body["citations"]) >= 3
+
+
+@pytest.mark.parametrize(
+    "question", ["What is the boiling point of tungsten?", "Who won the 2018 FIFA World Cup?"]
+)
+def test_ask_refuses_when_corpus_lacks_the_answer(question):
+    r = client.post("/ask", json={"question": question})
+    if r.status_code in (404, 502):
+        pytest.skip("Ollama or corpus not available (expected in CI)")
+    assert r.json()["answered"] is False and r.json()["citations"] == []
 
 
 def test_graphql_returns_nested_well_production():

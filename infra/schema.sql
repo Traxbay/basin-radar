@@ -24,7 +24,7 @@ CREATE INDEX wells_county ON wells (state_code, county_code);
 
 CREATE TABLE permits (
     id             BIGSERIAL PRIMARY KEY,
-    permit_number  TEXT,
+    permit_number  TEXT UNIQUE,                -- NDIC permit no.; makes reloads idempotent
     api_number     TEXT REFERENCES wells(api_number),
     operator_id    BIGINT REFERENCES operators(id),
     filed_date     DATE,

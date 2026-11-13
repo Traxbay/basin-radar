@@ -1,6 +1,8 @@
 # Basin Radar
+[![ci](https://github.com/Traxbay/basin-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/Traxbay/basin-radar/actions/workflows/ci.yml)
+
 Oil & gas document-intelligence and flaring-analytics platform for North Dakota (Bakken).
-Status: Phase 1 — event log and typed query API.
+Status: Phases 0–1 complete (RAG service, event log, GraphQL). Next: Phase 2, AWS hosting.
 
 ## Architecture
 
@@ -41,6 +43,7 @@ upsert directly.
 docker compose up -d                                     # db, redpanda, api, enricher
 python -m ingest.ndic wells data/sample/wells.csv
 python -m ingest.ndic production data/sample/production_monthly.csv
+python -m ingest.ndic permits data/sample/permits.csv
 python -m ingest.regs                                    # publishes; the enricher stores
 ```
 

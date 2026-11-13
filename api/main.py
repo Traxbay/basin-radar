@@ -8,6 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
 
 from api.graphql_schema import graphql_app
 from ingest.db import engine_from_env
@@ -38,7 +39,11 @@ class Citation(BaseModel):
 
 class AskResponse(BaseModel):
     answer: str
+    answered: bool  # False = the indexed documents don't contain the answer
     citations: list[Citation]
+
+
+REFUSAL = "INSUFFICIENT_CONTEXT"
 
 
 @app.get("/", include_in_schema=False)
@@ -48,9 +53,28 @@ def index():
 
 @app.get("/health")
 def health():
-    with engine.connect() as c:
-        c.execute(text("SELECT 1"))
+    """Readiness too: 503 (not a 500 traceback) when the database is unreachable."""
+    try:
+        with engine.connect() as c:
+            c.execute(text("SELECT 1"))
+    except OperationalError:
+        raise HTTPException(503, "database unavailable") from None
     return {"status": "ok"}
+
+
+@app.get("/metrics")
+def metrics():
+    with engine.connect() as c:
+        row = c.execute(
+            text("""
+            SELECT (SELECT count(*) FROM documents) AS documents,
+                   (SELECT count(*) FROM chunks) AS chunks,
+                   (SELECT count(*) FROM wells) AS wells,
+                   (SELECT count(*) FROM permits) AS permits,
+                   (SELECT count(*) FROM production_monthly) AS production_rows
+        """)
+        ).mappings()
+        return dict(row.one())
 
 
 @app.post("/ask", response_model=AskResponse)
@@ -84,7 +108,8 @@ def ask(req: AskRequest):
     context = "\n\n".join(f"[{i}] ({r['title']}) {r['content']}" for i, r in enumerate(rows, 1))
     prompt = (
         "Answer ONLY from the numbered context. Cite as [n]. "
-        "If the context is insufficient, say so explicitly.\n\n"
+        f"If the context does not contain the answer, reply with exactly {REFUSAL} "
+        "and nothing else.\n\n"
         f"CONTEXT:\n{context}\n\nQUESTION: {req.question}\nANSWER:"
     )
     try:
@@ -103,8 +128,16 @@ def ask(req: AskRequest):
     if llm.is_error:
         raise HTTPException(502, f"LLM error: HTTP {llm.status_code}: {llm.text[:300]}")
 
+    answer = llm.json()["response"].strip()
+    if REFUSAL in answer:
+        return AskResponse(
+            answer="The indexed documents don't contain the answer to this question.",
+            answered=False,
+            citations=[],
+        )
     return AskResponse(
-        answer=llm.json()["response"].strip(),
+        answer=answer,
+        answered=True,
         citations=[
             Citation(
                 n=i,

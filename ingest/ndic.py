@@ -28,6 +28,10 @@ COLUMN_ALIASES = {
     "gas_(mcf)": "gas_mcf",
     "water_(bbl)": "water_bbl",
     "days_on": "days_on",
+    "permit_number": "permit_number",
+    "filed_date": "filed_date",
+    "approved_date": "approved_date",
+    "source_url": "source_url",
 }
 
 
@@ -154,8 +158,38 @@ def load_production(path: Path, engine: Engine) -> int:
     return len(params)
 
 
+def load_permits(path: Path, engine: Engine) -> int:
+    """Upsert drilling permits on permit_number. Wells must be loaded first (foreign key)."""
+    df = normalize(pd.read_csv(path, dtype=str))
+    df["api_number"] = df["api_number"].map(format_api)
+    cols = ["permit_number", "api_number", "operator_raw", "filed_date", "approved_date"]
+    rows = df[[*cols, "county", "source_url"]].drop_duplicates("permit_number")
+    rows = rows.astype(object).where(rows.notna(), None)
+    with engine.begin() as conn:
+        op_ids = resolve_operators(conn, rows["operator_raw"].value_counts().index)
+        params = [
+            dict(zip(rows.columns, r, strict=True)) for r in rows.itertuples(index=False, name=None)
+        ]
+        for p in params:
+            p["operator_id"] = op_ids.get(p.pop("operator_raw"))
+        conn.execute(
+            text("""
+            INSERT INTO permits (permit_number, api_number, operator_id, filed_date,
+                                 approved_date, county, source_url)
+            VALUES (:permit_number, :api_number, :operator_id, CAST(:filed_date AS date),
+                    CAST(:approved_date AS date), :county, :source_url)
+            ON CONFLICT (permit_number) DO UPDATE SET
+                api_number = EXCLUDED.api_number, operator_id = EXCLUDED.operator_id,
+                filed_date = EXCLUDED.filed_date, approved_date = EXCLUDED.approved_date,
+                county = EXCLUDED.county, source_url = EXCLUDED.source_url
+        """),
+            params,
+        )
+    return len(params)
+
+
 if __name__ == "__main__":
-    loaders = {"wells": load, "production": load_production}
+    loaders = {"wells": load, "production": load_production, "permits": load_permits}
     if len(sys.argv) != 3 or sys.argv[1] not in loaders:
         sys.exit("usage: python -m ingest.ndic wells|production <file.csv>")
     n = loaders[sys.argv[1]](Path(sys.argv[2]), engine_from_env())
