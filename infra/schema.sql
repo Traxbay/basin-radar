@@ -77,3 +77,11 @@ CREATE TABLE chunks (
 CREATE INDEX chunks_embedding_idx
     ON chunks USING hnsw (embedding vector_cosine_ops);
 CREATE INDEX chunks_document_idx ON chunks (document_id);
+-- ---------- Read-only login for LLM-generated SQL (Phase 4) ----------
+-- Model-written queries never run as the owner: this role can only SELECT the structured tables.
+DO $$ BEGIN
+    CREATE ROLE radar_ro LOGIN PASSWORD 'radar_ro';  -- local dev password; override in prod
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+GRANT SELECT ON operators, wells, permits, production_monthly, eia_crude_production_monthly
+    TO radar_ro;

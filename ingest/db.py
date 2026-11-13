@@ -15,3 +15,17 @@ def engine_from_env() -> Engine:
     load_dotenv()
     url = make_url(os.environ["DATABASE_URL"]).set(drivername="postgresql+psycopg")
     return create_engine(url)
+
+
+@cache
+def readonly_engine() -> Engine:
+    """Same database as the radar_ro role, for LLM-written SQL.
+
+    Three layers: the role can only SELECT structured tables; every transaction is read-only;
+    and a 5 s statement timeout stops runaway queries.
+    """
+    url = engine_from_env().url.set(
+        username="radar_ro", password=os.environ.get("READONLY_DB_PASSWORD", "radar_ro")
+    )
+    options = "-c default_transaction_read_only=on -c statement_timeout=5000"
+    return create_engine(url, connect_args={"options": options})

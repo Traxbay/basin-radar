@@ -68,6 +68,8 @@
   .meta .score { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
   .snippet { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
   a { color: var(--accent); }
+  pre.sql { margin: 6px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font-size: 0.8rem; white-space: pre-wrap; word-break: break-word; }
+  #route { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -77,14 +79,15 @@
     <h1>Basin <span>Radar</span></h1>
     <div id="health">checking…</div>
   </header>
-  <p class="sub">Ask about North Dakota flaring and gas-capture rules. Answers cite the regulation text they come from.</p>
+  <p class="sub">Ask about North Dakota flaring rules, or about wells, permits and production. Answers cite the regulation text or the database query they come from.</p>
 
   <form id="ask">
     <textarea id="q" placeholder="e.g. How long can a well flare gas before it must be connected to a pipeline?" required></textarea>
     <div class="examples" id="examples">
       <button type="button">How long can a well flare gas?</button>
       <button type="button">What are the gas capture targets for Bakken wells?</button>
-      <button type="button">When can an operator get a flaring exemption?</button>
+      <button type="button">Which operator produced the most oil in 2025?</button>
+      <button type="button">How many permits were filed in McKenzie County in 2024?</button>
     </div>
     <div class="row">
       <label for="k">Sources</label>
@@ -95,6 +98,7 @@
 
   <div id="status" role="status"></div>
   <div id="answer" hidden></div>
+  <div id="route" hidden></div>
   <h2 id="cites-title" hidden>Sources</h2>
   <ol id="cites"></ol>
 </main>
@@ -118,10 +122,12 @@ function render(data) {
   // turn "[2]" in the answer into a link to source 2
   $("answer").innerHTML = esc(data.answer).replace(/\[(\d+)\]/g, '<a class="cite" href="#src-$1">$1</a>');
   $("answer").hidden = false;
+  $("route").textContent = { SQL: "Answered from the database", DOCS: "Answered from the regulations", HYBRID: "Answered from the database and the regulations" }[data.route] || "";
+  $("route").hidden = !data.answered;
   $("cites").innerHTML = data.citations.map((c) => `
     <li id="src-${c.n}">
-      <div class="meta"><b>[${c.n}]</b> <span>${esc(c.title)}</span><span class="score">match ${c.score.toFixed(2)}</span></div>
-      <div class="snippet">${esc(c.snippet)}…</div>
+      <div class="meta"><b>[${c.n}]</b> <span>${esc(c.title)}</span>${c.score != null ? `<span class="score">match ${c.score.toFixed(2)}</span>` : ""}</div>
+      ${c.kind === "database" ? `<pre class="sql">${esc(c.snippet)}</pre>` : `<div class="snippet">${esc(c.snippet)}…</div>`}
       ${c.source_url ? `<div class="snippet"><a href="${esc(c.source_url)}" target="_blank" rel="noopener">official source</a></div>` : ""}
     </li>`).join("");
   $("cites-title").hidden = !data.citations.length;
@@ -133,7 +139,7 @@ $("ask").addEventListener("submit", async (e) => {
   if (!question) return;
   $("go").disabled = true;
   $("status").className = "";
-  $("status").textContent = "Searching the regulations and writing an answer… this can take 10–30 seconds.";
+  $("status").textContent = "Checking the database and regulations, then writing an answer… this can take 10–40 seconds.";
   $("answer").hidden = true; $("cites-title").hidden = true; $("cites").innerHTML = "";
   const t0 = performance.now();
   try {

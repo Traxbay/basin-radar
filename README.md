@@ -2,7 +2,12 @@
 [![ci](https://github.com/Traxbay/basin-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/Traxbay/basin-radar/actions/workflows/ci.yml)
 
 Oil & gas document-intelligence and flaring-analytics platform for North Dakota (Bakken).
-Status: Phases 0–1 complete (RAG service, event log, GraphQL). Next: Phase 2, AWS hosting.
+Status: Phases 0–1 complete (RAG service, event log, GraphQL), plus SQL routing from Phase 4.
+Next: Phase 2, AWS hosting.
+
+`/ask` routes each question: **SQL** (counts, totals, rankings from wells, permits and
+production), **DOCS** (regulation text) or **HYBRID** (both). Model-written SQL runs as a
+SELECT-only role in read-only transactions with a 5 s timeout, and is shown as the answer's source.
 
 ## Architecture
 

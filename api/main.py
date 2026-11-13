@@ -1,6 +1,6 @@
 # api/main.py
-import os
 from pathlib import Path
+from typing import Literal
 
 import httpx
 from dotenv import load_dotenv
@@ -11,12 +11,11 @@ from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
 from api.graphql_schema import graphql_app
+from api.router import classify_route, data_question, format_table, generate, query_database
 from ingest.db import engine_from_env
 from ingest.regs import embed
 
 load_dotenv()
-OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
-LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.1:8b")
 
 app = FastAPI(title="Basin Radar", version="0.1.0")
 engine = engine_from_env()
@@ -30,16 +29,18 @@ class AskRequest(BaseModel):
 
 class Citation(BaseModel):
     n: int  # the [n] the answer cites
-    document_id: int
+    kind: Literal["document", "database"]
     title: str | None
-    source_url: str | None
-    score: float
-    snippet: str
+    snippet: str  # chunk text, or the SQL that produced a database result
+    document_id: int | None = None
+    source_url: str | None = None
+    score: float | None = None  # vector similarity; documents only
 
 
 class AskResponse(BaseModel):
     answer: str
-    answered: bool  # False = the indexed documents don't contain the answer
+    answered: bool  # False = neither the database nor the documents contain the answer
+    route: Literal["SQL", "DOCS", "HYBRID"]
     citations: list[Citation]
 
 
@@ -81,14 +82,16 @@ def metrics():
 def ask(req: AskRequest):
     if not req.question.strip():
         raise HTTPException(400, "question must not be empty")
-
     try:
-        vec = embed([req.question], prefix="search_query: ")[0]
+        return answer_question(req.question, req.k)
     except (RuntimeError, httpx.HTTPError) as e:
-        raise HTTPException(502, f"embedding service unavailable: {e}") from None
+        raise HTTPException(502, f"model service unavailable: {e}") from None
 
+
+def search_documents(question: str, k: int) -> list:
+    vec = embed([question], prefix="search_query: ")[0]
     with engine.connect() as c:
-        rows = (
+        return (
             c.execute(
                 text("""
             SELECT ch.document_id, ch.content, d.title, d.source_url,
@@ -97,56 +100,67 @@ def ask(req: AskRequest):
             ORDER BY ch.embedding <=> CAST(:v AS vector)
             LIMIT :k
         """),
-                {"v": str(vec), "k": req.k},
+                {"v": str(vec), "k": k},
             )
             .mappings()
             .all()
         )
-    if not rows:
-        raise HTTPException(404, "no documents indexed yet")
 
-    context = "\n\n".join(f"[{i}] ({r['title']}) {r['content']}" for i, r in enumerate(rows, 1))
-    prompt = (
-        "Answer ONLY from the numbered context. Cite as [n]. "
+
+def answer_question(question: str, k: int) -> AskResponse:
+    route = classify_route(question)
+    blocks: list[str] = []  # numbered context the LLM cites as [n]
+    citations: list[Citation] = []
+
+    db_table = None
+    sql_question = data_question(question) if route == "HYBRID" else question
+    if route in ("SQL", "HYBRID") and (result := query_database(sql_question)):
+        sql, cols, rows = result
+        db_table = format_table(cols, rows) if rows else None
+        # the SQL gives the numbers their meaning: "2" alone doesn't say "McKenzie, 2024"
+        blocks.append(
+            f"DATABASE RESULT of this query:\n{sql}\n"
+            f"Result ({len(rows)} rows):\n{format_table(cols, rows)}"
+        )
+        citations.append(
+            Citation(n=1, kind="database", title=f"Database query ({len(rows)} rows)", snippet=sql)
+        )
+    if route in ("DOCS", "HYBRID") or not blocks:  # SQL failed: the documents may still help
+        for r in search_documents(question, k):
+            blocks.append(f"({r['title']}) {r['content']}")
+            citations.append(
+                Citation(
+                    n=len(citations) + 1,
+                    kind="document",
+                    document_id=r["document_id"],
+                    title=r["title"],
+                    source_url=r["source_url"],
+                    score=round(r["score"], 3),
+                    snippet=r["content"][:300],
+                )
+            )
+
+    context = "\n\n".join(f"[{i}] {b}" for i, b in enumerate(blocks, 1))
+    answer = generate(
+        "Answer ONLY from the numbered context, in full sentences that restate what was asked "
+        "(e.g. which county, which year). Cite as [n]. Quote numbers exactly as they "
+        "appear in a database result, with their units. A database result answers the question "
+        "it was queried for, even when it is a single number. Units: bbl = barrels, "
+        "mbbl = thousand barrels, mcf = thousand cubic feet; county codes: 007 Billings, "
+        "013 Burke, 023 Divide, 025 Dunn, 053 McKenzie, 061 Mountrail, 089 Stark, 105 Williams. "
         f"If the context does not contain the answer, reply with exactly {REFUSAL} "
         "and nothing else.\n\n"
-        f"CONTEXT:\n{context}\n\nQUESTION: {req.question}\nANSWER:"
+        f"CONTEXT:\n{context}\n\nQUESTION: {question}\nANSWER:"
     )
-    try:
-        llm = httpx.post(
-            f"{OLLAMA_URL}/api/generate",
-            json={
-                "model": LLM_MODEL,
-                "prompt": prompt,
-                "stream": False,
-                "options": {"temperature": 0},  # grounded answers, not creative ones
-            },
-            timeout=180,
-        )
-    except httpx.HTTPError as e:
-        raise HTTPException(502, f"LLM unavailable: {e}") from None
-    if llm.is_error:
-        raise HTTPException(502, f"LLM error: HTTP {llm.status_code}: {llm.text[:300]}")
-
-    answer = llm.json()["response"].strip()
-    if REFUSAL in answer:
+    if REFUSAL in answer and db_table:
+        # ponytail: the 8B model sometimes refuses despite a valid result; show the rows
+        # verbatim (cited) rather than hide real data. A bigger model mostly removes this.
+        answer = f"The database returned [1]:\n{db_table}"
+    elif not blocks or REFUSAL in answer:
         return AskResponse(
-            answer="The indexed documents don't contain the answer to this question.",
+            answer="The radar's data and documents don't contain the answer to this question.",
             answered=False,
+            route=route,
             citations=[],
         )
-    return AskResponse(
-        answer=answer,
-        answered=True,
-        citations=[
-            Citation(
-                n=i,
-                document_id=r["document_id"],
-                title=r["title"],
-                source_url=r["source_url"],
-                score=round(r["score"], 3),
-                snippet=r["content"][:300],
-            )
-            for i, r in enumerate(rows, 1)
-        ],
-    )
+    return AskResponse(answer=answer, answered=True, route=route, citations=citations)
