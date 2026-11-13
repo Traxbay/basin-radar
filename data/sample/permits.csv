@@ -1,0 +1,401 @@
+Permit Number,API No,Operator,County,Filed Date,Approved Date,Source URL
+39027,33053336880000,Badlands Operating Company,McKenzie,2016-09-21,2016-10-25,https://example.invalid/ndic/permits/39027
+29242,33007204800000,BADLANDS OPERATING CO,Billings,2015-04-26,2015-05-29,https://example.invalid/ndic/permits/29242
+34998,33061357170000,Red River Oil Co,Mountrail,2015-12-16,2016-01-28,https://example.invalid/ndic/permits/34998
+34450,33053226420000,Coteau Hydrocarbons LLC,McKenzie,2021-04-18,2021-04-28,https://example.invalid/ndic/permits/34450
+38760,33053417710000,Prairie Ridge Energy LLC,McKenzie,2021-05-16,2021-06-02,https://example.invalid/ndic/permits/38760
+34540,33023240860000,Red River Oil Co,Divide,2011-12-11,2011-12-27,https://example.invalid/ndic/permits/34540
+38725,33053306940000,Williston Basin Exploration LP,McKenzie,2016-08-30,2016-09-11,https://example.invalid/ndic/permits/38725
+31388,33053363600000,Little Missouri Resources LP,McKenzie,2013-04-12,2013-05-01,https://example.invalid/ndic/permits/31388
+41100,33105324540000,Badlands Operating Company,Williams,2013-06-23,2013-07-02,https://example.invalid/ndic/permits/41100
+26415,33053322800000,Three Forks Production Co,McKenzie,2023-08-21,2023-09-20,https://example.invalid/ndic/permits/26415
+29225,33007211110000,Little Missouri Resources LP,Billings,2013-10-02,2013-10-09,https://example.invalid/ndic/permits/29225
+38836,33105363550000,Coteau Hydrocarbons LLC,Williams,2023-11-23,2024-01-01,https://example.invalid/ndic/permits/38836
+23340,33105352210000,Williston Basin Exploration LP,Williams,2019-12-11,2020-01-04,https://example.invalid/ndic/permits/23340
+22016,33023314950000,Badlands Operating Company,Divide,2014-06-03,2014-07-16,https://example.invalid/ndic/permits/22016
+33869,33023255180000,Coteau Hydrocarbons LLC,Divide,2015-05-26,2015-07-02,https://example.invalid/ndic/permits/33869
+40240,33025375120000,Badlands Operating Company,Dunn,2017-11-13,2017-11-26,https://example.invalid/ndic/permits/40240
+41551,33053323100000,Prairie Ridge Energy LLC,McKenzie,2015-03-19,2015-03-28,https://example.invalid/ndic/permits/41551
+38114,33061307600000,Coteau Hydrocarbons LLC,Mountrail,2025-10-18,,https://example.invalid/ndic/permits/38114
+30631,33053295900000,Williston Basin Exploration LP,McKenzie,2017-05-03,2017-06-16,https://example.invalid/ndic/permits/30631
+24938,33053242470000,Three Forks Production Co,McKenzie,2020-08-07,2020-08-19,https://example.invalid/ndic/permits/24938
+39179,33089370500000,Red River Oil Co,Stark,2023-02-17,2023-03-18,https://example.invalid/ndic/permits/39179
+26988,33023358270000,Williston Basin Exploration LP,Divide,2021-10-30,2021-11-23,https://example.invalid/ndic/permits/26988
+34387,33053173190000,Badlands Operating Company,McKenzie,2014-01-18,2014-02-10,https://example.invalid/ndic/permits/34387
+39357,33053248720000,Badlands Operating Company,McKenzie,2014-10-23,2014-12-06,https://example.invalid/ndic/permits/39357
+24336,33053285580000,Coteau Hydrocarbons LLC,McKenzie,2024-02-25,2024-04-03,https://example.invalid/ndic/permits/24336
+29787,33105251330000,N. Plains Petroleum,Williams,2025-07-19,2025-08-03,https://example.invalid/ndic/permits/29787
+39094,33053319810000,Williston Basin Exploration LP,McKenzie,2023-01-21,2023-02-10,https://example.invalid/ndic/permits/39094
+19898,33061312560000,THREE FORKS PRODUCTION COMPANY,Mountrail,2012-09-14,2012-09-29,https://example.invalid/ndic/permits/19898
+40698,33089167230000,Prairie Ridge Energy LLC,Stark,2012-10-01,2012-11-08,https://example.invalid/ndic/permits/40698
+19786,33053393490000,Red River Oil Co,McKenzie,2013-06-20,2013-07-30,https://example.invalid/ndic/permits/19786
+31441,33061349090000,"COTEAU HYDROCARBONS, LLC",Mountrail,2024-12-27,2025-01-23,https://example.invalid/ndic/permits/31441
+23672,33053391120000,Coteau Hydrocarbons LLC,McKenzie,2011-03-27,2011-04-07,https://example.invalid/ndic/permits/23672
+35652,33061371910000,Badlands Operating Company,Mountrail,2018-09-12,2018-10-25,https://example.invalid/ndic/permits/35652
+24902,33007289630000,Red River Oil Co,Billings,2025-08-06,2025-09-04,https://example.invalid/ndic/permits/24902
+22005,33105417130000,Coteau Hydrocarbons LLC,Williams,2025-11-26,2025-12-19,https://example.invalid/ndic/permits/22005
+20387,33053241900000,Badlands Operating Company,McKenzie,2017-08-05,2017-08-23,https://example.invalid/ndic/permits/20387
+40225,33053254680000,Prairie Ridge Energy LLC,McKenzie,2011-11-20,2011-12-17,https://example.invalid/ndic/permits/40225
+28003,33023332060000,"Prairie Ridge Energy, L.L.C.",Divide,2016-04-02,2016-05-05,https://example.invalid/ndic/permits/28003
+26187,33025400590000,"COTEAU HYDROCARBONS, LLC",Dunn,2020-09-27,2020-11-07,https://example.invalid/ndic/permits/26187
+19118,33053373260000,Little Missouri Resources LP,McKenzie,2009-12-25,2010-01-14,https://example.invalid/ndic/permits/19118
+41589,33053230480000,Badlands Operating Company,McKenzie,2016-02-02,2016-03-11,https://example.invalid/ndic/permits/41589
+19746,33025188420000,Three Forks Production Co,Dunn,2011-11-17,2011-12-22,https://example.invalid/ndic/permits/19746
+24104,33053168350000,Badlands Operating Company,McKenzie,2023-12-04,2023-12-28,https://example.invalid/ndic/permits/24104
+18962,33105254630000,Prairie Ridge Energy LLC,Williams,2022-11-26,2023-01-05,https://example.invalid/ndic/permits/18962
+24272,33061243200000,Three Forks Production Co,Mountrail,2011-03-04,2011-03-11,https://example.invalid/ndic/permits/24272
+28024,33023219910000,Three Forks Production Co,Divide,2015-01-01,2015-02-06,https://example.invalid/ndic/permits/28024
+22700,33053171700000,Badlands Operating Company,McKenzie,2016-09-17,2016-10-22,https://example.invalid/ndic/permits/22700
+25191,33023395700000,Coteau Hydrocarbon LLC,Divide,2011-09-26,2011-10-17,https://example.invalid/ndic/permits/25191
+28856,33025269880000,Williston Basin Exploration LP,Dunn,2025-08-04,,https://example.invalid/ndic/permits/28856
+33150,33025190360000,Williston Basin Exploration LP,Dunn,2012-11-28,2012-12-22,https://example.invalid/ndic/permits/33150
+37208,33053364140000,Badlands Operating Company,McKenzie,2016-11-06,2016-12-11,https://example.invalid/ndic/permits/37208
+37712,33089255400000,Northern Plains Petroleum Inc,Stark,2017-03-24,2017-04-04,https://example.invalid/ndic/permits/37712
+41420,33025402170000,Williston Basin Exploration LP,Dunn,2021-11-03,2021-11-30,https://example.invalid/ndic/permits/41420
+24107,33053229520000,Coteau Hydrocarbons LLC,McKenzie,2022-08-30,2022-09-26,https://example.invalid/ndic/permits/24107
+24211,33007318030000,Three Forks Production Co,Billings,2023-11-18,2023-12-31,https://example.invalid/ndic/permits/24211
+20870,33025239360000,Three Forks Production Co,Dunn,2024-03-26,2024-05-03,https://example.invalid/ndic/permits/20870
+31373,33061254890000,Three Forks Production Co,Mountrail,2009-12-06,2009-12-27,https://example.invalid/ndic/permits/31373
+40044,33053152080000,WILLISTON BASIN EXPLORATION,McKenzie,2019-03-21,2019-04-22,https://example.invalid/ndic/permits/40044
+27691,33105265950000,Three Forks Production Co,Williams,2016-12-07,2016-12-17,https://example.invalid/ndic/permits/27691
+23431,33007321920000,Red River Oil Co.,Billings,2017-04-26,2017-05-10,https://example.invalid/ndic/permits/23431
+29000,33053365770000,Little Missouri Resources LP,McKenzie,2010-05-29,2010-06-06,https://example.invalid/ndic/permits/29000
+18464,33105249720000,Badlands Operating Company,Williams,2021-08-04,2021-08-21,https://example.invalid/ndic/permits/18464
+40828,33061331870000,Northern Plains Petroleum Inc,Mountrail,2022-09-12,2022-09-29,https://example.invalid/ndic/permits/40828
+41426,33053279170000,Williston Basin Exploration LP,McKenzie,2011-09-23,2011-11-03,https://example.invalid/ndic/permits/41426
+29248,33105277480000,Three Forks Production Co,Williams,2014-10-31,2014-11-26,https://example.invalid/ndic/permits/29248
+40027,33061210760000,"Prairie Ridge Energy, L.L.C.",Mountrail,2018-08-16,2018-09-10,https://example.invalid/ndic/permits/40027
+22592,33053375250000,WILLISTON BASIN EXPLORATION,McKenzie,2009-11-01,2009-12-01,https://example.invalid/ndic/permits/22592
+38258,33025186070000,Northern Plains Petroleum Inc,Dunn,2021-11-18,2021-11-30,https://example.invalid/ndic/permits/38258
+37405,33061160780000,Little Missouri Resources LP,Mountrail,2016-11-30,2016-12-25,https://example.invalid/ndic/permits/37405
+34642,33007269460000,Coteau Hydrocarbon LLC,Billings,2025-05-11,2025-06-10,https://example.invalid/ndic/permits/34642
+28053,33061355580000,Prairie Ridge Energy LLC,Mountrail,2025-05-26,2025-06-23,https://example.invalid/ndic/permits/28053
+32207,33053394890000,Prairie Ridge Energy LLC,McKenzie,2014-03-13,2014-04-10,https://example.invalid/ndic/permits/32207
+32013,33007373780000,Prairie Ridge Energy LLC,Billings,2023-11-12,2023-12-06,https://example.invalid/ndic/permits/32013
+27333,33053333380000,Coteau Hydrocarbons LLC,McKenzie,2012-05-30,2012-07-09,https://example.invalid/ndic/permits/27333
+23769,33025190580000,Three Forks Production Co,Dunn,2023-06-20,2023-06-30,https://example.invalid/ndic/permits/23769
+20066,33053170740000,Badlands Operating Company,McKenzie,2014-07-27,2014-08-28,https://example.invalid/ndic/permits/20066
+37621,33061198800000,Northern Plains Petroleum Inc,Mountrail,2016-05-06,2016-05-13,https://example.invalid/ndic/permits/37621
+36145,33053180560000,Prairie Ridge Energy LLC,McKenzie,2025-09-26,2025-10-30,https://example.invalid/ndic/permits/36145
+35310,33007189200000,Three Forks Production Co,Billings,2011-11-23,2011-12-01,https://example.invalid/ndic/permits/35310
+22726,33053414810000,Three Forks Production Co,McKenzie,2011-10-26,2011-12-05,https://example.invalid/ndic/permits/22726
+27214,33061253720000,Prairie Ridge Energy LLC,Mountrail,2024-05-01,2024-05-27,https://example.invalid/ndic/permits/27214
+28978,33053150990000,Three Forks Production Co,McKenzie,2025-10-30,2025-11-25,https://example.invalid/ndic/permits/28978
+23729,33053168870000,Northern Plains Petroleum Inc,McKenzie,2014-02-08,2014-03-24,https://example.invalid/ndic/permits/23729
+18711,33061284340000,Little Missouri Resources LP,Mountrail,2016-06-20,2016-07-07,https://example.invalid/ndic/permits/18711
+32589,33025240240000,WILLISTON BASIN EXPLORATION,Dunn,2019-06-17,2019-07-14,https://example.invalid/ndic/permits/32589
+30993,33105264080000,Badlands Operating Company,Williams,2020-03-13,2020-04-25,https://example.invalid/ndic/permits/30993
+30130,33105216480000,Coteau Hydrocarbons LLC,Williams,2011-02-13,2011-03-09,https://example.invalid/ndic/permits/30130
+38917,33061213180000,Little Missouri Resources LP,Mountrail,2024-11-20,2024-12-24,https://example.invalid/ndic/permits/38917
+35656,33053371760000,Little Missouri Resources LP,McKenzie,2019-09-09,2019-10-18,https://example.invalid/ndic/permits/35656
+40438,33061364210000,Red River Oil Co.,Mountrail,2020-03-20,2020-04-25,https://example.invalid/ndic/permits/40438
+31551,33061277310000,Little Missouri Resources LP,Mountrail,2025-09-23,,https://example.invalid/ndic/permits/31551
+18852,33061300010000,Three Forks Production Co,Mountrail,2019-04-19,2019-05-25,https://example.invalid/ndic/permits/18852
+39119,33053345840000,Badlands Operating Company,McKenzie,2019-12-08,2019-12-22,https://example.invalid/ndic/permits/39119
+20912,33053305150000,Red River Oil Co,McKenzie,2023-02-04,2023-03-10,https://example.invalid/ndic/permits/20912
+23272,33105408770000,Three Forks Production Co,Williams,2011-05-13,2011-06-12,https://example.invalid/ndic/permits/23272
+35504,33061267320000,Prairie Ridge Energy LLC,Mountrail,2023-09-30,2023-10-29,https://example.invalid/ndic/permits/35504
+23584,33061343200000,Red River Oil Co,Mountrail,2011-02-14,2011-03-15,https://example.invalid/ndic/permits/23584
+30333,33053326620000,Three Forks Production Co,McKenzie,2023-03-11,2023-03-23,https://example.invalid/ndic/permits/30333
+35409,33105298850000,Three Forks Production Co,Williams,2019-03-30,2019-05-10,https://example.invalid/ndic/permits/35409
+40686,33105407280000,Northern Plains Petroleum Inc,Williams,2014-04-26,2014-05-05,https://example.invalid/ndic/permits/40686
+30990,33023250920000,Prairie Ridge Energy LLC,Divide,2010-05-26,2010-06-17,https://example.invalid/ndic/permits/30990
+30218,33023309280000,Coteau Hydrocarbons LLC,Divide,2010-08-10,2010-08-17,https://example.invalid/ndic/permits/30218
+40652,33061173010000,Coteau Hydrocarbons LLC,Mountrail,2014-04-01,2014-05-14,https://example.invalid/ndic/permits/40652
+37491,33089153170000,Northern Plains Petroleum Inc,Stark,2021-03-03,2021-04-03,https://example.invalid/ndic/permits/37491
+20494,33013307670000,Prairie Ridge Energy LLC,Burke,2022-05-09,2022-05-18,https://example.invalid/ndic/permits/20494
+36136,33105274440000,Northern Plains Petroleum Inc,Williams,2024-04-29,2024-05-14,https://example.invalid/ndic/permits/36136
+20169,33053274240000,Williston Basin Exploration LP,McKenzie,2017-12-02,2017-12-29,https://example.invalid/ndic/permits/20169
+33814,33061398340000,Badlands Operating Company,Mountrail,2022-03-12,2022-03-27,https://example.invalid/ndic/permits/33814
+35223,33007405750000,Red River Oil Co,Billings,2011-11-14,2011-12-25,https://example.invalid/ndic/permits/35223
+34842,33013268470000,Northern Plains Petroleum Inc,Burke,2023-08-30,2023-09-17,https://example.invalid/ndic/permits/34842
+25521,33105186360000,Red River Oil Co,Williams,2023-04-24,2023-05-22,https://example.invalid/ndic/permits/25521
+31280,33061368760000,Badlands Operating Company,Mountrail,2011-08-25,2011-09-20,https://example.invalid/ndic/permits/31280
+26845,33053229880000,Badlands Operating Company,McKenzie,2015-07-10,2015-08-22,https://example.invalid/ndic/permits/26845
+26192,33105154850000,Prairie Ridge Energy LLC,Williams,2025-10-22,,https://example.invalid/ndic/permits/26192
+30443,33053327680000,Little Missouri Resources LP,McKenzie,2023-05-28,2023-06-07,https://example.invalid/ndic/permits/30443
+21128,33053357970000,Three Forks Production Co,McKenzie,2025-07-06,2025-08-10,https://example.invalid/ndic/permits/21128
+22275,33023295350000,Northern Plains Petroleum Inc,Divide,2018-05-28,2018-07-09,https://example.invalid/ndic/permits/22275
+37042,33105386920000,Williston Basin Exploration LP,Williams,2014-11-14,2014-12-01,https://example.invalid/ndic/permits/37042
+30544,33105253320000,Williston Basin Exploration LP,Williams,2018-05-17,2018-05-25,https://example.invalid/ndic/permits/30544
+34534,33105380060000,N. Plains Petroleum,Williams,2022-04-24,2022-05-08,https://example.invalid/ndic/permits/34534
+38752,33013203480000,Prairie Ridge Energy LLC,Burke,2013-11-26,2013-12-07,https://example.invalid/ndic/permits/38752
+19453,33105312180000,Little Missouri Resources LP,Williams,2012-12-05,2013-01-17,https://example.invalid/ndic/permits/19453
+20706,33105388990000,Badlands Operating Company,Williams,2023-12-27,2024-01-18,https://example.invalid/ndic/permits/20706
+34646,33025350620000,LITTLE MISSOURI RESOURCES,Dunn,2017-10-16,2017-11-06,https://example.invalid/ndic/permits/34646
+23374,33053308390000,Coteau Hydrocarbons LLC,McKenzie,2014-05-29,2014-07-07,https://example.invalid/ndic/permits/23374
+20266,33053160970000,Badlands Operating Company,McKenzie,2010-07-28,2010-08-16,https://example.invalid/ndic/permits/20266
+25074,33105376370000,"Prairie Ridge Energy, L.L.C.",Williams,2015-09-07,2015-10-03,https://example.invalid/ndic/permits/25074
+19142,33053178660000,Northern Plains Petroleum Inc,McKenzie,2021-03-01,2021-03-27,https://example.invalid/ndic/permits/19142
+28007,33105347170000,Coteau Hydrocarbons LLC,Williams,2016-04-30,2016-05-21,https://example.invalid/ndic/permits/28007
+18185,33061389040000,Red River Oil Co,Mountrail,2013-08-23,2013-09-30,https://example.invalid/ndic/permits/18185
+22201,33105242310000,Badlands Operating Company,Williams,2022-07-05,2022-07-27,https://example.invalid/ndic/permits/22201
+20970,33105301610000,Red River Oil Co,Williams,2020-01-30,2020-02-12,https://example.invalid/ndic/permits/20970
+20027,33053241660000,Little Missouri Resources LP,McKenzie,2019-09-28,2019-10-31,https://example.invalid/ndic/permits/20027
+38602,33053288300000,Badlands Operating Company,McKenzie,2023-07-07,2023-07-29,https://example.invalid/ndic/permits/38602
+40045,33025316110000,Coteau Hydrocarbons LLC,Dunn,2018-07-16,2018-07-29,https://example.invalid/ndic/permits/40045
+19210,33053283160000,Williston Basin Exploration LP,McKenzie,2011-09-17,2011-10-21,https://example.invalid/ndic/permits/19210
+22282,33025235380000,Badlands Operating Company,Dunn,2014-08-20,2014-09-02,https://example.invalid/ndic/permits/22282
+40091,33053304830000,Three Forks Production Co,McKenzie,2010-11-15,2010-12-08,https://example.invalid/ndic/permits/40091
+26692,33023353860000,Little Missouri Resources LP,Divide,2015-09-18,2015-10-01,https://example.invalid/ndic/permits/26692
+30501,33013398230000,Coteau Hydrocarbons LLC,Burke,2013-02-11,2013-03-23,https://example.invalid/ndic/permits/30501
+19819,33053307910000,Williston Basin Exploration LP,McKenzie,2015-07-03,2015-07-17,https://example.invalid/ndic/permits/19819
+32206,33061277080000,Northern Plains Petroleum Inc,Mountrail,2024-02-04,2024-02-13,https://example.invalid/ndic/permits/32206
+41524,33053156720000,Badlands Operating Company,McKenzie,2015-01-03,2015-02-06,https://example.invalid/ndic/permits/41524
+40942,33025398720000,Northern Plains Petroleum Inc,Dunn,2017-12-18,2018-01-17,https://example.invalid/ndic/permits/40942
+33191,33105280120000,Red River Oil Co.,Williams,2017-12-05,2017-12-26,https://example.invalid/ndic/permits/33191
+26023,33053254070000,Red River Oil Co,McKenzie,2023-10-25,2023-11-24,https://example.invalid/ndic/permits/26023
+33872,33105413140000,Coteau Hydrocarbons LLC,Williams,2014-07-31,2014-09-04,https://example.invalid/ndic/permits/33872
+35423,33025256480000,Williston Basin Exploration LP,Dunn,2025-11-14,2025-12-29,https://example.invalid/ndic/permits/35423
+29731,33023204930000,Three Forks Production Co,Divide,2016-07-06,2016-08-02,https://example.invalid/ndic/permits/29731
+24757,33023184590000,Red River Oil Co,Divide,2017-03-31,2017-04-22,https://example.invalid/ndic/permits/24757
+30452,33025210700000,Williston Basin Exploration LP,Dunn,2010-07-20,2010-07-28,https://example.invalid/ndic/permits/30452
+41840,33053383200000,3 Forks Production Co,McKenzie,2021-01-14,2021-01-23,https://example.invalid/ndic/permits/41840
+25289,33061254760000,Coteau Hydrocarbons LLC,Mountrail,2020-08-17,2020-09-17,https://example.invalid/ndic/permits/25289
+19034,33053353820000,THREE FORKS PRODUCTION COMPANY,McKenzie,2016-04-13,2016-05-25,https://example.invalid/ndic/permits/19034
+25048,33023243770000,Coteau Hydrocarbons LLC,Divide,2016-10-21,2016-11-25,https://example.invalid/ndic/permits/25048
+41414,33105354330000,Prairie Ridge Energy LLC,Williams,2012-10-08,2012-10-15,https://example.invalid/ndic/permits/41414
+37603,33013206510000,Prairie Ridge Energy LLC,Burke,2015-02-02,2015-03-18,https://example.invalid/ndic/permits/37603
+33090,33025399250000,Williston Basin Exploration LP,Dunn,2025-07-27,2025-08-04,https://example.invalid/ndic/permits/33090
+30718,33053387280000,Badlands Operating Company,McKenzie,2012-11-12,2012-12-17,https://example.invalid/ndic/permits/30718
+21125,33061265860000,Red River Oil Co,Mountrail,2010-02-21,2010-03-09,https://example.invalid/ndic/permits/21125
+26042,33053290270000,Prairie Ridge Energy LLC,McKenzie,2018-09-21,2018-10-22,https://example.invalid/ndic/permits/26042
+18517,33053292200000,Prairie Ridge Energy LLC,McKenzie,2020-06-14,2020-07-11,https://example.invalid/ndic/permits/18517
+26884,33061415270000,Three Forks Production Co,Mountrail,2022-12-19,2023-01-25,https://example.invalid/ndic/permits/26884
+31161,33061259710000,Red River Oil Co,Mountrail,2010-01-22,2010-02-21,https://example.invalid/ndic/permits/31161
+26707,33025361740000,Three Forks Production Co,Dunn,2013-11-16,2013-11-27,https://example.invalid/ndic/permits/26707
+30688,33053270670000,Williston Basin Exploration LP,McKenzie,2010-12-06,2010-12-30,https://example.invalid/ndic/permits/30688
+25646,33053395910000,THREE FORKS PRODUCTION COMPANY,McKenzie,2025-02-02,2025-03-04,https://example.invalid/ndic/permits/25646
+30138,33089342230000,Red River Oil Co,Stark,2017-08-28,2017-10-06,https://example.invalid/ndic/permits/30138
+29166,33053365250000,Three Forks Production Co,McKenzie,2011-11-27,2012-01-02,https://example.invalid/ndic/permits/29166
+39320,33025317590000,THREE FORKS PRODUCTION COMPANY,Dunn,2012-12-24,2013-01-21,https://example.invalid/ndic/permits/39320
+21807,33053161410000,Little Missouri Resources LP,McKenzie,2010-03-08,2010-03-31,https://example.invalid/ndic/permits/21807
+28960,33061394710000,Three Forks Production Co,Mountrail,2019-10-20,2019-11-30,https://example.invalid/ndic/permits/28960
+20621,33105354820000,THREE FORKS PRODUCTION COMPANY,Williams,2014-08-21,2014-09-26,https://example.invalid/ndic/permits/20621
+28157,33053386330000,Three Forks Production Co,McKenzie,2021-07-29,2021-08-05,https://example.invalid/ndic/permits/28157
+29114,33053154210000,Three Forks Production Co,McKenzie,2011-01-01,2011-01-27,https://example.invalid/ndic/permits/29114
+22535,33061224680000,Badlands Operating Co.,Mountrail,2017-12-25,2018-01-01,https://example.invalid/ndic/permits/22535
+40016,33105307490000,BADLANDS OPERATING CO,Williams,2011-11-05,2011-11-18,https://example.invalid/ndic/permits/40016
+41190,33053180200000,Three Forks Production Co,McKenzie,2016-08-15,2016-09-12,https://example.invalid/ndic/permits/41190
+34218,33053411160000,Prairie Ridge Energy LLC,McKenzie,2025-08-31,2025-10-02,https://example.invalid/ndic/permits/34218
+23524,33061238580000,Coteau Hydrocarbons LLC,Mountrail,2018-06-12,2018-06-22,https://example.invalid/ndic/permits/23524
+31811,33025341150000,Prairie Ridge Energy LLC,Dunn,2021-12-05,2022-01-10,https://example.invalid/ndic/permits/31811
+20157,33053175610000,Northern Plains Petroleum Inc,McKenzie,2016-08-07,2016-09-15,https://example.invalid/ndic/permits/20157
+31122,33105337750000,Prairie Ridge Energy LLC,Williams,2022-06-13,2022-07-03,https://example.invalid/ndic/permits/31122
+40710,33025188470000,"Prairie Ridge Energy, L.L.C.",Dunn,2010-11-07,2010-11-23,https://example.invalid/ndic/permits/40710
+26375,33053215080000,Northern Plains Petroleum Inc,McKenzie,2025-08-17,2025-10-01,https://example.invalid/ndic/permits/26375
+29145,33053211800000,Little Missouri Resources LP,McKenzie,2017-02-18,2017-03-17,https://example.invalid/ndic/permits/29145
+32856,33025215220000,Coteau Hydrocarbons LLC,Dunn,2014-06-04,2014-07-05,https://example.invalid/ndic/permits/32856
+38165,33013349540000,Coteau Hydrocarbons LLC,Burke,2013-12-13,2014-01-24,https://example.invalid/ndic/permits/38165
+24101,33053173420000,Little Missouri Res. LP,McKenzie,2025-01-12,2025-02-21,https://example.invalid/ndic/permits/24101
+29273,33105171130000,N. Plains Petroleum,Williams,2017-06-13,2017-07-02,https://example.invalid/ndic/permits/29273
+21096,33007372770000,Little Missouri Resources LP,Billings,2014-07-01,2014-07-30,https://example.invalid/ndic/permits/21096
+35905,33053402970000,Northern Plains Petroleum Inc,McKenzie,2018-05-10,2018-05-30,https://example.invalid/ndic/permits/35905
+28098,33061153610000,BADLANDS OPERATING CO,Mountrail,2015-01-27,2015-03-06,https://example.invalid/ndic/permits/28098
+36452,33105337970000,BADLANDS OPERATING CO,Williams,2025-05-04,2025-05-20,https://example.invalid/ndic/permits/36452
+29320,33061292460000,"COTEAU HYDROCARBONS, LLC",Mountrail,2021-03-06,2021-03-18,https://example.invalid/ndic/permits/29320
+24166,33061323050000,Badlands Operating Company,Mountrail,2011-05-25,2011-06-13,https://example.invalid/ndic/permits/24166
+27398,33007372740000,Northern Plains Petroleum Inc,Billings,2020-04-25,2020-06-05,https://example.invalid/ndic/permits/27398
+26365,33089271700000,Red River Oil Co,Stark,2025-11-11,,https://example.invalid/ndic/permits/26365
+38949,33105152220000,Three Forks Production Co,Williams,2019-11-22,2019-11-30,https://example.invalid/ndic/permits/38949
+19903,33023201010000,Badlands Operating Company,Divide,2012-01-14,2012-01-31,https://example.invalid/ndic/permits/19903
+40856,33061285460000,Coteau Hydrocarbons LLC,Mountrail,2021-09-19,2021-09-27,https://example.invalid/ndic/permits/40856
+40783,33053157590000,Coteau Hydrocarbons LLC,McKenzie,2023-02-01,2023-02-22,https://example.invalid/ndic/permits/40783
+41516,33053179210000,Red River Oil Co,McKenzie,2013-01-07,2013-02-13,https://example.invalid/ndic/permits/41516
+21525,33053416670000,Badlands Operating Company,McKenzie,2016-04-16,2016-05-25,https://example.invalid/ndic/permits/21525
+24260,33025195250000,Prairie Ridge Energy LLC,Dunn,2019-06-27,2019-07-29,https://example.invalid/ndic/permits/24260
+32447,33105299740000,Three Forks Production Co,Williams,2009-11-17,2009-12-04,https://example.invalid/ndic/permits/32447
+29195,33061163000000,Prairie Ridge Energy LLC,Mountrail,2023-04-17,2023-06-01,https://example.invalid/ndic/permits/29195
+38772,33053405730000,RED RIVER OIL COMPANY,McKenzie,2017-02-23,2017-03-22,https://example.invalid/ndic/permits/38772
+34565,33053156820000,Prairie Ridge Energy LLC,McKenzie,2011-11-17,2011-12-28,https://example.invalid/ndic/permits/34565
+41093,33025342710000,Badlands Operating Company,Dunn,2022-04-29,2022-05-18,https://example.invalid/ndic/permits/41093
+33476,33023405790000,Badlands Operating Company,Divide,2017-05-18,2017-06-04,https://example.invalid/ndic/permits/33476
+33209,33105218760000,Coteau Hydrocarbons LLC,Williams,2013-07-16,2013-07-27,https://example.invalid/ndic/permits/33209
+33327,33053409330000,Red River Oil Co,McKenzie,2024-08-08,2024-09-19,https://example.invalid/ndic/permits/33327
+40560,33061332340000,Red River Oil Co,Mountrail,2010-07-10,2010-07-26,https://example.invalid/ndic/permits/40560
+39786,33053224710000,Little Missouri Res. LP,McKenzie,2017-02-09,2017-03-06,https://example.invalid/ndic/permits/39786
+21380,33053371440000,Red River Oil Co,McKenzie,2022-07-26,2022-08-03,https://example.invalid/ndic/permits/21380
+21417,33089186940000,Coteau Hydrocarbon LLC,Stark,2018-07-26,2018-08-09,https://example.invalid/ndic/permits/21417
+39672,33061259620000,Red River Oil Co,Mountrail,2011-08-30,2011-10-10,https://example.invalid/ndic/permits/39672
+19472,33061270090000,Williston Basin Exploration LP,Mountrail,2011-09-17,2011-10-06,https://example.invalid/ndic/permits/19472
+39021,33053179070000,Northern Plains Petroleum Inc,McKenzie,2020-02-13,2020-03-10,https://example.invalid/ndic/permits/39021
+22230,33061411920000,LITTLE MISSOURI RESOURCES,Mountrail,2010-11-10,2010-12-16,https://example.invalid/ndic/permits/22230
+30913,33105392730000,BADLANDS OPERATING CO,Williams,2021-05-29,2021-06-05,https://example.invalid/ndic/permits/30913
+41934,33105313570000,Red River Oil Co,Williams,2021-05-24,2021-07-02,https://example.invalid/ndic/permits/41934
+20564,33053251360000,Little Missouri Resources LP,McKenzie,2010-08-16,2010-08-27,https://example.invalid/ndic/permits/20564
+30916,33007160160000,Three Forks Production Co,Billings,2016-07-17,2016-08-13,https://example.invalid/ndic/permits/30916
+36272,33105397290000,Northern Plains Petroleum Inc,Williams,2024-11-06,2024-12-06,https://example.invalid/ndic/permits/36272
+37554,33105370050000,Williston Basin Exploration LP,Williams,2025-09-19,2025-10-14,https://example.invalid/ndic/permits/37554
+30527,33025155360000,Coteau Hydrocarbon LLC,Dunn,2016-11-10,2016-12-08,https://example.invalid/ndic/permits/30527
+41182,33105413860000,Red River Oil Co,Williams,2018-07-27,2018-09-05,https://example.invalid/ndic/permits/41182
+22086,33053152110000,Red River Oil Co,McKenzie,2025-01-05,2025-02-11,https://example.invalid/ndic/permits/22086
+40164,33105313050000,Three Forks Production Co,Williams,2020-08-17,2020-09-26,https://example.invalid/ndic/permits/40164
+25196,33105245190000,Williston Basin Exploration LP,Williams,2019-02-18,2019-03-30,https://example.invalid/ndic/permits/25196
+36331,33061352730000,Northern Plains Petroleum Inc,Mountrail,2022-12-26,2023-01-04,https://example.invalid/ndic/permits/36331
+38013,33007257790000,Red River Oil Co,Billings,2025-10-09,2025-11-16,https://example.invalid/ndic/permits/38013
+41104,33053257090000,Prairie Ridge Energy LLC,McKenzie,2025-07-02,2025-07-20,https://example.invalid/ndic/permits/41104
+28994,33053321960000,Red River Oil Co,McKenzie,2011-11-27,2012-01-01,https://example.invalid/ndic/permits/28994
+36454,33025192010000,Little Missouri Res. LP,Dunn,2017-08-27,2017-10-01,https://example.invalid/ndic/permits/36454
+33791,33025385600000,Little Missouri Resources LP,Dunn,2018-11-19,2018-12-05,https://example.invalid/ndic/permits/33791
+24585,33089258940000,Northern Plains Petroleum Inc,Stark,2017-01-27,2017-02-23,https://example.invalid/ndic/permits/24585
+37301,33013182070000,Red River Oil Co,Burke,2022-08-31,2022-09-09,https://example.invalid/ndic/permits/37301
+41548,33013261120000,Red River Oil Co,Burke,2012-11-06,2012-12-11,https://example.invalid/ndic/permits/41548
+28681,33023276730000,Williston Basin Exploration LP,Divide,2020-02-12,2020-03-14,https://example.invalid/ndic/permits/28681
+31264,33105312430000,Little Missouri Resources LP,Williams,2016-03-22,2016-04-07,https://example.invalid/ndic/permits/31264
+35731,33061396250000,Badlands Operating Company,Mountrail,2021-04-29,2021-05-27,https://example.invalid/ndic/permits/35731
+30109,33053297400000,Three Forks Production Co,McKenzie,2018-10-20,2018-11-18,https://example.invalid/ndic/permits/30109
+36078,33061238850000,Badlands Operating Company,Mountrail,2022-01-30,2022-02-21,https://example.invalid/ndic/permits/36078
+41010,33053216250000,Prairie Ridge Energy LLC,McKenzie,2011-07-10,2011-08-17,https://example.invalid/ndic/permits/41010
+24800,33053176880000,Little Missouri Resources LP,McKenzie,2020-03-08,2020-04-11,https://example.invalid/ndic/permits/24800
+38311,33105322970000,"Prairie Ridge Energy, L.L.C.",Williams,2022-06-10,2022-06-30,https://example.invalid/ndic/permits/38311
+26572,33105216550000,Three Forks Production Co,Williams,2025-08-09,2025-09-21,https://example.invalid/ndic/permits/26572
+20709,33025192020000,Three Forks Production Co,Dunn,2021-06-22,2021-07-03,https://example.invalid/ndic/permits/20709
+32651,33061234660000,Little Missouri Resources LP,Mountrail,2016-12-14,2016-12-30,https://example.invalid/ndic/permits/32651
+24993,33023182840000,Red River Oil Co,Divide,2025-11-21,,https://example.invalid/ndic/permits/24993
+22035,33053206850000,PRAIRIE RIDGE ENERGY LLC,McKenzie,2015-09-21,2015-10-30,https://example.invalid/ndic/permits/22035
+27680,33105285820000,Badlands Operating Company,Williams,2020-07-14,2020-08-11,https://example.invalid/ndic/permits/27680
+33987,33105323540000,Badlands Operating Company,Williams,2016-04-29,2016-05-21,https://example.invalid/ndic/permits/33987
+18432,33061192640000,Northern Plains Petroleum Inc,Mountrail,2019-07-20,2019-08-20,https://example.invalid/ndic/permits/18432
+18102,33053194980000,Northern Plains Petroleum Inc,McKenzie,2017-07-31,2017-09-06,https://example.invalid/ndic/permits/18102
+29243,33053412150000,Coteau Hydrocarbon LLC,McKenzie,2023-02-09,2023-02-18,https://example.invalid/ndic/permits/29243
+35807,33013307680000,Little Missouri Res. LP,Burke,2018-05-14,2018-06-22,https://example.invalid/ndic/permits/35807
+28599,33089328500000,RED RIVER OIL COMPANY,Stark,2025-03-31,2025-04-10,https://example.invalid/ndic/permits/28599
+29588,33089301990000,Williston Basin Exploration LP,Stark,2022-02-12,2022-02-26,https://example.invalid/ndic/permits/29588
+18479,33089300760000,Red River Oil Co.,Stark,2018-06-09,2018-07-01,https://example.invalid/ndic/permits/18479
+24455,33025256100000,Badlands Operating Company,Dunn,2015-04-23,2015-05-23,https://example.invalid/ndic/permits/24455
+37642,33007359440000,Prairie Ridge Energy LLC,Billings,2012-09-04,2012-09-24,https://example.invalid/ndic/permits/37642
+40015,33053391830000,Badlands Operating Company,McKenzie,2022-12-20,2023-01-03,https://example.invalid/ndic/permits/40015
+37152,33061226960000,Coteau Hydrocarbons LLC,Mountrail,2018-07-17,2018-08-09,https://example.invalid/ndic/permits/37152
+19635,33089152350000,Williston Basin Exploration LP,Stark,2019-08-23,2019-10-01,https://example.invalid/ndic/permits/19635
+26764,33089157670000,Williston Basin Expl LP,Stark,2014-09-24,2014-10-22,https://example.invalid/ndic/permits/26764
+41578,33025157720000,Red River Oil Co,Dunn,2016-01-11,2016-01-24,https://example.invalid/ndic/permits/41578
+36360,33105175770000,RED RIVER OIL COMPANY,Williams,2011-12-16,2012-01-24,https://example.invalid/ndic/permits/36360
+41838,33023198870000,Red River Oil Co,Divide,2024-05-03,2024-05-30,https://example.invalid/ndic/permits/41838
+20751,33089260480000,Red River Oil Co,Stark,2023-04-20,2023-05-16,https://example.invalid/ndic/permits/20751
+31565,33025210990000,Williston Basin Exploration LP,Dunn,2020-06-29,2020-07-06,https://example.invalid/ndic/permits/31565
+28846,33105268370000,Three Forks Production Co,Williams,2025-11-20,2025-12-29,https://example.invalid/ndic/permits/28846
+21543,33023391190000,PRAIRIE RIDGE ENERGY LLC,Divide,2023-01-03,2023-02-16,https://example.invalid/ndic/permits/21543
+22126,33061232760000,Little Missouri Resources LP,Mountrail,2009-10-21,2009-11-30,https://example.invalid/ndic/permits/22126
+36925,33105227800000,Prairie Ridge Energy LLC,Williams,2024-12-08,2024-12-15,https://example.invalid/ndic/permits/36925
+26072,33025250410000,Little Missouri Resources LP,Dunn,2018-05-13,2018-05-20,https://example.invalid/ndic/permits/26072
+28241,33105351280000,Red River Oil Co,Williams,2015-11-09,2015-12-17,https://example.invalid/ndic/permits/28241
+24991,33025417200000,Three Forks Production Co,Dunn,2013-03-11,2013-04-15,https://example.invalid/ndic/permits/24991
+28525,33105152820000,Prairie Ridge Energy LLC,Williams,2024-08-31,2024-09-27,https://example.invalid/ndic/permits/28525
+21670,33053312450000,Little Missouri Resources LP,McKenzie,2021-10-02,2021-10-22,https://example.invalid/ndic/permits/21670
+24518,33061297140000,3 Forks Production Co,Mountrail,2023-03-29,2023-04-16,https://example.invalid/ndic/permits/24518
+25204,33061346340000,Three Forks Production Co,Mountrail,2011-03-30,2011-05-10,https://example.invalid/ndic/permits/25204
+21505,33089275490000,Red River Oil Co.,Stark,2015-03-23,2015-04-23,https://example.invalid/ndic/permits/21505
+19804,33053337620000,Three Forks Production Co,McKenzie,2018-04-24,2018-05-14,https://example.invalid/ndic/permits/19804
+29089,33105242420000,Prairie Ridge Energy LLC,Williams,2022-10-09,2022-10-27,https://example.invalid/ndic/permits/29089
+34262,33105387510000,Little Missouri Resources LP,Williams,2025-07-31,2025-08-21,https://example.invalid/ndic/permits/34262
+24565,33061238200000,N. Plains Petroleum,Mountrail,2025-10-04,,https://example.invalid/ndic/permits/24565
+22754,33023223540000,Williston Basin Exploration LP,Divide,2019-04-02,2019-05-16,https://example.invalid/ndic/permits/22754
+34435,33061399770000,Prairie Ridge Energy LLC,Mountrail,2011-08-14,2011-08-22,https://example.invalid/ndic/permits/34435
+31981,33053163850000,Coteau Hydrocarbons LLC,McKenzie,2012-02-19,2012-03-28,https://example.invalid/ndic/permits/31981
+31187,33105243690000,Coteau Hydrocarbons LLC,Williams,2013-09-04,2013-09-25,https://example.invalid/ndic/permits/31187
+31976,33053202250000,Little Missouri Resources LP,McKenzie,2018-05-09,2018-05-20,https://example.invalid/ndic/permits/31976
+20340,33061279030000,Three Forks Production Co,Mountrail,2015-07-16,2015-08-13,https://example.invalid/ndic/permits/20340
+39302,33053158830000,LITTLE MISSOURI RESOURCES,McKenzie,2022-04-30,2022-05-09,https://example.invalid/ndic/permits/39302
+38717,33013263300000,Coteau Hydrocarbons LLC,Burke,2020-09-22,2020-11-02,https://example.invalid/ndic/permits/38717
+35743,33053177070000,Prairie Ridge Energy LLC,McKenzie,2016-07-04,2016-07-30,https://example.invalid/ndic/permits/35743
+35637,33105188360000,Badlands Operating Co.,Williams,2016-03-12,2016-03-19,https://example.invalid/ndic/permits/35637
+18294,33013419100000,Red River Oil Co,Burke,2018-06-07,2018-06-16,https://example.invalid/ndic/permits/18294
+29567,33007211520000,"Prairie Ridge Energy, L.L.C.",Billings,2019-07-29,2019-09-05,https://example.invalid/ndic/permits/29567
+39505,33025361350000,Williston Basin Exploration LP,Dunn,2013-02-11,2013-03-21,https://example.invalid/ndic/permits/39505
+31918,33053275610000,Little Missouri Resources LP,McKenzie,2022-02-05,2022-03-04,https://example.invalid/ndic/permits/31918
+24123,33061258580000,Prairie Ridge Energy LLC,Mountrail,2018-11-02,2018-12-02,https://example.invalid/ndic/permits/24123
+24259,33053228790000,Coteau Hydrocarbons LLC,McKenzie,2012-03-24,2012-04-18,https://example.invalid/ndic/permits/24259
+34633,33061415410000,Prairie Ridge Energy LLC,Mountrail,2022-07-02,2022-07-12,https://example.invalid/ndic/permits/34633
+18133,33025274510000,"COTEAU HYDROCARBONS, LLC",Dunn,2024-09-05,2024-09-23,https://example.invalid/ndic/permits/18133
+41163,33061163550000,Williston Basin Exploration LP,Mountrail,2020-06-26,2020-07-06,https://example.invalid/ndic/permits/41163
+22332,33105227830000,Prairie Ridge Energy LLC,Williams,2013-01-27,2013-02-20,https://example.invalid/ndic/permits/22332
+37091,33105370390000,Red River Oil Co,Williams,2012-07-11,2012-08-13,https://example.invalid/ndic/permits/37091
+19930,33105410390000,Little Missouri Resources LP,Williams,2016-04-17,2016-05-09,https://example.invalid/ndic/permits/19930
+24688,33053192300000,THREE FORKS PRODUCTION COMPANY,McKenzie,2018-11-27,2018-12-08,https://example.invalid/ndic/permits/24688
+27112,33023319070000,Williston Basin Exploration LP,Divide,2019-05-06,2019-05-31,https://example.invalid/ndic/permits/27112
+28414,33061202590000,Coteau Hydrocarbons LLC,Mountrail,2013-04-22,2013-05-10,https://example.invalid/ndic/permits/28414
+21275,33105408670000,LITTLE MISSOURI RESOURCES,Williams,2014-07-07,2014-08-12,https://example.invalid/ndic/permits/21275
+22679,33061276440000,Badlands Operating Company,Mountrail,2024-02-11,2024-03-25,https://example.invalid/ndic/permits/22679
+33813,33105351970000,Three Forks Production Co,Williams,2019-09-02,2019-10-02,https://example.invalid/ndic/permits/33813
+30360,33053396380000,3 Forks Production Co,McKenzie,2019-12-09,2020-01-19,https://example.invalid/ndic/permits/30360
+19916,33007175420000,Northern Plains Petroleum Inc,Billings,2025-09-25,,https://example.invalid/ndic/permits/19916
+25210,33023354300000,Badlands Operating Co.,Divide,2015-01-31,2015-02-17,https://example.invalid/ndic/permits/25210
+26655,33025313130000,Prairie Ridge Energy LLC,Dunn,2011-03-28,2011-04-29,https://example.invalid/ndic/permits/26655
+32285,33061211790000,Coteau Hydrocarbons LLC,Mountrail,2015-09-07,2015-10-03,https://example.invalid/ndic/permits/32285
+21867,33105405390000,Three Forks Production Co,Williams,2025-09-04,,https://example.invalid/ndic/permits/21867
+33554,33013215340000,Williston Basin Exploration LP,Burke,2016-02-02,2016-03-06,https://example.invalid/ndic/permits/33554
+39929,33061418230000,Little Missouri Resources LP,Mountrail,2024-03-18,2024-04-09,https://example.invalid/ndic/permits/39929
+25859,33053290910000,Little Missouri Resources LP,McKenzie,2022-10-09,2022-11-10,https://example.invalid/ndic/permits/25859
+32881,33053416250000,THREE FORKS PRODUCTION COMPANY,McKenzie,2021-09-12,2021-10-17,https://example.invalid/ndic/permits/32881
+32637,33105382090000,Badlands Operating Company,Williams,2021-03-28,2021-05-03,https://example.invalid/ndic/permits/32637
+24725,33105243040000,Williston Basin Exploration LP,Williams,2020-07-21,2020-08-26,https://example.invalid/ndic/permits/24725
+19275,33105242340000,Williston Basin Exploration LP,Williams,2021-04-16,2021-05-30,https://example.invalid/ndic/permits/19275
+24227,33105389280000,Three Forks Production Co,Williams,2016-01-11,2016-01-19,https://example.invalid/ndic/permits/24227
+28694,33105276050000,Three Forks Production Co,Williams,2019-08-16,2019-09-02,https://example.invalid/ndic/permits/28694
+18334,33053252040000,PRAIRIE RIDGE ENERGY LLC,McKenzie,2023-06-17,2023-07-19,https://example.invalid/ndic/permits/18334
+18809,33061355410000,Red River Oil Co,Mountrail,2016-07-24,2016-08-01,https://example.invalid/ndic/permits/18809
+29933,33105292530000,WILLISTON BASIN EXPLORATION,Williams,2010-02-17,2010-03-23,https://example.invalid/ndic/permits/29933
+33281,33023226860000,Northern Plains Petroleum Inc,Divide,2017-12-19,2018-01-05,https://example.invalid/ndic/permits/33281
+34194,33061342530000,Northern Plains Petroleum Inc,Mountrail,2017-11-14,2017-12-29,https://example.invalid/ndic/permits/34194
+19151,33061368970000,Prairie Ridge Energy LLC,Mountrail,2017-01-14,2017-02-15,https://example.invalid/ndic/permits/19151
+27539,33061381610000,Northern Plains Petroleum Inc,Mountrail,2013-02-24,2013-04-05,https://example.invalid/ndic/permits/27539
+32363,33023274050000,Williston Basin Exploration LP,Divide,2021-09-27,2021-11-05,https://example.invalid/ndic/permits/32363
+19721,33025412530000,Three Forks Production Co,Dunn,2025-08-30,2025-09-18,https://example.invalid/ndic/permits/19721
+39204,33025298780000,Red River Oil Co,Dunn,2023-12-31,2024-01-24,https://example.invalid/ndic/permits/39204
+34451,33025295470000,Coteau Hydrocarbons LLC,Dunn,2020-05-20,2020-06-04,https://example.invalid/ndic/permits/34451
+36663,33061359220000,LITTLE MISSOURI RESOURCES,Mountrail,2013-02-15,2013-02-27,https://example.invalid/ndic/permits/36663
+29987,33061280880000,Badlands Operating Company,Mountrail,2020-05-21,2020-06-26,https://example.invalid/ndic/permits/29987
+41919,33061182300000,Red River Oil Co.,Mountrail,2022-08-22,2022-09-28,https://example.invalid/ndic/permits/41919
+27600,33023270880000,Red River Oil Co,Divide,2014-11-03,2014-12-08,https://example.invalid/ndic/permits/27600
+37419,33025401820000,Williston Basin Exploration LP,Dunn,2012-10-10,2012-10-18,https://example.invalid/ndic/permits/37419
+37298,33053294430000,Red River Oil Co,McKenzie,2025-02-06,2025-02-16,https://example.invalid/ndic/permits/37298
+41095,33053201850000,Coteau Hydrocarbon LLC,McKenzie,2025-10-06,2025-10-27,https://example.invalid/ndic/permits/41095
+37470,33013241680000,Northern Plains Petroleum Inc,Burke,2023-05-10,2023-05-21,https://example.invalid/ndic/permits/37470
+40473,33013221580000,Prairie Ridge Energy LLC,Burke,2012-07-11,2012-07-27,https://example.invalid/ndic/permits/40473
+32520,33025160840000,Coteau Hydrocarbon LLC,Dunn,2011-04-27,2011-05-10,https://example.invalid/ndic/permits/32520
+24560,33053183930000,Prairie Ridge Energy LLC,McKenzie,2013-08-07,2013-09-08,https://example.invalid/ndic/permits/24560
+23889,33061203720000,Coteau Hydrocarbons LLC,Mountrail,2011-12-29,2012-01-23,https://example.invalid/ndic/permits/23889
+34116,33013211160000,Little Missouri Resources LP,Burke,2010-10-29,2010-11-12,https://example.invalid/ndic/permits/34116
+23852,33053275740000,Coteau Hydrocarbons LLC,McKenzie,2015-06-09,2015-06-23,https://example.invalid/ndic/permits/23852
+20556,33061257960000,Williston Basin Exploration LP,Mountrail,2017-06-13,2017-07-14,https://example.invalid/ndic/permits/20556
+23566,33105306180000,Badlands Operating Company,Williams,2016-07-14,2016-07-26,https://example.invalid/ndic/permits/23566
+28510,33105207420000,Prairie Ridge Energy LLC,Williams,2020-05-20,2020-06-28,https://example.invalid/ndic/permits/28510
+25639,33061289090000,Prairie Ridge Energy LLC,Mountrail,2013-02-26,2013-03-26,https://example.invalid/ndic/permits/25639
+24326,33061193100000,Northern Plains Petroleum Inc,Mountrail,2023-11-12,2023-12-19,https://example.invalid/ndic/permits/24326
+26349,33105398400000,Northern Plains Petroleum Inc,Williams,2021-05-24,2021-06-23,https://example.invalid/ndic/permits/26349
+21845,33025227500000,"COTEAU HYDROCARBONS, LLC",Dunn,2020-04-06,2020-04-20,https://example.invalid/ndic/permits/21845
+29079,33023181760000,Badlands Operating Company,Divide,2013-10-23,2013-10-31,https://example.invalid/ndic/permits/29079
+30819,33025411200000,Red River Oil Co,Dunn,2014-09-16,2014-10-28,https://example.invalid/ndic/permits/30819
+36571,33061194360000,Red River Oil Co,Mountrail,2022-12-03,2022-12-23,https://example.invalid/ndic/permits/36571
+21545,33105321170000,Little Missouri Resources LP,Williams,2016-05-18,2016-07-02,https://example.invalid/ndic/permits/21545
+28810,33061285720000,Badlands Operating Company,Mountrail,2013-03-14,2013-04-11,https://example.invalid/ndic/permits/28810
+23684,33013198150000,Prairie Ridge Energy LLC,Burke,2022-12-29,2023-01-22,https://example.invalid/ndic/permits/23684
+30374,33105336490000,Badlands Operating Company,Williams,2023-06-15,2023-07-23,https://example.invalid/ndic/permits/30374
+21075,33061314050000,Williston Basin Exploration LP,Mountrail,2025-11-13,,https://example.invalid/ndic/permits/21075
+41036,33025180020000,Prairie Ridge Energy LLC,Dunn,2017-10-26,2017-11-11,https://example.invalid/ndic/permits/41036
+40244,33023410370000,Prairie Ridge Energy LLC,Divide,2011-09-28,2011-10-21,https://example.invalid/ndic/permits/40244
+21869,33053280420000,Three Forks Production Co,McKenzie,2025-10-02,2025-10-13,https://example.invalid/ndic/permits/21869
+29307,33053180800000,Williston Basin Exploration LP,McKenzie,2019-03-17,2019-04-18,https://example.invalid/ndic/permits/29307
+28797,33053335260000,Coteau Hydrocarbons LLC,McKenzie,2025-07-27,2025-08-11,https://example.invalid/ndic/permits/28797
+34062,33061323970000,Three Forks Production Co,Mountrail,2013-04-14,2013-04-30,https://example.invalid/ndic/permits/34062
+29211,33061294900000,Three Forks Production Co,Mountrail,2011-09-24,2011-10-01,https://example.invalid/ndic/permits/29211
+38634,33007275380000,Red River Oil Co,Billings,2015-03-31,2015-04-14,https://example.invalid/ndic/permits/38634
+38892,33105151150000,Northern Plains Petroleum Inc,Williams,2022-06-14,2022-07-29,https://example.invalid/ndic/permits/38892
+31594,33105342320000,Three Forks Production Co,Williams,2015-07-17,2015-07-29,https://example.invalid/ndic/permits/31594
+27405,33061181640000,3 Forks Production Co,Mountrail,2017-04-16,2017-05-21,https://example.invalid/ndic/permits/27405
+27475,33053409020000,Badlands Operating Company,McKenzie,2022-04-10,2022-04-28,https://example.invalid/ndic/permits/27475
+34171,33061294650000,"Prairie Ridge Energy, L.L.C.",Mountrail,2013-09-14,2013-09-22,https://example.invalid/ndic/permits/34171
+24736,33061311730000,Little Missouri Resources LP,Mountrail,2024-01-25,2024-03-07,https://example.invalid/ndic/permits/24736
+40951,33053219130000,Northern Plains Petroleum Inc,McKenzie,2021-09-01,2021-09-09,https://example.invalid/ndic/permits/40951
+21546,33105316020000,Three Forks Production Co,Williams,2016-01-14,2016-01-28,https://example.invalid/ndic/permits/21546
+35811,33053251760000,Little Missouri Resources LP,McKenzie,2016-05-29,2016-07-05,https://example.invalid/ndic/permits/35811
+34323,33105208960000,Badlands Operating Company,Williams,2009-12-25,2010-01-19,https://example.invalid/ndic/permits/34323
+37264,33053326980000,RED RIVER OIL COMPANY,McKenzie,2021-08-09,2021-09-05,https://example.invalid/ndic/permits/37264
+30383,33105328140000,Coteau Hydrocarbons LLC,Williams,2015-02-15,2015-03-24,https://example.invalid/ndic/permits/30383
+26906,33105291800000,N. Plains Petroleum,Williams,2011-08-28,2011-09-13,https://example.invalid/ndic/permits/26906
+38314,33023242760000,Three Forks Production Co,Divide,2025-10-29,2025-12-06,https://example.invalid/ndic/permits/38314
+36637,33053345370000,Little Missouri Resources LP,McKenzie,2023-01-30,2023-03-13,https://example.invalid/ndic/permits/36637
+31202,33053300160000,Little Missouri Resources LP,McKenzie,2023-10-25,2023-12-06,https://example.invalid/ndic/permits/31202
+37866,33061372050000,Williston Basin Exploration LP,Mountrail,2024-07-13,2024-08-13,https://example.invalid/ndic/permits/37866
+19883,33105227310000,Prairie Ridge Energy LLC,Williams,2022-05-15,2022-05-26,https://example.invalid/ndic/permits/19883
+28310,33025285770000,PRAIRIE RIDGE ENERGY LLC,Dunn,2013-10-14,2013-10-26,https://example.invalid/ndic/permits/28310

@@ -1,0 +1,406 @@
+API No,Well Name,Operator,County,County Code,Spud Date,Status,Latitude,Longitude
+33-053-33688-00-00,Halvorson 5-20H,Badlands Operating Co.,McKenzie,053,2016-10-31,Inactive,47.66238,-103.67635
+33007204800000,Engebretson 6-8H,Badlands Operating Co.,Billings,007,2015-08-27,Active,46.8324,-103.49002
+33061357170000,Strand 6-17H,RED RIVER OIL COMPANY,Mountrail,061,2016-04-16,Active,48.01152,-102.20466
+33-053-22642-00-00,Sandvik 5-4H,Coteau Hydrocarbons LLC,McKenzie,053,2021-07-19,Active,47.74719,-103.50777
+33053417710000,Engebretson 4-4H,Prairie Ridge Energy LLC,McKenzie,053,2021-06-16,Active,47.7527,-103.4186
+33023240860000,Ostby 6-28H,Red River Oil Co,Divide,023,2012-01-04,Active,48.90859,-103.55741
+33-053-30694-00-00,Engebretson 6-20H,Williston Basin Exploration LP,McKenzie,053,2016-11-25,Inactive,47.65475,-103.30007
+33-053-36360-00-00,Rasmusson 6-12H,Little Missouri Resources LP,McKenzie,053,2013-07-21,Active,47.91128,-103.30572
+33105324540000,Tveit 3-28H,Badlands Operating Company,Williams,105,2013-09-21,Active,48.41095,-103.48603
+33-053-32280-00-00,Skaar 5-21H,Three Forks Production Co,McKenzie,053,2023-09-29,Active,47.84181,-103.49192
+33007211110000,Bergstrom 2-2H,Little Missouri Resources LP,Billings,007,2013-11-23,Active,47.12615,-103.35023
+33-105-36355-00-00,Sandvik 1-36H,Coteau Hydrocarbons LLC,Williams,105,2024-02-17,Inactive,48.29205,-103.29851
+33105352210000,Kjelstad 3-32H,WILLISTON BASIN EXPLORATION,Williams,105,2020-02-02,Active,48.53067,-103.58775
+33-023-31495-00-00,Kjelstad 4-9H,Badlands Operating Company,Divide,023,2014-09-21,Active,48.6649,-103.45888
+33-023-25518-00-00,Bergstrom 4-15H,Coteau Hydrocarbons LLC,Divide,023,2015-07-22,Active,48.92322,-103.49374
+33-025-37512-00-00,Moen 1-5H,Badlands Operating Company,Dunn,025,2018-01-24,Active,47.48657,-102.82829
+33-053-32310-00-00,Dahl 3-35H,Prairie Ridge Energy LLC,McKenzie,053,2015-06-19,Plugged & Abandoned,47.86676,-103.36475
+33-061-30760-00-00,Skaar 5-24H,Coteau Hydrocarbons LLC,Mountrail,061,,Permitted,48.35441,-102.52642
+33-053-29590-00-00,Sandvik 5-36H,Williston Basin Exploration LP,McKenzie,053,2017-07-05,Active,47.55063,-103.38125
+33053242470000,Brekke 7-18H,Three Forks Production Co,McKenzie,053,2020-11-03,Active,47.82084,-103.58184
+33089370500000,Dahl 7-10H,Red River Oil Co,Stark,089,2023-05-11,Active,46.93731,-102.40539
+33-023-35827-00-00,Vangsness 5-8H,Williston Basin Exploration LP,Divide,023,2021-12-29,Active,48.74319,-103.56747
+33053173190000,Tveit 1-26H,Badlands Operating Company,McKenzie,053,2014-02-26,Active,47.62952,-103.28904
+33053248720000,Moen 5-19H,Badlands Operating Company,McKenzie,053,2014-12-13,Active,47.85686,-103.11632
+33-053-28558-00-00,Engebretson 7-12H,Coteau Hydrocarbons LLC,McKenzie,053,2024-06-25,Active,47.8963,-103.20844
+33-105-25133-00-00,Tveit 3-24H,Northern Plains Petroleum Inc,Williams,105,,Permitted,48.28436,-103.3837
+33053319810000,Halvorson 8-22H,Williston Basin Exploration LP,McKenzie,053,2023-03-13,Active,47.89534,-103.53667
+33061312560000,Sandvik 3-4H,Three Forks Production Co,Mountrail,061,2012-12-20,Active,48.29958,-102.50532
+33-089-16723-00-00,Ostby 8-6H,Prairie Ridge Energy LLC,Stark,089,2012-12-17,Active,46.69184,-102.43378
+33053393490000,Bergstrom 6-12H,Red River Oil Co.,McKenzie,053,2013-08-24,Plugged & Abandoned,47.55871,-103.60687
+33-061-34909-00-00,Vangsness 3-34H,Coteau Hydrocarbons LLC,Mountrail,061,2025-04-21,Active,48.36362,-102.09938
+33-053-39112-00-00,Nygaard 8-29H,Coteau Hydrocarbons LLC,McKenzie,053,2011-06-10,Active,47.92472,-103.22878
+33061371910000,Strand 8-9H,Badlands Operating Company,Mountrail,061,2018-12-04,Active,48.36083,-102.43722
+33-007-28963-00-00,Nygaard 6-35H,Red River Oil Co,Billings,007,2025-10-06,Confidential,46.82993,-103.14154
+33-105-41713-00-00,Bergstrom 5-10H,Coteau Hydrocarbons LLC,Williams,105,,Permitted,48.29049,-103.23013
+33053241900000,Bergstrom 6-5H,Badlands Operating Co.,McKenzie,053,2017-09-26,Inactive,47.8179,-103.49773
+33-053-25468-00-00,Hovde 7-11H,Prairie Ridge Energy LLC,McKenzie,053,2012-01-29,Active,47.85753,-103.34345
+33-023-33206-00-00,Strand 7-25H,Prairie Ridge Energy LLC,Divide,023,2016-06-06,Active,49.00847,-103.69724
+33-025-40059-00-00,Kjelstad 6-18H,Coteau Hydrocarbon LLC,Dunn,025,2020-12-04,Active,47.25607,-102.51803
+33-053-37326-00-00,Lunde 6-13H,Little Missouri Resources LP,McKenzie,053,2010-02-25,Active,47.80759,-103.37993
+33-053-23048-00-00,Fossum 2-27H,Badlands Operating Company,McKenzie,053,2016-05-10,Active,47.55982,-103.55845
+33025188420000,Rolfsrud 2-12H,Three Forks Production Co,Dunn,025,2012-03-08,Active,47.20818,-102.33625
+33-053-16835-00-00,Hovde 6-5H,Badlands Operating Company,McKenzie,053,2024-03-12,Active,47.82147,-103.51362
+33-105-25463-00-00,Ostby 2-11H,"Prairie Ridge Energy, L.L.C.",Williams,105,2023-01-27,Active,48.51192,-103.44471
+33061243200000,Aamodt 2-7H,Three Forks Production Co,Mountrail,061,2011-04-08,Active,48.15268,-102.63459
+33023219910000,Nygaard 8-26H,3 Forks Production Co,Divide,023,2015-03-30,Active,48.75574,-103.71533
+33-053-17170-00-00,Rasmusson 5-13H,Badlands Operating Company,McKenzie,053,2016-12-16,Active,47.91229,-103.29175
+33023395700000,Lunde 1-11H,Coteau Hydrocarbons LLC,Divide,023,2011-12-17,Active,48.7097,-103.24386
+33-025-26988-00-00,Tveit 3-32H,WILLISTON BASIN EXPLORATION,Dunn,025,,Permitted,47.46034,-102.89923
+33025190360000,Sandvik 4-12H,Williston Basin Exploration LP,Dunn,025,2013-01-14,Active,47.46332,-102.5739
+33-053-36414-00-00,Lindvig 3-18H,Badlands Operating Company,McKenzie,053,2017-02-22,Active,47.86385,-103.63216
+33-089-25540-00-00,Dahl 1-14H,Northern Plains Petroleum Inc,Stark,089,2017-06-16,Active,46.67889,-102.41925
+33025402170000,Solberg 1-9H,WILLISTON BASIN EXPLORATION,Dunn,025,2022-01-09,Active,47.42389,-102.50515
+33-053-22952-00-00,Lunde 2-7H,Coteau Hydrocarbons LLC,McKenzie,053,2022-12-02,Active,47.63781,-103.32189
+33-007-31803-00-00,Skaar 8-24H,Three Forks Production Co,Billings,007,2024-01-10,Active,46.97599,-103.34409
+33-025-23936-00-00,Dahl 8-18H,Three Forks Production Co,Dunn,025,2024-06-05,Active,47.53993,-102.78839
+33-061-25489-00-00,Lunde 2-17H,Three Forks Production Co,Mountrail,061,2010-02-13,Active,48.01115,-102.15892
+33-053-15208-00-00,Kjelstad 3-11H,Williston Basin Exploration LP,McKenzie,053,2019-05-01,Active,47.91386,-103.51808
+33105265950000,Ostby 2-26H,Three Forks Production Co,Williams,105,2017-01-21,Active,48.45714,-103.2935
+33-007-32192-00-00,Rasmusson 6-35H,Red River Oil Co,Billings,007,2017-07-23,Active,46.87157,-103.26012
+33-053-36577-00-00,Dahl 8-33H,Little Missouri Resources LP,McKenzie,053,2010-07-28,Inactive,47.82745,-103.57589
+33-105-24972-00-00,Thorson 5-18H,Badlands Operating Company,Williams,105,2021-10-23,Active,48.35381,-103.66341
+33-061-33187-00-00,Engebretson 7-22H,Northern Plains Petroleum Inc,Mountrail,061,2022-12-15,Inactive,48.11187,-102.22687
+33-053-27917-00-00,Sandvik 8-22H,Williston Basin Exploration LP,McKenzie,053,2011-11-16,Inactive,47.77426,-103.29081
+33-105-27748-00-00,Aamodt 5-4H,Three Forks Production Co,Williams,105,2015-01-02,Inactive,48.36355,-103.46964
+33-061-21076-00-00,Tveit 6-31H,Prairie Ridge Energy LLC,Mountrail,061,2018-11-14,Active,48.20404,-102.58738
+33053375250000,Thorson 6-24H,Williston Basin Exploration LP,McKenzie,053,2010-02-23,Inactive,47.63474,-103.49226
+33025186070000,Aamodt 5-15H,N. Plains Petroleum,Dunn,025,2021-12-09,Inactive,47.33215,-102.61988
+33-061-16078-00-00,Bergstrom 5-15H,Little Missouri Res. LP,Mountrail,061,2017-02-27,Active,48.34441,-102.45563
+33-007-26946-00-00,Skaar 6-23H,Coteau Hydrocarbon LLC,Billings,007,2025-08-06,Confidential,46.99417,-103.18162
+33-061-35558-00-00,Lindvig 5-12H,Prairie Ridge Energy LLC,Mountrail,061,2025-07-12,Confidential,48.32809,-102.56467
+33-053-39489-00-00,Rasmusson 6-5H,Prairie Ridge Energy LLC,McKenzie,053,2014-05-26,Active,47.80221,-103.5957
+33007373780000,Ostby 5-12H,Prairie Ridge Energy LLC,Billings,007,2023-12-20,Inactive,47.02721,-103.27177
+33-053-33338-00-00,Skaar 2-7H,Coteau Hydrocarbon LLC,McKenzie,053,2012-09-05,Active,47.61666,-103.34753
+33-025-19058-00-00,Ostby 3-14H,Three Forks Production Co,Dunn,025,2023-07-15,Active,47.36741,-102.84674
+33-053-17074-00-00,Sandvik 4-24H,BADLANDS OPERATING CO,McKenzie,053,2014-11-10,Active,47.69155,-103.38609
+33-061-19880-00-00,Haugen 3-32H,Northern Plains Petroleum Inc,Mountrail,061,2016-07-23,Active,48.10374,-102.20693
+33053180560000,Sandvik 4-24H,Prairie Ridge Energy LLC,McKenzie,053,,Permitted,47.63827,-103.40405
+33007189200000,Halvorson 3-28H,Three Forks Production Co,Billings,007,2012-02-23,Active,46.83605,-103.23128
+33-053-41481-00-00,Aamodt 6-19H,Three Forks Production Co,McKenzie,053,2012-01-02,Active,47.72159,-103.50199
+33-061-25372-00-00,Kjelstad 4-30H,Prairie Ridge Energy LLC,Mountrail,061,2024-06-29,Active,48.07556,-102.17487
+33-053-15099-00-00,Brekke 6-33H,Three Forks Production Co,McKenzie,053,,Permitted,47.59036,-103.38877
+33-053-16887-00-00,Aamodt 4-5H,Northern Plains Petroleum Inc,McKenzie,053,2014-06-02,Inactive,47.77513,-103.35531
+33-061-28434-00-00,Dahl 3-33H,Little Missouri Resources LP,Mountrail,061,2016-07-17,Plugged & Abandoned,48.10982,-102.12798
+33-025-24024-00-00,Tveit 7-6H,Williston Basin Exploration LP,Dunn,025,2019-10-05,Active,47.46776,-102.71674
+33-105-26408-00-00,Strand 1-18H,Badlands Operating Company,Williams,105,2020-07-08,Active,48.31326,-103.52218
+33-105-21648-00-00,Tveit 6-9H,Coteau Hydrocarbons LLC,Williams,105,2011-04-11,Active,48.49788,-103.50161
+33061213180000,Aamodt 8-20H,Little Missouri Resources LP,Mountrail,061,2025-01-04,Active,48.02119,-102.30273
+33053371760000,Hovde 8-25H,Little Missouri Resources LP,McKenzie,053,2019-12-22,Active,47.88846,-103.10483
+33061364210000,Dahl 6-1H,Red River Oil Co,Mountrail,061,2020-06-15,Active,48.05766,-102.45296
+33061277310000,Kjelstad 4-3H,Little Missouri Res. LP,Mountrail,061,,Permitted,48.25843,-102.30689
+33-061-30001-00-00,Fossum 4-4H,Three Forks Production Co,Mountrail,061,2019-07-15,Active,48.10022,-102.45377
+33-053-34584-00-00,Rasmusson 4-32H,Badlands Operating Company,McKenzie,053,2020-02-21,Inactive,47.85316,-103.13356
+33-053-30515-00-00,Haugen 7-19H,Red River Oil Co,McKenzie,053,2023-04-22,Active,47.87534,-103.16782
+33-105-40877-00-00,Sandvik 3-2H,Three Forks Production Co,Williams,105,2011-06-22,Active,48.29159,-103.38894
+33-061-26732-00-00,Solberg 3-8H,Prairie Ridge Energy LLC,Mountrail,061,2023-11-23,Active,48.37847,-102.43989
+33-061-34320-00-00,Lindvig 3-29H,Red River Oil Co,Mountrail,061,2011-05-27,Inactive,48.34883,-102.40477
+33-053-32662-00-00,Brekke 8-23H,Three Forks Production Co,McKenzie,053,2023-04-11,Active,47.62507,-103.61375
+33-105-29885-00-00,Dahl 7-32H,Three Forks Production Co,Williams,105,2019-06-07,Active,48.19358,-103.28306
+33105407280000,Engebretson 2-14H,"NORTHERN PLAINS PETROLEUM, INC.",Williams,105,2014-07-21,Active,48.37513,-103.50635
+33-023-25092-00-00,Brekke 4-21H,Prairie Ridge Energy LLC,Divide,023,2010-07-16,Active,48.95782,-103.29006
+33023309280000,Ostby 2-22H,Coteau Hydrocarbon LLC,Divide,023,2010-10-04,Inactive,49.01402,-103.52648
+33-061-17301-00-00,Moen 1-20H,Coteau Hydrocarbons LLC,Mountrail,061,2014-08-07,Active,48.25392,-102.35344
+33-089-15317-00-00,Bergstrom 7-25H,Northern Plains Petroleum Inc,Stark,089,2021-05-15,Active,46.86647,-102.9365
+33-013-30767-00-00,Brekke 7-28H,Prairie Ridge Energy LLC,Burke,013,2022-05-29,Inactive,48.85004,-102.37267
+33105274440000,Skaar 3-8H,Northern Plains Petroleum Inc,Williams,105,2024-08-06,Inactive,48.29277,-103.49169
+33053274240000,Moen 8-33H,Williston Basin Exploration LP,McKenzie,053,2018-02-18,Active,47.73473,-103.18628
+33-061-39834-00-00,Solberg 1-22H,Badlands Operating Company,Mountrail,061,2022-06-10,Inactive,48.36251,-102.62959
+33-007-40575-00-00,Sandvik 4-32H,Red River Oil Co.,Billings,007,2012-02-13,Inactive,47.09903,-103.528
+33-013-26847-00-00,Halvorson 5-7H,Northern Plains Petroleum Inc,Burke,013,2023-10-06,Active,48.62204,-102.32948
+33-105-18636-00-00,Rasmusson 5-1H,Red River Oil Co,Williams,105,2023-07-01,Inactive,48.34922,-103.74162
+33-061-36876-00-00,Engebretson 2-8H,Badlands Operating Co.,Mountrail,061,2011-10-02,Active,48.20233,-102.31577
+33053229880000,Lindvig 6-2H,Badlands Operating Company,McKenzie,053,2015-10-25,Active,47.90044,-103.17524
+33105154850000,Skaar 2-31H,Prairie Ridge Energy LLC,Williams,105,,Permitted,48.43148,-103.18339
+33053327680000,Lindvig 2-35H,Little Missouri Resources LP,McKenzie,053,2023-06-21,Active,47.74757,-103.54146
+33-053-35797-00-00,Thorson 4-12H,Three Forks Production Co,McKenzie,053,2025-09-13,Confidential,47.58087,-103.64413
+33023295350000,Sandvik 1-14H,Northern Plains Petroleum Inc,Divide,023,2018-08-13,Active,48.98548,-103.19616
+33-105-38692-00-00,Sandvik 8-22H,Williston Basin Exploration LP,Williams,105,2015-01-19,Active,48.19955,-103.76892
+33-105-25332-00-00,Halvorson 3-1H,Williston Basin Exploration LP,Williams,105,2018-08-14,Active,48.27887,-103.42997
+33-105-38006-00-00,Aamodt 3-3H,Northern Plains Petroleum Inc,Williams,105,2022-06-19,Active,48.2844,-103.42791
+33013203480000,Moen 3-12H,Prairie Ridge Energy LLC,Burke,013,2013-12-20,Active,48.81487,-102.65397
+33-105-31218-00-00,Rasmusson 4-23H,Little Missouri Resources LP,Williams,105,2013-04-01,Active,48.52611,-103.74418
+33105388990000,Nygaard 8-9H,Badlands Operating Company,Williams,105,2024-01-25,Active,48.46524,-103.20549
+33-025-35062-00-00,Haugen 5-8H,LITTLE MISSOURI RESOURCES,Dunn,025,2017-11-27,Active,47.41206,-102.70725
+33-053-30839-00-00,Aamodt 4-9H,Coteau Hydrocarbons LLC,McKenzie,053,2014-09-13,Inactive,47.80098,-103.23582
+33-053-16097-00-00,Hovde 8-5H,Badlands Operating Company,McKenzie,053,2010-10-08,Active,47.80318,-103.32379
+33105376370000,Thorson 5-13H,Prairie Ridge Energy LLC,Williams,105,2015-12-27,Active,48.25546,-103.48126
+33-053-17866-00-00,Rasmusson 8-14H,"NORTHERN PLAINS PETROLEUM, INC.",McKenzie,053,2021-06-23,Active,47.6271,-103.69087
+33-105-34717-00-00,Hovde 5-34H,Coteau Hydrocarbons LLC,Williams,105,2016-08-06,Active,48.18132,-103.61279
+33-061-38904-00-00,Engebretson 3-28H,Red River Oil Co,Mountrail,061,2013-11-03,Active,48.15348,-102.46278
+33105242310000,Engebretson 3-24H,Badlands Operating Company,Williams,105,2022-08-18,Active,48.45639,-103.60791
+33-105-30161-00-00,Sandvik 4-8H,Red River Oil Co,Williams,105,2020-03-14,Inactive,48.34008,-103.65691
+33053241660000,Moen 2-25H,LITTLE MISSOURI RESOURCES,McKenzie,053,2019-11-21,Plugged & Abandoned,47.76121,-103.57564
+33-053-28830-00-00,Strand 2-30H,Badlands Operating Co.,McKenzie,053,2023-09-14,Active,47.69625,-103.64038
+33-025-31611-00-00,Lunde 6-2H,Coteau Hydrocarbons LLC,Dunn,025,2018-08-23,Active,47.51765,-102.60058
+33-053-28316-00-00,Thorson 3-1H,Williston Basin Exploration LP,McKenzie,053,2011-12-11,Active,47.66943,-103.26007
+33-025-23538-00-00,Lindvig 4-22H,Badlands Operating Company,Dunn,025,2014-11-01,Active,47.55949,-102.43238
+33053304830000,Lunde 1-23H,Three Forks Production Co,McKenzie,053,2011-02-06,Active,47.72994,-103.12347
+33023353860000,Aamodt 6-10H,Little Missouri Resources LP,Divide,023,2015-10-15,Active,48.91974,-103.39011
+33013398230000,Nygaard 2-21H,Coteau Hydrocarbons LLC,Burke,013,2013-06-10,Active,48.92921,-102.79694
+33-053-30791-00-00,Brekke 2-31H,Williston Basin Expl LP,McKenzie,053,2015-09-25,Active,47.61038,-103.42797
+33-061-27708-00-00,Rasmusson 2-29H,Northern Plains Petroleum Inc,Mountrail,061,2024-03-12,Inactive,48.28534,-102.10892
+33053156720000,Rolfsrud 7-29H,Badlands Operating Co.,McKenzie,053,2015-03-17,Active,47.55991,-103.55078
+33-025-39872-00-00,Vangsness 3-5H,Northern Plains Petroleum Inc,Dunn,025,2018-04-17,Active,47.52685,-102.55684
+33-105-28012-00-00,Tveit 6-7H,Red River Oil Co,Williams,105,2018-03-11,Active,48.30882,-103.7323
+33-053-25407-00-00,Ostby 3-35H,Red River Oil Co,McKenzie,053,2023-12-22,Active,47.80304,-103.52239
+33-105-41314-00-00,Hovde 6-31H,Coteau Hydrocarbons LLC,Williams,105,2014-11-26,Active,48.30693,-103.51436
+33-025-25648-00-00,Bergstrom 2-29H,WILLISTON BASIN EXPLORATION,Dunn,025,,Permitted,47.37102,-102.70472
+33-023-20493-00-00,Haugen 4-27H,3 Forks Production Co,Divide,023,2016-08-13,Active,48.90833,-103.72115
+33-023-18459-00-00,Solberg 6-27H,Red River Oil Co,Divide,023,2017-06-30,Active,48.7167,-103.49135
+33-025-21070-00-00,Lunde 6-28H,WILLISTON BASIN EXPLORATION,Dunn,025,2010-09-28,Active,47.19103,-102.35081
+33-053-38320-00-00,Lindvig 1-33H,Three Forks Production Co,McKenzie,053,2021-03-03,Active,47.88033,-103.49372
+33-061-25476-00-00,Aamodt 1-5H,"COTEAU HYDROCARBONS, LLC",Mountrail,061,2020-12-10,Active,48.3665,-102.2077
+33-053-35382-00-00,Rolfsrud 4-14H,Three Forks Production Co,McKenzie,053,2016-08-17,Active,47.93054,-103.33036
+33023243770000,Engebretson 1-21H,Coteau Hydrocarbons LLC,Divide,023,2017-01-12,Active,48.88238,-103.34864
+33105354330000,Brekke 5-6H,Prairie Ridge Energy LLC,Williams,105,2012-10-24,Plugged & Abandoned,48.52806,-103.38661
+33013206510000,Lindvig 3-27H,PRAIRIE RIDGE ENERGY LLC,Burke,013,2015-06-14,Active,48.68467,-102.6248
+33025399250000,Skaar 2-30H,WILLISTON BASIN EXPLORATION,Dunn,025,2025-10-08,Confidential,47.43709,-102.70069
+33-053-38728-00-00,Lunde 4-10H,Badlands Operating Co.,McKenzie,053,2013-01-22,Active,47.90372,-103.20389
+33061265860000,Moen 5-12H,RED RIVER OIL COMPANY,Mountrail,061,2010-05-28,Active,48.00727,-102.25679
+33-053-29027-00-00,Aamodt 5-23H,Prairie Ridge Energy LLC,McKenzie,053,2018-11-06,Active,47.58775,-103.47372
+33-053-29220-00-00,Lunde 7-30H,Prairie Ridge Energy LLC,McKenzie,053,2020-07-17,Active,47.87202,-103.28411
+33-061-41527-00-00,Sandvik 4-20H,Three Forks Production Co,Mountrail,061,2023-03-21,Active,48.34199,-102.42184
+33-061-25971-00-00,Nygaard 5-25H,Red River Oil Co.,Mountrail,061,2010-05-18,Active,48.18553,-102.57273
+33025361740000,Rolfsrud 8-16H,3 Forks Production Co,Dunn,025,2014-01-05,Active,47.34134,-102.72815
+33-053-27067-00-00,Halvorson 8-24H,WILLISTON BASIN EXPLORATION,McKenzie,053,2011-01-19,Active,47.93006,-103.33949
+33053395910000,Haugen 4-19H,Three Forks Production Co,McKenzie,053,2025-05-17,Active,47.65151,-103.42135
+33-089-34223-00-00,Haugen 5-16H,Red River Oil Co,Stark,089,2017-12-20,Active,46.74159,-102.90736
+33053365250000,Sandvik 5-10H,Three Forks Production Co,McKenzie,053,2012-01-19,Active,47.58908,-103.48574
+33025317590000,Haugen 5-18H,Three Forks Production Co,Dunn,025,2013-04-18,Inactive,47.22921,-102.71954
+33-053-16141-00-00,Vangsness 5-5H,Little Missouri Resources LP,McKenzie,053,2010-05-28,Active,47.5544,-103.49134
+33-061-39471-00-00,Solberg 7-19H,Three Forks Production Co,Mountrail,061,2019-12-13,Active,48.1096,-102.5916
+33105354820000,Brekke 4-27H,Three Forks Production Co,Williams,105,2014-11-17,Active,48.43076,-103.20268
+33-053-38633-00-00,Brekke 5-27H,THREE FORKS PRODUCTION COMPANY,McKenzie,053,2021-11-03,Active,47.86141,-103.42368
+33-053-15421-00-00,Lunde 1-18H,THREE FORKS PRODUCTION COMPANY,McKenzie,053,2011-02-07,Active,47.74079,-103.27657
+33061224680000,Solberg 2-26H,Badlands Operating Company,Mountrail,061,2018-01-31,Active,48.23336,-102.59913
+33105307490000,Solberg 4-20H,Badlands Operating Company,Williams,105,2012-01-02,Active,48.50486,-103.63339
+33-053-18020-00-00,Rolfsrud 4-17H,Three Forks Production Co,McKenzie,053,2016-10-01,Inactive,47.70716,-103.50434
+33-053-41116-00-00,Sandvik 7-20H,Prairie Ridge Energy LLC,McKenzie,053,,Permitted,47.75275,-103.52727
+33-061-23858-00-00,Skaar 4-10H,Coteau Hydrocarbons LLC,Mountrail,061,2018-07-07,Active,48.232,-102.55001
+33-025-34115-00-00,Hovde 3-8H,PRAIRIE RIDGE ENERGY LLC,Dunn,025,2022-04-10,Active,47.52681,-102.37791
+33-053-17561-00-00,Kjelstad 3-5H,Northern Plains Petroleum Inc,McKenzie,053,2016-10-23,Active,47.78853,-103.67433
+33105337750000,Nygaard 8-13H,"Prairie Ridge Energy, L.L.C.",Williams,105,2022-07-13,Active,48.2444,-103.22847
+33025188470000,Moen 8-35H,Prairie Ridge Energy LLC,Dunn,025,2010-11-30,Active,47.53921,-102.72662
+33-053-21508-00-00,Vangsness 3-31H,Northern Plains Petroleum Inc,McKenzie,053,,Permitted,47.55641,-103.41671
+33-053-21180-00-00,Rolfsrud 8-1H,Little Missouri Resources LP,McKenzie,053,2017-05-04,Active,47.92353,-103.22203
+33-025-21522-00-00,Moen 3-6H,Coteau Hydrocarbons LLC,Dunn,025,2014-07-23,Inactive,47.24447,-102.36037
+33013349540000,Lindvig 8-10H,"COTEAU HYDROCARBONS, LLC",Burke,013,2014-02-21,Active,48.82138,-102.66891
+33053173420000,Dahl 2-34H,LITTLE MISSOURI RESOURCES,McKenzie,053,2025-04-17,Active,47.59651,-103.31354
+33-105-17113-00-00,Fossum 8-6H,Northern Plains Petroleum Inc,Williams,105,2017-07-27,Active,48.1486,-103.56129
+33-007-37277-00-00,Solberg 8-19H,Little Missouri Resources LP,Billings,007,2014-09-29,Active,47.08607,-103.19809
+33-053-40297-00-00,Sandvik 7-7H,Northern Plains Petroleum Inc,McKenzie,053,2018-06-05,Active,47.70052,-103.10248
+33-061-15361-00-00,Rolfsrud 5-12H,Badlands Operating Company,Mountrail,061,2015-04-01,Active,48.08315,-102.61115
+33105337970000,Sandvik 6-34H,Badlands Operating Co.,Williams,105,2025-07-23,Confidential,48.3739,-103.44529
+33-061-29246-00-00,Moen 6-3H,Coteau Hydrocarbons LLC,Mountrail,061,2021-05-22,Active,48.28055,-102.51839
+33061323050000,Dahl 2-6H,Badlands Operating Company,Mountrail,061,2011-07-30,Active,48.02764,-102.65133
+33007372740000,Thorson 1-24H,Northern Plains Petroleum Inc,Billings,007,2020-08-03,Active,47.16061,-103.21764
+33-089-27170-00-00,Skaar 2-9H,Red River Oil Co,Stark,089,,Permitted,46.65817,-102.64482
+33-105-15222-00-00,Vangsness 7-21H,Three Forks Production Co,Williams,105,2019-12-25,Active,48.47789,-103.62704
+33023201010000,Tveit 7-32H,Badlands Operating Company,Divide,023,2012-02-23,Active,48.70029,-103.21034
+33-061-28546-00-00,Hovde 8-30H,Coteau Hydrocarbons LLC,Mountrail,061,2021-12-26,Active,48.21319,-102.08391
+33-053-15759-00-00,Halvorson 1-6H,Coteau Hydrocarbons LLC,McKenzie,053,2023-05-17,Active,47.67764,-103.59351
+33-053-17921-00-00,Hovde 7-8H,Red River Oil Co.,McKenzie,053,2013-03-09,Active,47.69426,-103.30463
+33053416670000,Ostby 7-2H,Badlands Operating Company,McKenzie,053,2016-06-10,Active,47.60197,-103.38396
+33-025-19525-00-00,Kjelstad 4-12H,Prairie Ridge Energy LLC,Dunn,025,2019-08-15,Active,47.27947,-102.896
+33-105-29974-00-00,Haugen 3-8H,3 Forks Production Co,Williams,105,2010-03-01,Active,48.20435,-103.44622
+33-061-16300-00-00,Rasmusson 8-26H,Prairie Ridge Energy LLC,Mountrail,061,2023-06-30,Active,48.11268,-102.42589
+33-053-40573-00-00,Moen 7-32H,Red River Oil Co,McKenzie,053,2017-06-12,Active,47.82828,-103.57736
+33053156820000,Vangsness 1-26H,Prairie Ridge Energy LLC,McKenzie,053,2012-02-19,Inactive,47.91652,-103.36777
+33025342710000,Nygaard 7-9H,Badlands Operating Company,Dunn,025,2022-07-22,Inactive,47.1968,-102.42513
+33-023-40579-00-00,Rasmusson 1-15H,Badlands Operating Company,Divide,023,2017-07-04,Plugged & Abandoned,48.95247,-103.72153
+33-105-21876-00-00,Hovde 5-36H,Coteau Hydrocarbons LLC,Williams,105,2013-10-02,Active,48.51787,-103.32038
+33053409330000,Aamodt 2-10H,Red River Oil Co,McKenzie,053,2024-09-25,Active,47.58787,-103.43178
+33061332340000,Fossum 6-24H,Red River Oil Co,Mountrail,061,2010-08-19,Active,48.04772,-102.44365
+33-053-22471-00-00,Strand 8-8H,Little Missouri Resources LP,McKenzie,053,2017-03-21,Plugged & Abandoned,47.82503,-103.17025
+33-053-37144-00-00,Dahl 2-25H,Red River Oil Co.,McKenzie,053,2022-09-04,Active,47.61073,-103.59015
+33-089-18694-00-00,Nygaard 7-32H,Coteau Hydrocarbons LLC,Stark,089,2018-10-30,Active,46.87002,-102.50987
+33-061-25962-00-00,Strand 3-6H,Red River Oil Co,Mountrail,061,2011-12-04,Active,48.04968,-102.32519
+33-061-27009-00-00,Haugen 5-19H,Williston Basin Exploration LP,Mountrail,061,2011-12-14,Active,48.36429,-102.56632
+33-053-17907-00-00,Kjelstad 7-23H,"NORTHERN PLAINS PETROLEUM, INC.",McKenzie,053,2020-04-15,Active,47.75657,-103.28088
+33-061-41192-00-00,Skaar 5-36H,Little Missouri Resources LP,Mountrail,061,2010-12-28,Active,48.08359,-102.31256
+33-105-39273-00-00,Halvorson 4-15H,Badlands Operating Company,Williams,105,2021-07-24,Active,48.50622,-103.41329
+33-105-31357-00-00,Rasmusson 2-13H,Red River Oil Co.,Williams,105,2021-09-05,Active,48.35067,-103.21069
+33-053-25136-00-00,Fossum 5-10H,Little Missouri Resources LP,McKenzie,053,2010-11-21,Active,47.6077,-103.23312
+33-007-16016-00-00,Lindvig 1-13H,Three Forks Production Co,Billings,007,2016-11-11,Active,46.90422,-103.59589
+33105397290000,Rolfsrud 3-12H,"NORTHERN PLAINS PETROLEUM, INC.",Williams,105,2025-02-23,Active,48.34402,-103.76387
+33105370050000,Halvorson 6-16H,Williston Basin Exploration LP,Williams,105,,Permitted,48.38354,-103.30172
+33-025-15536-00-00,Hovde 4-8H,Coteau Hydrocarbon LLC,Dunn,025,2017-01-04,Active,47.45851,-102.32867
+33-105-41386-00-00,Engebretson 2-9H,RED RIVER OIL COMPANY,Williams,105,2018-11-05,Active,48.47152,-103.50663
+33-053-15211-00-00,Bergstrom 2-26H,Red River Oil Co,McKenzie,053,2025-04-24,Active,47.84804,-103.37103
+33-105-31305-00-00,Haugen 4-12H,Three Forks Production Co,Williams,105,2020-11-18,Active,48.3681,-103.23043
+33-105-24519-00-00,Halvorson 5-17H,Williston Basin Exploration LP,Williams,105,2019-05-08,Active,48.38424,-103.53849
+33061352730000,Nygaard 7-34H,"NORTHERN PLAINS PETROLEUM, INC.",Mountrail,061,2023-01-20,Active,48.32529,-102.51107
+33-007-25779-00-00,Engebretson 3-28H,Red River Oil Co,Billings,007,,Permitted,47.18994,-103.30645
+33-053-25709-00-00,Dahl 1-25H,Prairie Ridge Energy LLC,McKenzie,053,,Permitted,47.72949,-103.16309
+33-053-32196-00-00,Bergstrom 8-2H,Red River Oil Co.,McKenzie,053,2012-03-10,Active,47.58782,-103.1261
+33-025-19201-00-00,Solberg 4-7H,Little Missouri Res. LP,Dunn,025,2017-12-28,Active,47.46612,-102.36334
+33-025-38560-00-00,Brekke 3-17H,Little Missouri Resources LP,Dunn,025,2019-01-10,Active,47.44384,-102.47548
+33-089-25894-00-00,Bergstrom 1-28H,N. Plains Petroleum,Stark,089,2017-04-29,Active,46.8155,-102.64488
+33-013-18207-00-00,Skaar 1-29H,Red River Oil Co,Burke,013,2022-12-01,Active,48.94967,-102.80879
+33013261120000,Moen 1-10H,Red River Oil Co.,Burke,013,2013-02-22,Active,48.69963,-102.61368
+33023276730000,Lunde 1-21H,Williston Basin Exploration LP,Divide,023,2020-05-05,Active,48.96789,-103.76834
+33105312430000,Ostby 3-14H,Little Missouri Res. LP,Williams,105,2016-04-18,Active,48.4842,-103.64076
+33-061-39625-00-00,Solberg 1-32H,Badlands Operating Company,Mountrail,061,2021-06-08,Inactive,48.34557,-102.44683
+33-053-29740-00-00,Solberg 6-11H,Three Forks Production Co,McKenzie,053,2019-01-31,Active,47.66811,-103.42998
+33-061-23885-00-00,Halvorson 3-21H,Badlands Operating Co.,Mountrail,061,2022-03-25,Active,48.20537,-102.19415
+33-053-21625-00-00,Bergstrom 4-29H,Prairie Ridge Energy LLC,McKenzie,053,2011-11-04,Active,47.86787,-103.36076
+33-053-17688-00-00,Nygaard 6-22H,Little Missouri Resources LP,McKenzie,053,2020-04-30,Active,47.5825,-103.46417
+33-105-32297-00-00,Lindvig 6-27H,Prairie Ridge Energy LLC,Williams,105,2022-09-17,Active,48.2563,-103.56264
+33-105-21655-00-00,Thorson 6-30H,Three Forks Production Co,Williams,105,2025-10-08,Confidential,48.50232,-103.32996
+33025192020000,Kjelstad 6-12H,Three Forks Production Co,Dunn,025,2021-08-02,Inactive,47.31927,-102.54208
+33-061-23466-00-00,Thorson 1-9H,Little Missouri Res. LP,Mountrail,061,2017-02-11,Active,48.07584,-102.65282
+33-023-18284-00-00,Kjelstad 5-20H,Red River Oil Co,Divide,023,,Permitted,48.75697,-103.46443
+33-053-20685-00-00,Skaar 6-2H,Prairie Ridge Energy LLC,McKenzie,053,2015-12-03,Active,47.66855,-103.56716
+33105285820000,Engebretson 8-26H,Badlands Operating Co.,Williams,105,2020-09-18,Inactive,48.28153,-103.52155
+33-105-32354-00-00,Thorson 1-15H,Badlands Operating Company,Williams,105,2016-06-27,Active,48.35652,-103.3565
+33061192640000,Skaar 8-29H,Northern Plains Petroleum Inc,Mountrail,061,2019-11-01,Active,48.39093,-102.48394
+33053194980000,Strand 1-24H,Northern Plains Petroleum Inc,McKenzie,053,2017-09-24,Active,47.82478,-103.40392
+33-053-41215-00-00,Skaar 5-24H,Coteau Hydrocarbons LLC,McKenzie,053,2023-03-14,Active,47.7958,-103.49075
+33-013-30768-00-00,Kjelstad 1-22H,Little Missouri Resources LP,Burke,013,2018-07-18,Active,48.83073,-102.4018
+33-089-32850-00-00,Aamodt 6-35H,Red River Oil Co,Stark,089,2025-05-30,Active,47.00815,-102.83913
+33-089-30199-00-00,Nygaard 7-29H,Williston Basin Exploration LP,Stark,089,2022-04-25,Active,46.70416,-102.39792
+33-089-30076-00-00,Dahl 3-8H,Red River Oil Co,Stark,089,2018-08-09,Active,47.00575,-102.84318
+33-025-25610-00-00,Aamodt 7-22H,Badlands Operating Company,Dunn,025,2015-06-24,Active,47.44557,-102.60933
+33-007-35944-00-00,Halvorson 8-3H,"Prairie Ridge Energy, L.L.C.",Billings,007,2012-11-06,Active,46.89939,-103.56367
+33-053-39183-00-00,Strand 4-21H,Badlands Operating Company,McKenzie,053,2023-02-25,Active,47.74328,-103.10247
+33-061-22696-00-00,Strand 8-10H,Coteau Hydrocarbons LLC,Mountrail,061,2018-10-12,Active,48.01905,-102.07589
+33089152350000,Tveit 6-15H,Williston Basin Exploration LP,Stark,089,2019-10-12,Active,46.95905,-102.83157
+33-089-15767-00-00,Skaar 8-17H,Williston Basin Exploration LP,Stark,089,2014-11-29,Active,46.88692,-102.87606
+33-025-15772-00-00,Strand 7-32H,Red River Oil Co,Dunn,025,2016-04-11,Active,47.31663,-102.73778
+33-105-17577-00-00,Lindvig 7-16H,Red River Oil Co,Williams,105,2012-04-19,Active,48.42288,-103.46442
+33023198870000,Haugen 2-36H,RED RIVER OIL COMPANY,Divide,023,2024-06-10,Active,48.70543,-103.27179
+33-089-26048-00-00,Haugen 2-17H,RED RIVER OIL COMPANY,Stark,089,2023-05-21,Active,46.71606,-102.80477
+33-025-21099-00-00,Fossum 2-5H,Williston Basin Exploration LP,Dunn,025,2020-07-30,Active,47.25383,-102.6744
+33-105-26837-00-00,Tveit 2-19H,Three Forks Production Co,Williams,105,,Permitted,48.22215,-103.36983
+33-023-39119-00-00,Lunde 5-26H,Prairie Ridge Energy LLC,Divide,023,2023-03-10,Active,48.78978,-103.42308
+33061232760000,Kjelstad 7-25H,Little Missouri Resources LP,Mountrail,061,2010-01-08,Active,48.34125,-102.36677
+33-105-22780-00-00,Vangsness 1-34H,Prairie Ridge Energy LLC,Williams,105,2025-02-04,Inactive,48.39491,-103.38932
+33025250410000,Solberg 8-18H,LITTLE MISSOURI RESOURCES,Dunn,025,2018-08-17,Active,47.22977,-102.60335
+33105351280000,Aamodt 4-28H,Red River Oil Co,Williams,105,2016-03-02,Active,48.23766,-103.32766
+33025417200000,Solberg 3-29H,Three Forks Production Co,Dunn,025,2013-06-18,Active,47.17514,-102.35268
+33-105-15282-00-00,Halvorson 8-35H,"Prairie Ridge Energy, L.L.C.",Williams,105,2024-10-05,Active,48.27599,-103.28715
+33053312450000,Vangsness 3-24H,Little Missouri Resources LP,McKenzie,053,2021-12-11,Active,47.68137,-103.6349
+33-061-29714-00-00,Ostby 8-11H,Three Forks Production Co,Mountrail,061,2023-05-15,Active,48.34957,-102.50755
+33-061-34634-00-00,Bergstrom 6-35H,Three Forks Production Co,Mountrail,061,2011-07-04,Active,48.07458,-102.35094
+33-089-27549-00-00,Strand 7-6H,Red River Oil Co,Stark,089,2015-05-15,Active,46.6627,-102.95701
+33-053-33762-00-00,Rasmusson 4-32H,Three Forks Production Co,McKenzie,053,2018-06-02,Active,47.57145,-103.51872
+33-105-24242-00-00,Rolfsrud 6-21H,Prairie Ridge Energy LLC,Williams,105,2022-12-04,Active,48.51491,-103.60844
+33-105-38751-00-00,Tveit 2-9H,Little Missouri Res. LP,Williams,105,,Permitted,48.24609,-103.7292
+33061238200000,Thorson 7-13H,N. Plains Petroleum,Mountrail,061,,Permitted,48.09244,-102.0898
+33-023-22354-00-00,Rolfsrud 5-11H,Williston Basin Exploration LP,Divide,023,2019-07-22,Active,48.82694,-103.63908
+33-061-39977-00-00,Lunde 8-36H,Prairie Ridge Energy LLC,Mountrail,061,2011-09-19,Plugged & Abandoned,48.21101,-102.06312
+33-053-16385-00-00,Solberg 8-1H,Coteau Hydrocarbons LLC,McKenzie,053,2012-05-19,Active,47.90749,-103.12181
+33-105-24369-00-00,Rolfsrud 6-36H,Coteau Hydrocarbons LLC,Williams,105,2013-12-24,Active,48.4918,-103.7315
+33053202250000,Thorson 6-30H,Little Missouri Resources LP,McKenzie,053,2018-08-04,Active,47.93051,-103.19478
+33061279030000,Thorson 8-9H,Three Forks Production Co,Mountrail,061,2015-10-04,Active,48.20783,-102.60945
+33-053-15883-00-00,Thorson 3-10H,Little Missouri Resources LP,McKenzie,053,2022-06-28,Active,47.72246,-103.15614
+33-013-26330-00-00,Strand 1-18H,Coteau Hydrocarbons LLC,Burke,013,2020-11-21,Active,48.81097,-102.48587
+33-053-17707-00-00,Lunde 3-14H,Prairie Ridge Energy LLC,McKenzie,053,2016-08-23,Active,47.77285,-103.23304
+33-105-18836-00-00,Rasmusson 1-11H,Badlands Operating Company,Williams,105,2016-05-07,Inactive,48.37871,-103.77063
+33013419100000,Tveit 4-13H,Red River Oil Co,Burke,013,2018-07-15,Active,48.62822,-102.64506
+33007211520000,Hovde 3-31H,Prairie Ridge Energy LLC,Billings,007,2019-10-25,Inactive,46.973,-103.34847
+33025361350000,Kjelstad 5-14H,Williston Basin Exploration LP,Dunn,025,2013-06-12,Active,47.24127,-102.83806
+33-053-27561-00-00,Moen 1-11H,Little Missouri Resources LP,McKenzie,053,2022-03-19,Active,47.60011,-103.21627
+33-061-25858-00-00,Moen 5-1H,Prairie Ridge Energy LLC,Mountrail,061,2018-12-09,Active,48.32321,-102.1219
+33053228790000,Kjelstad 7-24H,Coteau Hydrocarbon LLC,McKenzie,053,2012-06-13,Active,47.59509,-103.26143
+33-061-41541-00-00,Aamodt 4-12H,Prairie Ridge Energy LLC,Mountrail,061,2022-08-16,Active,48.33898,-102.20736
+33-025-27451-00-00,Moen 1-12H,Coteau Hydrocarbons LLC,Dunn,025,2024-11-09,Active,47.19698,-102.46737
+33061163550000,Vangsness 7-21H,Williston Basin Exploration LP,Mountrail,061,2020-08-13,Active,48.16321,-102.33001
+33-105-22783-00-00,Brekke 3-3H,Prairie Ridge Energy LLC,Williams,105,2013-04-27,Plugged & Abandoned,48.4871,-103.52849
+33-105-37039-00-00,Rasmusson 6-25H,Red River Oil Co,Williams,105,2012-10-21,Active,48.38315,-103.25548
+33105410390000,Nygaard 2-9H,Little Missouri Resources LP,Williams,105,2016-07-07,Active,48.17214,-103.31088
+33-053-19230-00-00,Rolfsrud 8-13H,Three Forks Production Co,McKenzie,053,2019-01-28,Active,47.73848,-103.65302
+33-023-31907-00-00,Dahl 2-18H,Williston Basin Expl LP,Divide,023,2019-08-21,Plugged & Abandoned,48.71266,-103.28464
+33-061-20259-00-00,Lunde 3-22H,Coteau Hydrocarbons LLC,Mountrail,061,2013-07-20,Active,48.07046,-102.11619
+33-105-40867-00-00,Bergstrom 4-27H,Little Missouri Resources LP,Williams,105,2014-10-29,Plugged & Abandoned,48.43784,-103.7391
+33061276440000,Aamodt 4-4H,BADLANDS OPERATING CO,Mountrail,061,2024-04-20,Active,48.32174,-102.27713
+33105351970000,Brekke 6-27H,Three Forks Production Co,Williams,105,2019-10-07,Active,48.35232,-103.52548
+33-053-39638-00-00,Thorson 5-28H,Three Forks Production Co,McKenzie,053,2020-03-16,Active,47.57021,-103.38692
+33-007-17542-00-00,Lindvig 3-32H,Northern Plains Petroleum Inc,Billings,007,,Permitted,46.94408,-103.42315
+33023354300000,Lunde 2-16H,BADLANDS OPERATING CO,Divide,023,2015-03-12,Plugged & Abandoned,48.82512,-103.46553
+33-025-31313-00-00,Skaar 2-15H,Prairie Ridge Energy LLC,Dunn,025,2011-05-30,Active,47.46879,-102.54974
+33-061-21179-00-00,Skaar 5-3H,Coteau Hydrocarbons LLC,Mountrail,061,2015-10-31,Active,48.05531,-102.59666
+33-105-40539-00-00,Thorson 5-16H,THREE FORKS PRODUCTION COMPANY,Williams,105,,Permitted,48.23161,-103.695
+33-013-21534-00-00,Rasmusson 8-3H,Williston Basin Exploration LP,Burke,013,2016-05-30,Active,48.87891,-102.38555
+33-061-41823-00-00,Rasmusson 1-12H,Little Missouri Resources LP,Mountrail,061,2024-07-02,Active,48.28941,-102.12054
+33-053-29091-00-00,Engebretson 7-20H,Little Missouri Resources LP,McKenzie,053,2023-01-17,Inactive,47.55433,-103.27494
+33-053-41625-00-00,Rasmusson 7-21H,Three Forks Production Co,McKenzie,053,2021-11-30,Inactive,47.57328,-103.53344
+33105382090000,Skaar 2-33H,BADLANDS OPERATING CO,Williams,105,2021-06-03,Active,48.53387,-103.20464
+33-105-24304-00-00,Rasmusson 7-30H,Williston Basin Exploration LP,Williams,105,2020-09-19,Active,48.50567,-103.61174
+33-105-24234-00-00,Tveit 5-30H,Williston Basin Exploration LP,Williams,105,2021-06-18,Active,48.5012,-103.22981
+33-105-38928-00-00,Fossum 5-13H,Three Forks Production Co,Williams,105,2016-03-25,Active,48.18517,-103.36764
+33105276050000,Lindvig 3-22H,3 Forks Production Co,Williams,105,2019-10-24,Active,48.51631,-103.58078
+33053252040000,Haugen 3-4H,PRAIRIE RIDGE ENERGY LLC,McKenzie,053,2023-08-06,Active,47.78615,-103.28687
+33-061-35541-00-00,Thorson 2-10H,Red River Oil Co.,Mountrail,061,2016-08-29,Active,48.11613,-102.35384
+33-105-29253-00-00,Dahl 3-31H,Williston Basin Exploration LP,Williams,105,2010-06-13,Active,48.45972,-103.61533
+33-023-22686-00-00,Lunde 3-35H,N. Plains Petroleum,Divide,023,2018-01-13,Active,48.69438,-103.57837
+33061342530000,Skaar 7-27H,Northern Plains Petroleum Inc,Mountrail,061,2018-02-05,Active,48.2815,-102.45966
+33-061-36897-00-00,Rasmusson 3-29H,PRAIRIE RIDGE ENERGY LLC,Mountrail,061,2017-03-27,Plugged & Abandoned,48.09692,-102.3883
+33-061-38161-00-00,Haugen 3-7H,Northern Plains Petroleum Inc,Mountrail,061,2013-07-04,Active,48.36735,-102.0775
+33-023-27405-00-00,Bergstrom 6-17H,Williston Basin Exploration LP,Divide,023,2021-12-02,Active,48.99851,-103.78549
+33-025-41253-00-00,Engebretson 2-21H,Three Forks Production Co,Dunn,025,,Permitted,47.31228,-102.71007
+33-025-29878-00-00,Fossum 8-31H,Red River Oil Co,Dunn,025,2024-03-15,Inactive,47.29284,-102.69669
+33025295470000,Moen 6-28H,Coteau Hydrocarbons LLC,Dunn,025,2020-08-02,Active,47.32443,-102.86601
+33061359220000,Lunde 7-17H,Little Missouri Resources LP,Mountrail,061,2013-04-18,Active,48.39147,-102.21018
+33061280880000,Brekke 3-32H,Badlands Operating Company,Mountrail,061,2020-09-05,Active,48.02113,-102.47296
+33-061-18230-00-00,Vangsness 5-34H,Red River Oil Co.,Mountrail,061,2022-12-17,Inactive,48.12505,-102.56716
+33-023-27088-00-00,Lunde 5-27H,RED RIVER OIL COMPANY,Divide,023,2015-02-09,Active,48.84754,-103.27439
+33-025-40182-00-00,Lunde 4-29H,Williston Basin Exploration LP,Dunn,025,2012-11-13,Active,47.28762,-102.52197
+33053294430000,Haugen 8-21H,RED RIVER OIL COMPANY,McKenzie,053,2025-05-07,Active,47.76895,-103.66339
+33053201850000,Vangsness 1-11H,Coteau Hydrocarbon LLC,McKenzie,053,,Permitted,47.56987,-103.38164
+33-013-24168-00-00,Rasmusson 4-1H,N. Plains Petroleum,Burke,013,2023-08-09,Active,48.70762,-102.31472
+33-013-22158-00-00,Ostby 3-13H,Prairie Ridge Energy LLC,Burke,013,2012-08-01,Active,48.7313,-102.8028
+33-025-16084-00-00,Rolfsrud 8-32H,"COTEAU HYDROCARBONS, LLC",Dunn,025,2011-06-26,Active,47.50341,-102.88047
+33-053-18393-00-00,Solberg 8-34H,Prairie Ridge Energy LLC,McKenzie,053,2013-10-01,Active,47.64721,-103.44251
+33-061-20372-00-00,Vangsness 4-26H,Coteau Hydrocarbons LLC,Mountrail,061,2012-02-12,Active,48.20438,-102.29186
+33-013-21116-00-00,Sandvik 1-16H,Little Missouri Resources LP,Burke,013,2010-11-18,Plugged & Abandoned,48.59013,-102.24253
+33-053-27574-00-00,Aamodt 3-31H,Coteau Hydrocarbons LLC,McKenzie,053,2015-07-09,Active,47.72645,-103.67204
+33-061-25796-00-00,Nygaard 8-33H,Williston Basin Exploration LP,Mountrail,061,2017-07-22,Plugged & Abandoned,48.26952,-102.64265
+33105306180000,Lindvig 3-2H,Badlands Operating Company,Williams,105,2016-10-14,Active,48.14693,-103.30749
+33105207420000,Aamodt 2-11H,Prairie Ridge Energy LLC,Williams,105,2020-08-11,Active,48.41607,-103.76635
+33-061-28909-00-00,Fossum 6-27H,Prairie Ridge Energy LLC,Mountrail,061,2013-05-18,Plugged & Abandoned,48.0164,-102.61697
+33-061-19310-00-00,Hovde 8-20H,Northern Plains Petroleum Inc,Mountrail,061,2024-01-28,Active,48.23627,-102.28634
+33-105-39840-00-00,Kjelstad 6-34H,Northern Plains Petroleum Inc,Williams,105,2021-08-24,Inactive,48.17292,-103.30684
+33-025-22750-00-00,Fossum 1-7H,Coteau Hydrocarbons LLC,Dunn,025,2020-05-03,Active,47.20337,-102.47516
+33-023-18176-00-00,Haugen 7-15H,Badlands Operating Company,Divide,023,2014-01-04,Active,48.93762,-103.77892
+33-025-41120-00-00,Strand 7-29H,Red River Oil Co,Dunn,025,2015-01-26,Active,47.53536,-102.68064
+33-061-19436-00-00,Lindvig 6-3H,Red River Oil Co,Mountrail,061,2023-01-13,Active,48.24378,-102.49462
+33105321170000,Bergstrom 6-34H,Little Missouri Resources LP,Williams,105,2016-09-21,Active,48.24953,-103.21888
+33-061-28572-00-00,Tveit 3-5H,Badlands Operating Company,Mountrail,061,2013-06-09,Active,48.35268,-102.08349
+33-013-19815-00-00,Strand 1-21H,Prairie Ridge Energy LLC,Burke,013,2023-03-12,Active,48.92516,-102.59778
+33-105-33649-00-00,Nygaard 3-23H,Badlands Operating Co.,Williams,105,2023-10-04,Active,48.30503,-103.35396
+33061314050000,Kjelstad 4-33H,Williston Basin Exploration LP,Mountrail,061,,Permitted,48.11851,-102.44343
+33-025-18002-00-00,Fossum 3-23H,Prairie Ridge Energy LLC,Dunn,025,2018-01-02,Active,47.54534,-102.4874
+33-023-41037-00-00,Ostby 4-2H,PRAIRIE RIDGE ENERGY LLC,Divide,023,2011-12-25,Active,48.81201,-103.22981
+33-053-28042-00-00,Brekke 5-25H,Three Forks Production Co,McKenzie,053,2025-10-27,Confidential,47.92103,-103.42987
+33-053-18080-00-00,Skaar 1-28H,WILLISTON BASIN EXPLORATION,McKenzie,053,2019-06-29,Active,47.60988,-103.19801
+33053335260000,Kjelstad 8-33H,Coteau Hydrocarbons LLC,McKenzie,053,2025-10-24,Confidential,47.62482,-103.17158
+33-061-32397-00-00,Dahl 6-25H,Three Forks Production Co,Mountrail,061,2013-05-09,Active,48.01635,-102.50532
+33-061-29490-00-00,Vangsness 4-29H,Three Forks Production Co,Mountrail,061,2011-11-07,Active,48.02356,-102.33314
+33-007-27538-00-00,Rolfsrud 7-8H,Red River Oil Co,Billings,007,2015-05-12,Active,46.9698,-103.28917
+33-105-15115-00-00,Lindvig 8-17H,Northern Plains Petroleum Inc,Williams,105,2022-08-17,Inactive,48.28015,-103.25966
+33-105-34232-00-00,Lunde 1-7H,3 Forks Production Co,Williams,105,2015-08-16,Plugged & Abandoned,48.29069,-103.43286
+33-061-18164-00-00,Ostby 5-15H,Three Forks Production Co,Mountrail,061,2017-06-24,Active,48.07613,-102.52161
+33053409020000,Bergstrom 1-36H,Badlands Operating Company,McKenzie,053,2022-05-27,Active,47.86137,-103.58815
+33-061-29465-00-00,Thorson 4-6H,Prairie Ridge Energy LLC,Mountrail,061,2013-10-04,Active,48.03909,-102.48632
+33-061-31173-00-00,Bergstrom 5-10H,Little Missouri Resources LP,Mountrail,061,2024-04-06,Active,48.3484,-102.42754
+33-053-21913-00-00,Dahl 7-21H,Northern Plains Petroleum Inc,McKenzie,053,2021-10-19,Inactive,47.81685,-103.56644
+33-105-31602-00-00,Solberg 6-11H,Three Forks Production Co,Williams,105,2016-02-17,Active,48.48714,-103.47079
+33-053-25176-00-00,Aamodt 3-21H,LITTLE MISSOURI RESOURCES,McKenzie,053,2016-07-11,Active,47.70277,-103.2559
+33105208960000,Vangsness 1-7H,Badlands Operating Company,Williams,105,2010-03-23,Active,48.43492,-103.20765
+33053326980000,Bergstrom 8-26H,Red River Oil Co,McKenzie,053,2021-09-23,Active,47.57184,-103.66902
+33-105-32814-00-00,Aamodt 7-36H,"COTEAU HYDROCARBONS, LLC",Williams,105,2015-06-10,Active,48.39259,-103.56256
+33-105-29180-00-00,Solberg 1-27H,Northern Plains Petroleum Inc,Williams,105,2011-09-18,Active,48.16949,-103.54731
+33023242760000,Bergstrom 4-29H,Three Forks Production Co,Divide,023,,Permitted,48.87353,-103.27988
+33053345370000,Hovde 5-10H,Little Missouri Resources LP,McKenzie,053,2023-04-14,Active,47.7864,-103.38909
+33-053-30016-00-00,Engebretson 5-31H,Little Missouri Resources LP,McKenzie,053,2024-02-12,Inactive,47.55312,-103.51145
+33061372050000,Strand 2-21H,WILLISTON BASIN EXPLORATION,Mountrail,061,2024-09-20,Active,48.28869,-102.12465
+33-105-22731-00-00,Skaar 8-29H,Prairie Ridge Energy LLC,Williams,105,2022-06-01,Active,48.25064,-103.60624
+33025285770000,Dahl 3-25H,Prairie Ridge Energy LLC,Dunn,025,2013-12-06,Active,47.24475,-102.47729
+33-053-29443-00-00,Haugen 8-21H,Red River Oil Co,McKenzie,053,2025-05-07,Active,47.76895,-103.66339
+33013263300000,Strand 1-18H,Coteau Hydrocarbons LLC,Burke,013,2020-11-21,Active,48.81097,-102.48587
+33061294900000,Vangsness 4-29H,Three Forks Production Co,Mountrail,061,2011-11-07,Active,48.02356,-102.33314
+33061153610000,Rolfsrud 5-12H,Badlands Operating Company,Mountrail,061,2015-04-01,Active,48.08315,-102.61115
+33105322970000,Lindvig 6-27H,Prairie Ridge Energy LLC,Williams,105,2022-09-17,Active,48.2563,-103.56264
