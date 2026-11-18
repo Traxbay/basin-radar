@@ -239,8 +239,11 @@ def invented_filters(sql: str, question: str) -> list[str]:
 
 
 def run_readonly(sql: str) -> tuple[list[str], list[tuple]]:
-    """Run model-written SQL as radar_ro, capped at MAX_ROWS."""
+    """Run model-written SQL as radar_ro in a read-only, time-limited transaction."""
     with readonly_engine().connect() as c:
+        # per transaction, so they hold through connection poolers that reset sessions
+        c.execute(text("SET TRANSACTION READ ONLY"))
+        c.execute(text("SET LOCAL statement_timeout = '5s'"))
         result = c.execute(text(sql))  # fetchmany, not a wrapping LIMIT: keeps ORDER BY intact
         return list(result.keys()), [tuple(r) for r in result.fetchmany(MAX_ROWS)]
 

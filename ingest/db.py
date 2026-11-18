@@ -21,11 +21,11 @@ def engine_from_env() -> Engine:
 def readonly_engine() -> Engine:
     """Same database as the radar_ro role, for LLM-written SQL.
 
-    Three layers: the role can only SELECT structured tables; every transaction is read-only;
-    and a 5 s statement timeout stops runaway queries.
+    The role can only SELECT structured tables, and defaults to read-only transactions with a
+    5 s timeout (infra/schema.sql). api/router.run_readonly also sets both per transaction.
+    No startup `options`: connection poolers such as Neon's reject them.
     """
     url = engine_from_env().url.set(
         username="radar_ro", password=os.environ.get("READONLY_DB_PASSWORD", "radar_ro")
     )
-    options = "-c default_transaction_read_only=on -c statement_timeout=5000"
-    return create_engine(url, connect_args={"options": options})
+    return create_engine(url)

@@ -91,3 +91,6 @@ EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 GRANT SELECT ON operators, wells, permits, production_monthly, eia_crude_production_monthly
     TO radar_ro;
+-- defaults for every radar_ro session, whatever the client or pooler does
+ALTER ROLE radar_ro SET default_transaction_read_only = on;
+ALTER ROLE radar_ro SET statement_timeout = '5s';

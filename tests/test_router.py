@@ -83,6 +83,15 @@ def test_data_question_keeps_only_the_data_clauses(question, data_part):
     assert data_question(question) == data_part
 
 
+def test_readonly_queries_run_read_only_with_a_timeout():
+    # the guards run_readonly sets per transaction, visible from inside the same transaction
+    cols, rows = run_readonly(
+        "SELECT current_setting('transaction_read_only') AS ro, "
+        "current_setting('statement_timeout') AS timeout, current_user AS who"
+    )
+    assert rows == [("on", "5s", "radar_ro")]
+
+
 def test_readonly_role_can_read_but_not_write_or_see_documents():
     assert run_readonly("SELECT count(*) AS n FROM wells")[0] == ["n"]
     # DELETE is stopped by the read-only transaction; chunks by the role's missing grant
