@@ -248,10 +248,10 @@ def run_readonly(sql: str) -> tuple[list[str], list[tuple]]:
         return list(result.keys()), [tuple(r) for r in result.fetchmany(MAX_ROWS)]
 
 
-def query_database(question: str) -> tuple[str, list[str], list[tuple]] | None:
-    """Write and run SQL for the question; up to two retries, each told the previous error."""
+def data_ranges() -> dict:
+    """First and last months of well-level and EIA production, for the SQL prompt."""
     with readonly_engine().connect() as c:
-        first, last, eia_first, eia_last = c.execute(
+        row = c.execute(
             text("""
             SELECT (SELECT min(production_month) FROM production_monthly),
                    (SELECT max(production_month) FROM production_monthly),
@@ -259,21 +259,22 @@ def query_database(question: str) -> tuple[str, list[str], list[tuple]] | None:
                    (SELECT max(production_month) FROM eia_crude_production_monthly)
         """)
         ).one()
+    return dict(zip(("first", "last", "eia_first", "eia_last"), row, strict=True))
+
+
+def sql_prompt(question: str, ranges: dict, today: date | None = None, retry: str = "") -> str:
+    """SQL_PROMPT filled in. ml/finetune builds its training prompts with this too."""
+    return SQL_PROMPT.format(
+        q=question, max_rows=MAX_ROWS, today=today or date.today(), retry=retry, **ranges
+    )
+
+
+def query_database(question: str) -> tuple[str, list[str], list[tuple]] | None:
+    """Write and run SQL for the question; up to two retries, each told the previous error."""
+    ranges = data_ranges()
     retry = ""
     for _ in range(3):
-        raw = generate(
-            SQL_PROMPT.format(
-                q=question,
-                max_rows=MAX_ROWS,
-                today=date.today(),
-                first=first,
-                last=last,
-                eia_first=eia_first,
-                eia_last=eia_last,
-                retry=retry,
-            ),
-            max_tokens=400,
-        )
+        raw = generate(sql_prompt(question, ranges, retry=retry), max_tokens=400)
         if NO_SQL in raw:
             log.info("sql: tables cannot answer this question")
             return None
