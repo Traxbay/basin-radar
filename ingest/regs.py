@@ -4,6 +4,7 @@
 Chunking and embedding live here too; workers/enrich.py applies them when storing.
 """
 
+import json
 import os
 import re
 from pathlib import Path
@@ -11,12 +12,11 @@ from pathlib import Path
 import httpx
 from pypdf import PdfReader
 
-from ingest.producer import publish
+from ingest import ai
 
 REGS_DIR = Path("data/raw/regs")
-CHUNK_WORDS = 500  # ~650 tokens; nomic-embed-text handles 2048
+CHUNK_WORDS = 500  # ~650 tokens; nomic-embed-text handles 2048, Titan V2 8192
 OVERLAP_WORDS = 80
-EMBED_DIM = 768  # must match chunks.embedding vector(768)
 EMBED_BATCH = 32
 
 # file -> (title, official URL, Internet Archive snapshot timestamp).
@@ -100,7 +100,32 @@ def chunk_sections(text: str, size: int = CHUNK_WORDS, overlap: int = OVERLAP_WO
 
 
 def embed(texts: list[str], prefix: str = "search_document: ") -> list[list[float]]:
-    """Ollama embeddings. nomic-embed-text wants 'search_query: ' on the question side."""
+    """Embeddings from the configured provider (see ingest/ai.py).
+
+    nomic-embed-text wants 'search_document: ' / 'search_query: ' prefixes; Titan doesn't.
+    """
+    if ai.PROVIDER == "bedrock":
+        out = [embed_bedrock(t) for t in texts]  # Titan V2 embeds one text per call
+        model = ai.BEDROCK_EMBED_MODEL
+    else:
+        out, model = embed_ollama(texts, prefix)
+    if any(len(e) != ai.EMBED_DIM for e in out):
+        raise RuntimeError(f"{model} returned vectors that are not {ai.EMBED_DIM}-dimensional")
+    return out
+
+
+def embed_bedrock(text: str) -> list[float]:
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    body = {"inputText": text, "dimensions": ai.EMBED_DIM, "normalize": True}
+    try:
+        r = ai.bedrock().invoke_model(modelId=ai.BEDROCK_EMBED_MODEL, body=json.dumps(body))
+    except (BotoCoreError, ClientError) as e:
+        raise RuntimeError(f"Bedrock embedding failed: {e}") from None
+    return json.loads(r["body"].read())["embedding"]
+
+
+def embed_ollama(texts: list[str], prefix: str) -> tuple[list[list[float]], str]:
     url = os.environ.get("OLLAMA_URL", "http://localhost:11434") + "/api/embed"
     model = os.environ.get("EMBED_MODEL", "nomic-embed-text")
     out: list[list[float]] = []
@@ -110,13 +135,14 @@ def embed(texts: list[str], prefix: str = "search_document: ") -> list[list[floa
         if r.is_error:
             raise RuntimeError(f"Ollama embed failed: HTTP {r.status_code}: {r.text[:300]}")
         out += r.json()["embeddings"]
-    if any(len(e) != EMBED_DIM for e in out):
-        raise RuntimeError(f"{model} returned vectors that are not {EMBED_DIM}-dimensional")
-    return out
+    return out, model
 
 
 if __name__ == "__main__":
-    # publish only; workers/enrich.py chunks, embeds and stores
+    # publish only; workers/enrich.py chunks, embeds and stores.
+    # Imported here so the API (which only needs embed) doesn't pull in Kafka.
+    from ingest.producer import publish
+
     download()
     for pdf in sorted(REGS_DIR.glob("*.pdf")):
         title, url, _ = SOURCES.get(pdf.name, (pdf.stem, None, None))

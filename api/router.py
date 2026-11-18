@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
+from ingest import ai
 from ingest.db import readonly_engine
 
 load_dotenv()
@@ -64,8 +65,9 @@ Rules:
 - Give every output column a readable alias. ROUND sums to whole numbers.
 - Return at most {max_rows} rows.
 - Never add a filter (date, status, county, operator) that the question does not ask for.
-- Today is {today}. Production data covers {first} to {last}; use that only to resolve words
-  like "latest", "recent" or "last year".
+- Today is {today}. Well-level production_monthly covers {first} to {last}; the statewide
+  eia_crude_production_monthly covers {eia_first} to {eia_last}. Use these only to resolve
+  words like "latest", "recent" or "last year", for the table the question is about.
 - "Deepest" or "longest" means total_depth_ft; also return tvd_ft.
 - "How many" questions return only a COUNT. Questions about one particular well also return
   its identifying details (see the newest-well example).
@@ -111,8 +113,32 @@ SQL:"""
 
 
 def generate(prompt: str, max_tokens: int = 512) -> str:
-    """One deterministic completion from the local LLM. Raises RuntimeError if unavailable."""
+    """One deterministic completion from the configured AI. RuntimeError if unavailable."""
     t0 = time.perf_counter()
+    if ai.PROVIDER == "bedrock":
+        text = generate_bedrock(prompt, max_tokens)
+    else:
+        text = generate_ollama(prompt, max_tokens)
+    log.info("llm %.1fs, %d chars out", time.perf_counter() - t0, len(text))
+    return text.strip()
+
+
+def generate_bedrock(prompt: str, max_tokens: int) -> str:
+    from botocore.exceptions import BotoCoreError, ClientError
+
+    try:
+        r = ai.bedrock().converse(
+            modelId=ai.BEDROCK_MODEL,
+            messages=[{"role": "user", "content": [{"text": prompt}]}],
+            # maxTokens always explicit: unset, Bedrock reserves the model maximum of quota
+            inferenceConfig={"maxTokens": max_tokens, "temperature": 0},
+        )
+    except (BotoCoreError, ClientError) as e:
+        raise RuntimeError(f"Bedrock unavailable: {e}") from None
+    return "".join(part.get("text", "") for part in r["output"]["message"]["content"])
+
+
+def generate_ollama(prompt: str, max_tokens: int) -> str:
     try:
         r = httpx.post(
             f"{OLLAMA_URL}/api/generate",
@@ -129,8 +155,7 @@ def generate(prompt: str, max_tokens: int = 512) -> str:
         raise RuntimeError(f"LLM unavailable: {e}") from None
     if r.is_error:
         raise RuntimeError(f"LLM error: HTTP {r.status_code}: {r.text[:300]}")
-    log.info("llm %.1fs, %d chars out", time.perf_counter() - t0, len(r.json()["response"]))
-    return r.json()["response"].strip()
+    return r.json()["response"]
 
 
 def classify_route(question: str) -> str:
@@ -223,8 +248,13 @@ def run_readonly(sql: str) -> tuple[list[str], list[tuple]]:
 def query_database(question: str) -> tuple[str, list[str], list[tuple]] | None:
     """Write and run SQL for the question; up to two retries, each told the previous error."""
     with readonly_engine().connect() as c:
-        first, last = c.execute(
-            text("SELECT min(production_month), max(production_month) FROM production_monthly")
+        first, last, eia_first, eia_last = c.execute(
+            text("""
+            SELECT (SELECT min(production_month) FROM production_monthly),
+                   (SELECT max(production_month) FROM production_monthly),
+                   (SELECT min(production_month) FROM eia_crude_production_monthly),
+                   (SELECT max(production_month) FROM eia_crude_production_monthly)
+        """)
         ).one()
     retry = ""
     for _ in range(3):
@@ -235,6 +265,8 @@ def query_database(question: str) -> tuple[str, list[str], list[tuple]] | None:
                 today=date.today(),
                 first=first,
                 last=last,
+                eia_first=eia_first,
+                eia_last=eia_last,
                 retry=retry,
             ),
             max_tokens=400,
