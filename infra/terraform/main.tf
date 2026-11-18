@@ -1,0 +1,182 @@
+# infra/terraform/main.tf
+# The hosted radar: FastAPI on Lambda (python3.14, arm64) behind an API Gateway HTTP API,
+# answering with Amazon Bedrock and reading the Neon database. Everything in eu-north-1:
+# this AWS project may not create Regional resources in any other Region.
+#
+# Deploy with `python -m infra.deploy` (builds the zip, applies this, stores the secret).
+
+terraform {
+  required_version = ">= 1.9"
+  required_providers {
+    aws = { source = "hashicorp/aws", version = "~> 6.0" }
+  }
+}
+
+provider "aws" {
+  region = var.region
+  default_tags {
+    tags = { project = "basin-radar" }
+  }
+}
+
+variable "region" {
+  type    = string
+  default = "eu-north-1"
+}
+
+variable "bedrock_model" {
+  type    = string
+  default = "qwen.qwen3-32b-v1:0" # in-Region on-demand; won the bake-off with Nova Lite
+}
+
+variable "bedrock_embed_model" {
+  type    = string
+  default = "amazon.titan-embed-text-v2:0" # 1024-d, matches chunks.embedding in Neon
+}
+
+variable "throttle_rate" {
+  description = "Steady requests/second for the whole API: caps Bedrock spend if the URL is abused."
+  type        = number
+  default     = 2
+}
+
+variable "throttle_burst" {
+  type    = number
+  default = 10
+}
+
+locals {
+  name = "basin-radar-api"
+}
+
+# ---------- Secret: database URL and read-only password ----------
+# Terraform creates only the container. The value is written by infra/deploy.py from .env,
+# so the database password never lands in Terraform state.
+resource "aws_secretsmanager_secret" "app" {
+  name                    = "basin-radar/app"
+  description             = "DATABASE_URL and READONLY_DB_PASSWORD for the radar API"
+  recovery_window_in_days = 7
+}
+
+# ---------- Execution role: logs, the two Bedrock models, the secret ----------
+resource "aws_iam_role" "lambda" {
+  name = "${local.name}-role"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "lambda.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "lambda" {
+  name = "least-privilege"
+  role = aws_iam_role.lambda.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid      = "Logs"
+        Effect   = "Allow"
+        Action   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+        Resource = "${aws_cloudwatch_log_group.lambda.arn}:*"
+      },
+      {
+        Sid    = "InvokeTheTwoModelsOnly"
+        Effect = "Allow"
+        Action = ["bedrock:InvokeModel"] # Converse is authorized as InvokeModel
+        Resource = [
+          "arn:aws:bedrock:${var.region}::foundation-model/${var.bedrock_model}",
+          "arn:aws:bedrock:${var.region}::foundation-model/${var.bedrock_embed_model}",
+        ]
+      },
+      {
+        Sid      = "ReadOwnSecret"
+        Effect   = "Allow"
+        Action   = ["secretsmanager:GetSecretValue"]
+        Resource = aws_secretsmanager_secret.app.arn
+      },
+    ]
+  })
+}
+
+# ---------- Function ----------
+resource "aws_cloudwatch_log_group" "lambda" {
+  name              = "/aws/lambda/${local.name}"
+  retention_in_days = 7 # no silent log-storage creep
+}
+
+resource "aws_lambda_function" "api" {
+  function_name    = local.name
+  role             = aws_iam_role.lambda.arn
+  runtime          = "python3.14"
+  architectures    = ["arm64"]
+  handler          = "api.lambda_handler.handler"
+  filename         = "${path.module}/../../dist/lambda.zip"
+  source_code_hash = filebase64sha256("${path.module}/../../dist/lambda.zip")
+  memory_size      = 1024 # more memory = more CPU: faster cold starts for the FastAPI import
+  timeout          = 29   # API Gateway HTTP API stops waiting at 30 s
+
+  environment {
+    variables = {
+      AI_PROVIDER         = "bedrock"
+      BEDROCK_MODEL       = var.bedrock_model
+      BEDROCK_EMBED_MODEL = var.bedrock_embed_model
+      RADAR_SECRET_ARN    = aws_secretsmanager_secret.app.arn
+    }
+  }
+
+  depends_on = [aws_cloudwatch_log_group.lambda, aws_iam_role_policy.lambda]
+}
+
+# ---------- HTTP API ----------
+resource "aws_apigatewayv2_api" "http" {
+  name          = local.name
+  protocol_type = "HTTP"
+}
+
+resource "aws_apigatewayv2_integration" "lambda" {
+  api_id                 = aws_apigatewayv2_api.http.id
+  integration_type       = "AWS_PROXY"
+  integration_uri        = aws_lambda_function.api.invoke_arn
+  payload_format_version = "2.0"
+  timeout_milliseconds   = 29000
+}
+
+resource "aws_apigatewayv2_route" "all" {
+  api_id    = aws_apigatewayv2_api.http.id
+  route_key = "$default" # FastAPI does the routing: /, /ask, /health, /metrics, /graphql
+  target    = "integrations/${aws_apigatewayv2_integration.lambda.id}"
+}
+
+resource "aws_apigatewayv2_stage" "default" {
+  api_id      = aws_apigatewayv2_api.http.id
+  name        = "$default"
+  auto_deploy = true
+  default_route_settings {
+    throttling_rate_limit  = var.throttle_rate
+    throttling_burst_limit = var.throttle_burst
+  }
+}
+
+resource "aws_lambda_permission" "apigw" {
+  statement_id  = "AllowHttpApiInvoke"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.api.function_name
+  principal     = "apigateway.amazonaws.com"
+  source_arn    = "${aws_apigatewayv2_api.http.execution_arn}/*/*" # this API only
+}
+
+output "url" {
+  value = aws_apigatewayv2_stage.default.invoke_url
+}
+
+output "secret_arn" {
+  value = aws_secretsmanager_secret.app.arn
+}
+
+output "function_name" {
+  value = aws_lambda_function.api.function_name
+}

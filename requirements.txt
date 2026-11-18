@@ -16,3 +16,4 @@ python-dotenv==1.*
 kafka-python==3.0.*
 strawberry-graphql[fastapi]==0.341.*
 boto3[crt]==1.*  # Bedrock (AI_PROVIDER=bedrock); crt reads `aws login` credentials
+mangum==0.19.*  # API Gateway -> FastAPI adapter for the Lambda deployment

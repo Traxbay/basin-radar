@@ -9,3 +9,9 @@ data/processed/
 .mlflow/
 *.parquet
 .DS_Store
+
+# build and deploy artifacts
+dist/
+infra/terraform/.terraform/
+*.tfstate
+*.tfstate.*

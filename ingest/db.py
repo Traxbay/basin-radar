@@ -14,7 +14,8 @@ def engine_from_env() -> Engine:
     """
     load_dotenv()
     url = make_url(os.environ["DATABASE_URL"]).set(drivername="postgresql+psycopg")
-    return create_engine(url)
+    # pre_ping: a warm Lambda can idle past the moment the server drops pooled connections
+    return create_engine(url, pool_pre_ping=True)
 
 
 @cache
@@ -28,4 +29,4 @@ def readonly_engine() -> Engine:
     url = engine_from_env().url.set(
         username="radar_ro", password=os.environ.get("READONLY_DB_PASSWORD", "radar_ro")
     )
-    return create_engine(url)
+    return create_engine(url, pool_pre_ping=True)
