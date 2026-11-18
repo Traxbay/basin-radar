@@ -4,7 +4,7 @@
 Oil & gas document-intelligence and flaring-analytics platform for North Dakota (Bakken).
 Status: Phases 0–1 complete (RAG service, event log, GraphQL), SQL routing from Phase 4, and
 Phase 2 hosting live on AWS: **https://befb6gm88e.execute-api.eu-north-1.amazonaws.com/**
-Next: automatic deploys from GitHub (OIDC).
+Every push to `main` that passes CI deploys itself. Next: Phase 4 hybrid search and evaluation.
 
 `/ask` routes each question: **SQL** (counts, totals, rankings from wells, permits and
 production), **DOCS** (regulation text) or **HYBRID** (both). Model-written SQL runs as a
@@ -83,12 +83,17 @@ gpt-oss-120b 2/4, gpt-oss-20b 1/4).
 | Secrets | Secrets Manager, read at cold start; values never in Terraform state or env vars |
 | Model-written SQL | `radar_ro` role: SELECT on structured tables only, read-only transactions, 5 s timeout — set per transaction so it survives Neon's pooler |
 | Logs | CloudWatch, 7-day retention |
+| CI deploys | `basin-radar-ci` user whose key can only update this function's code; GitHub OIDC is blocked by the project's managed SCP (`iam:*Provider*`) |
 
 ```bash
 python -m infra.seed_cloud_db   # once: schema + data into Neon, regulation text re-embedded with Titan
 python -m infra.deploy --plan   # build the arm64 zip, show the Terraform plan
 python -m infra.deploy          # apply, then store the DB settings in Secrets Manager
 ```
+
+After that, pushes to `main` deploy code automatically (CI builds the zip, uploads it, smoke-tests `/health` and `/ask`).
+`python -m infra.deploy` is still how infrastructure changes go out; `python -m infra.ci_key` creates or rotates
+the CI key straight into GitHub secrets.
 
 Needs `aws login --profile basin-radar`, Terraform, and `NEON_DATABASE_URL` in `.env`.
 Remove everything with `terraform -chdir=infra/terraform destroy`.

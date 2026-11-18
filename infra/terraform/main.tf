@@ -169,6 +169,28 @@ resource "aws_lambda_permission" "apigw" {
   source_arn    = "${aws_apigatewayv2_api.http.execution_arn}/*/*" # this API only
 }
 
+# ---------- CI deployer: GitHub Actions uploads new code, nothing else ----------
+# The project's managed SCP denies iam:*Provider*, so GitHub OIDC is impossible here; a
+# key that can only replace this one function's code is the next-narrowest option.
+# The key itself is made by infra/ci_key.py straight into a GitHub secret, never into tf state.
+resource "aws_iam_user" "ci" {
+  name = "basin-radar-ci"
+}
+
+resource "aws_iam_user_policy" "ci" {
+  name = "update-radar-code-only"
+  user = aws_iam_user.ci.name
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "UpdateThisFunctionsCode"
+      Effect   = "Allow"
+      Action   = ["lambda:UpdateFunctionCode", "lambda:GetFunction", "lambda:GetFunctionConfiguration"]
+      Resource = aws_lambda_function.api.arn
+    }]
+  })
+}
+
 output "url" {
   value = aws_apigatewayv2_stage.default.invoke_url
 }

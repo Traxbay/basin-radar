@@ -29,3 +29,30 @@ jobs:
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infra/schema.sql
       # no Ollama on the runner: /ask's live test skips, everything else runs
       - run: pytest -q
+
+  deploy:
+    # main only, after the tests pass: upload the new code to the live Lambda
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy # one deploy at a time, in push order
+    env:
+      URL: https://befb6gm88e.execute-api.eu-north-1.amazonaws.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: python -m infra.build_lambda
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-north-1
+      - run: aws lambda update-function-code --function-name basin-radar-api --zip-file fileb://dist/lambda.zip --query LastUpdateStatus
+      - run: aws lambda wait function-updated-v2 --function-name basin-radar-api
+      - name: smoke test
+        run: |
+          curl -fsS "$URL/health"
+          curl -fsS -X POST "$URL/ask" -H 'content-type: application/json' \
+            -d '{"question":"How many wells are in the database?"}' | grep -q '"answered":true'
