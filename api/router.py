@@ -91,6 +91,11 @@ w.field_name, w.formation, w.spud_date, w.total_depth_ft, w.tvd_ft FROM wells w
 JOIN operators o ON o.id = w.operator_id WHERE w.county_code = '013'
 ORDER BY w.spud_date DESC NULLS LAST LIMIT 1
 
+Question: Which well has the greatest true vertical depth?
+SQL: SELECT w.well_name, w.api_number, o.canonical_name AS operator, w.county_code,
+w.field_name, w.formation, w.total_depth_ft, w.tvd_ft FROM wells w
+JOIN operators o ON o.id = w.operator_id ORDER BY w.tvd_ft DESC NULLS LAST LIMIT 1
+
 Question: Which county has the most plugged wells?
 SQL: SELECT w.county_code, COUNT(*) AS plugged_wells FROM wells w
 WHERE w.status = 'Plugged & Abandoned' GROUP BY w.county_code ORDER BY plugged_wells DESC LIMIT 1

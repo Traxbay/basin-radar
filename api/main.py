@@ -1,4 +1,6 @@
 # api/main.py
+import re
+from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Literal
 
@@ -12,6 +14,7 @@ from sqlalchemy.exc import OperationalError
 
 from api.graphql_schema import graphql_app
 from api.router import (
+    COUNTIES,
     classify_route,
     data_question,
     format_table,
@@ -54,6 +57,266 @@ class AskResponse(BaseModel):
 
 
 REFUSAL = "INSUFFICIENT_CONTEXT"
+
+# A named-well lookup is an entity lookup, not a question for the LLM to turn into SQL.
+API_NUMBER = re.compile(r"(?<!\d)(\d{2})-?(\d{3})-?(\d{5})-?(\d{2})-?(\d{2})(?!\d)")
+WELL_LABEL = re.compile(
+    r"\bwell(?:\s+(?:named|called))?\s*(?:[:#-]\s*|\s+)(?P<name>.+)$", re.IGNORECASE
+)
+WELL_INTENT_TAIL = re.compile(
+    r"\s+(?:please|details?|information|info|status|operator|depth|production|history|"
+    r"location|formation|field)(?:\s+please)?$",
+    re.IGNORECASE,
+)
+REGULATION_INTENT = re.compile(
+    r"\b(rules?|regulations?|requirements?|flaring|deadlines?|exemptions?|penalties?)\b",
+    re.IGNORECASE,
+)
+FLARING_DURATION_QUESTION = re.compile(
+    r"\bhow\s+long\b.{0,120}\b(?:gas\s+)?flar\w*\b"
+    r"|\b(?:gas\s+)?flar\w*\b.{0,80}\b(?:duration|time\s+limit|how\s+long|allowed|permitted)\b",
+    re.IGNORECASE,
+)
+# NDIC horizontal well names: lease words, then pad-section numbers, e.g. "Aamodt 3-31H".
+# ponytail: names without the "n-nn" part (e.g. "State 1") need an API number instead.
+WELL_NAME_SHAPE = re.compile(r"[A-Za-z][\w'.&]*(?:\s+[A-Za-z][\w'.&]*)*\s+\d+-\d+[A-Za-z]*")
+
+
+def well_lookup_identifier(question: str) -> tuple[str, str] | None:
+    """Extract an API number or a name explicitly attached to a well lookup question."""
+    if REGULATION_INTENT.search(question):
+        return None
+    if match := API_NUMBER.search(question):
+        return "api", "".join(match.groups())
+    if match := WELL_LABEL.search(question):
+        name = match.group("name").strip().strip(" \t\r\n.,?!;:'\"")
+        name = WELL_INTENT_TAIL.sub("", name).strip()
+        # "Which well is the deepest?" must stay a data question, not a lookup of a well
+        # named "is the deepest": only accept text shaped like a well name ("Aamodt 3-31H").
+        if shaped := WELL_NAME_SHAPE.search(name):
+            return "name", shaped.group(0)
+    return None
+
+
+WELL_SELECT = """
+    SELECT w.api_number, w.well_name, o.canonical_name AS operator, w.county_code,
+           w.field_name, w.formation, w.spud_date, w.status, w.total_depth_ft, w.tvd_ft,
+           w.latitude, w.longitude
+    FROM wells w LEFT JOIN operators o ON o.id = w.operator_id
+"""
+
+
+def lookup_well(
+    identifier: tuple[str, str],
+) -> tuple[list[str], list[tuple], str, bool]:
+    """Exact lookup first; otherwise return the best pg_trgm name candidates."""
+    kind, value = identifier
+    with engine.connect() as c:
+        if kind == "api":
+            sql = WELL_SELECT + " WHERE replace(w.api_number, '-', '') = :value"
+            rows = c.execute(text(sql), {"value": value}).all()
+            columns = list(c.execute(text(WELL_SELECT + " WHERE false")).keys())
+            return columns, rows, sql, True
+
+        exact_sql = WELL_SELECT + " WHERE lower(trim(w.well_name)) = lower(trim(:value))"
+        exact = c.execute(text(exact_sql), {"value": value}).all()
+        if exact:
+            columns = list(c.execute(text(WELL_SELECT + " WHERE false")).keys())
+            return columns, exact, exact_sql, True
+
+        fuzzy_sql = (
+            f"""
+            SELECT matched.*,
+                   similarity(lower(matched.well_name), lower(:value)) AS match_score
+            FROM ({WELL_SELECT}) AS matched
+            """
+            + """
+            WHERE similarity(lower(matched.well_name), lower(:value)) >= 0.40
+            ORDER BY match_score DESC
+            LIMIT 5
+        """
+        )
+        result = c.execute(text(fuzzy_sql), {"value": value})
+        found = result.all()
+        return (
+            list(result.keys())[:-1],
+            [tuple(row[:-1]) for row in found],
+            fuzzy_sql,
+            False,
+        )
+
+
+def _row_as_dict(columns: list[str], row: tuple) -> dict:
+    return dict(zip(columns, row, strict=True))
+
+
+def _well_answer(row: dict, corrected: bool = False) -> str:
+    county = COUNTIES.get(row["county_code"], row["county_code"])
+    details = [
+        f"{row['well_name']} (API {row['api_number']})",
+        f"operator: {row['operator']}" if row["operator"] else None,
+        f"location: {county} County (code {row['county_code']})",
+        f"field: {row['field_name']}" if row["field_name"] else None,
+        f"formation: {row['formation']}" if row["formation"] else None,
+        f"spud date: {row['spud_date']}" if row["spud_date"] else None,
+        f"status: {row['status']}" if row["status"] else None,
+        f"total depth: {row['total_depth_ft']:,} ft" if row["total_depth_ft"] is not None else None,
+        f"true vertical depth: {row['tvd_ft']:,} ft" if row["tvd_ft"] is not None else None,
+    ]
+    prefix = f"I matched the requested name to {row['well_name']}. " if corrected else ""
+    return (
+        prefix
+        + "Here is the well information [1]: "
+        + "; ".join(item for item in details if item)
+        + "."
+    )
+
+
+def answer_well_lookup(identifier: tuple[str, str]) -> AskResponse:
+    columns, rows, sql, exact = lookup_well(identifier)
+    kind, value = identifier
+    if not rows:
+        return AskResponse(
+            answer=(
+                f"I couldn't find a well matching {value!r}. "
+                "Check the spelling or provide its API number."
+            ),
+            answered=False,
+            route="SQL",
+            citations=[],
+        )
+
+    # Exact API/name matches always win. For a typo, auto-correct only when the best
+    # string match is strong and clearly ahead of the alternatives.
+    corrected = False
+    if kind == "name" and not exact:
+        name_position = columns.index("well_name")
+        ranked = sorted(
+            (
+                SequenceMatcher(None, value.casefold(), row[name_position].casefold()).ratio(),
+                row,
+            )
+            for row in rows
+        )
+        ranked.reverse()
+        clear_match = (
+            bool(ranked)
+            and ranked[0][0] >= 0.88
+            and (len(ranked) == 1 or ranked[0][0] - ranked[1][0] >= 0.08)
+        )
+        if clear_match:
+            corrected = True
+            rows = [ranked[0][1]]
+        else:
+            candidates = [row[columns.index("well_name")] for row in rows]
+            shown = ", ".join(candidates)
+            citation = Citation(
+                n=1,
+                kind="database",
+                title=f"Possible well matches ({len(rows)})",
+                snippet=sql,
+                columns=columns,
+                rows=jsonable(rows),
+            )
+            return AskResponse(
+                answer=(
+                    f"I couldn't confidently identify {value!r}. "
+                    f"Possible matches: {shown}. Please provide the exact well name or API number."
+                ),
+                answered=False,
+                route="SQL",
+                citations=[citation],
+            )
+    elif len(rows) > 1:
+        candidates = [row[columns.index("well_name")] for row in rows]
+        citation = Citation(
+            n=1,
+            kind="database",
+            title=f"Matching well records ({len(rows)})",
+            snippet=sql,
+            columns=columns,
+            rows=jsonable(rows),
+        )
+        return AskResponse(
+            answer=(
+                "That identifier matches multiple well records. "
+                f"Please choose one: {', '.join(candidates)}."
+            ),
+            answered=False,
+            route="SQL",
+            citations=[citation],
+        )
+
+    row = _row_as_dict(columns, rows[0])
+    citation = Citation(
+        n=1,
+        kind="database",
+        title=f"Well record: {row['well_name']}",
+        snippet=sql,
+        columns=columns,
+        rows=jsonable([rows[0]]),
+    )
+    return AskResponse(
+        answer=_well_answer(row, corrected=corrected),
+        answered=True,
+        route="SQL",
+        citations=[citation],
+    )
+
+
+def flaring_duration_source() -> dict | None:
+    """Fetch the statutory duration clause, rather than asking the LLM to find it."""
+    with engine.connect() as c:
+        row = c.execute(
+            text("""
+                SELECT d.id AS document_id, d.title, d.source_url, ch.content
+                FROM chunks ch
+                JOIN documents d ON d.id = ch.document_id
+                WHERE ch.content ILIKE :section
+                  AND ch.content ILIKE :duration
+                  AND ch.content ILIKE :start
+                ORDER BY d.id, ch.ordinal
+                LIMIT 1
+            """),
+            {
+                "section": "%38-08-06.4%",
+                "duration": "%one-year period%",
+                "start": "%date of first production%",
+            },
+        ).mappings()
+        return row.first()
+
+
+def answer_flaring_duration(question: str) -> AskResponse | None:
+    source = flaring_duration_source()
+    if source is None:
+        return None
+
+    named = WELL_NAME_SHAPE.search(question)
+    caveat = (
+        f"; this answer does not calculate {named.group(0)}'s specific cutoff date" if named else ""
+    )
+    return AskResponse(
+        answer=(
+            "North Dakota law allows associated gas to be flared for one year from the "
+            "well's first-production date, subject to Industrial Commission rules. "
+            "After that period, flaring must cease unless a listed alternative or "
+            "applicable exemption applies. The clock starts at first production, not "
+            f"the spud date{caveat}. [1]"
+        ),
+        answered=True,
+        route="DOCS",
+        citations=[
+            Citation(
+                n=1,
+                kind="document",
+                document_id=source["document_id"],
+                title=source["title"],
+                source_url=source["source_url"],
+                snippet=source["content"],
+            )
+        ],
+    )
 
 
 @app.get("/", include_in_schema=False)
@@ -117,32 +380,54 @@ def search_documents(question: str, k: int) -> list:
 
 
 def answer_question(question: str, k: int) -> AskResponse:
-    route = classify_route(question)
+    if FLARING_DURATION_QUESTION.search(question):
+        if answer := answer_flaring_duration(question):
+            return answer
+
+    identifier = well_lookup_identifier(question)
+    if identifier:
+        return answer_well_lookup(identifier)
+
+    # A well name can distract the router into treating a legal time-limit question as
+    # a well-data lookup. The duration itself comes from regulation, not well depth or status.
+    route = "DOCS" if FLARING_DURATION_QUESTION.search(question) else classify_route(question)
     blocks: list[str] = []  # numbered context the LLM cites as [n]
     citations: list[Citation] = []
 
     db_table = None
+    sql_fallback = False
     sql_question = data_question(question) if route == "HYBRID" else question
-    if route in ("SQL", "HYBRID") and (result := query_database(sql_question)):
-        sql, cols, rows = result
-        db_table = format_table(cols, rows) if rows else None
-        # the SQL gives the numbers their meaning: "2" alone doesn't say "McKenzie, 2024"
-        blocks.append(
-            f"DATABASE RESULT of this query:\n{sql}\n"
-            f"Result ({len(rows)} rows):\n{format_table(cols, rows)}"
-        )
-        citations.append(
-            Citation(
-                n=1,
-                kind="database",
-                title=f"Database query ({len(rows)} rows)",
-                snippet=sql,
-                columns=cols,
-                rows=jsonable(rows),
-            )
-        )
-    if route in ("DOCS", "HYBRID") or not blocks:  # SQL failed: the documents may still help
-        for r in search_documents(question, k):
+    if route in ("SQL", "HYBRID"):
+        result = query_database(sql_question)
+        if result:
+            sql, cols, rows = result
+            if rows:
+                db_table = format_table(cols, rows)
+                # The SQL gives the numbers their meaning: "2" alone doesn't say "McKenzie, 2024".
+                blocks.append(
+                    f"DATABASE RESULT of this query:\n{sql}\n"
+                    f"Result ({len(rows)} rows):\n{db_table}"
+                )
+                citations.append(
+                    Citation(
+                        n=1,
+                        kind="database",
+                        title=f"Database query ({len(rows)} rows)",
+                        snippet=sql,
+                        columns=cols,
+                        rows=jsonable(rows),
+                    )
+                )
+            else:
+                # A valid query with no rows is not evidence the answer is absent from the corpus.
+                sql_fallback = True
+        elif route == "SQL":
+            # NO_SQL, an invalid generated query, or exhausted SQL retries: try the documents.
+            sql_fallback = True
+
+    if route in ("DOCS", "HYBRID") or sql_fallback:
+        document_rows = search_documents(question, k)
+        for r in document_rows:
             blocks.append(f"({r['title']}) {r['content']}")
             citations.append(
                 Citation(
@@ -155,6 +440,8 @@ def answer_question(question: str, k: int) -> AskResponse:
                     snippet=r["content"][:300],
                 )
             )
+        if route == "SQL" and sql_fallback and document_rows:
+            route = "DOCS"
 
     context = "\n\n".join(f"[{i}] {b}" for i, b in enumerate(blocks, 1))
     answer = generate(
@@ -183,6 +470,17 @@ def answer_question(question: str, k: int) -> AskResponse:
             answered=False,
             route=route,
             citations=citations[:1],
+        )
+    if REFUSAL in answer and sql_fallback and citations:
+        # Keep useful RAG passages visible when the model abstains after empty SQL.
+        return AskResponse(
+            answer=(
+                "The database had no matching rows, and I couldn't confirm an answer from "
+                "the retrieved documents. The closest document passages are listed below."
+            ),
+            answered=False,
+            route="DOCS",
+            citations=[citation for citation in citations if citation.kind == "document"],
         )
     if not blocks or REFUSAL in answer:
         return AskResponse(
