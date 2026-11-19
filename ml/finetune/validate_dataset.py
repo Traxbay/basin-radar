@@ -1,119 +1,98 @@
-"""Validate conversational JSONL prepared for supervised fine-tuning."""
+"""Validate the text-to-SQL splits (train/valid/test.jsonl) before training.
+
+    python -m ml.finetune.validate_dataset          # structure, guards, split hygiene
+    python -m ml.finetune.validate_dataset --run    # also run every target SQL as radar_ro
+
+Each line: {"template", "question", "messages": [user, assistant]}. The user message is the
+production SQL prompt for the question; the assistant message is the target SQL or NO_SQL.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
-from typing import Any
+
+from api.router import NO_SQL, clean_sql, run_readonly
 
 ROOT = Path(__file__).resolve().parent
-SPLITS = ("train.jsonl", "eval.jsonl")
-CONTEXT_NUMBER = re.compile(r"(?m)^\[(\d+)\]\s")
-CITATION = re.compile(r"\[(\d+)\]")
+SPLITS = ("train", "valid", "test")
+EVAL_QUESTIONS = (  # the app's evaluation questions: never in any split
+    "How many wells are in the database?",
+    "Which county produced the most gas in 2024?",
+    "Which well is the deepest?",
+    "How many permits has each operator filed in Dunn County?",
+    "What was North Dakota's crude oil production in the latest EIA month?",
+    "Which operator has the most plugged wells?",
+)
 
 
-def validate_example(value: Any, path: Path, line_number: int) -> list[str]:
-    location = f"{path.name}:{line_number}"
-    errors: list[str] = []
-    if not isinstance(value, dict) or not isinstance(value.get("messages"), list):
-        return [f"{location}: expected an object with a messages array"]
+def check_example(ex: dict, run: bool = False) -> list[str]:
+    """Problems with one example; empty when it is fine."""
+    msgs = ex.get("messages")
+    question = ex.get("question")
+    if not isinstance(question, str) or not ex.get("template"):
+        return ["needs question and template"]
+    if not isinstance(msgs, list) or [m.get("role") for m in msgs] != ["user", "assistant"]:
+        return ["messages must be exactly user, assistant"]
+    prompt, target = msgs[0]["content"], msgs[1]["content"]
+    if not prompt.endswith(f"Question: {question}\nSQL:"):
+        return ["user message is not the SQL prompt for this question"]
+    if target == NO_SQL:
+        return []
+    try:
+        if clean_sql(target, question) != target:
+            return ["target changes under clean_sql (fences or trailing ';')"]
+        if run:
+            run_readonly(target)
+    except Exception as e:  # ValueError from the guards, DBAPIError from Postgres
+        return [f"target rejected: {str(e).splitlines()[0]}"]
+    return []
 
-    messages = value["messages"]
-    if [m.get("role") for m in messages if isinstance(m, dict)] != [
-        "system",
-        "user",
-        "assistant",
-    ]:
-        errors.append(f"{location}: expected exactly system, user, assistant messages")
-        return errors
 
-    system, user, assistant = messages
-    if not all(isinstance(m, dict) for m in messages):
-        return [f"{location}: each message must be an object"]
-    if not all(isinstance(m.get("content"), str) and m["content"].strip() for m in messages):
-        errors.append(f"{location}: each message needs non-empty string content")
-        return errors
-
-    user_text = user["content"]
-    if "CONTEXT:" not in user_text or "QUESTION:" not in user_text:
-        errors.append(f"{location}: user content must include CONTEXT: and QUESTION:")
-        return errors
-
-    answer = assistant["content"].strip()
-    context = user_text.split("QUESTION:", maxsplit=1)[0]
-    available_numbers = set(CONTEXT_NUMBER.findall(context))
-    citations = set(CITATION.findall(answer))
-
-    # The configured app refusal token is the sole allowed uncited answer. It may
-    # still include numbered passages when those passages are related but insufficient.
-    if answer != "INSUFFICIENT_CONTEXT":
-        if not available_numbers:
-            errors.append(f"{location}: answer has no numbered evidence context")
-        unsupported = citations - available_numbers
-        if unsupported:
-            errors.append(
-                f"{location}: cites missing context number(s): {', '.join(sorted(unsupported))}"
-            )
-        if available_numbers and not citations:
-            errors.append(f"{location}: non-abstaining answer must cite numbered evidence")
-    if not system["content"].strip():
-        errors.append(f"{location}: system instruction is empty")
+def check_splits(splits: dict[str, list[dict]], run: bool = False) -> list[str]:
+    """Every example valid, no question twice, no template in two splits, no eval questions."""
+    errors = []
+    owner: dict[str, str] = {}
+    seen: set[str] = set()
+    evals = {q.lower() for q in EVAL_QUESTIONS}
+    for name, rows in splits.items():
+        if not rows:
+            errors.append(f"{name}: empty")
+        for i, ex in enumerate(rows, 1):
+            where = f"{name}:{i}"
+            errors += [f"{where}: {e}" for e in check_example(ex, run)]
+            q, t = ex.get("question", ""), ex.get("template", "")
+            if q.lower() in evals:
+                errors.append(f"{where}: reuses an evaluation question: {q}")
+            if q in seen:
+                errors.append(f"{where}: duplicate question: {q}")
+            seen.add(q)
+            if owner.setdefault(t, name) != name:
+                errors.append(f"{where}: template {t} is in both {owner[t]} and {name}")
     return errors
 
 
-def load_split(path: Path) -> tuple[int, list[str]]:
+def load(name: str) -> list[dict]:
+    path = ROOT / f"{name}.jsonl"
     if not path.exists():
-        return 0, [f"{path.name}: file does not exist"]
-
-    count = 0
-    errors: list[str] = []
-    for line_number, raw_line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        if not raw_line.strip():
-            continue
-        try:
-            value = json.loads(raw_line)
-        except json.JSONDecodeError as exc:
-            errors.append(f"{path.name}:{line_number}: invalid JSON: {exc.msg}")
-            continue
-        count += 1
-        errors.extend(validate_example(value, path, line_number))
-    return count, errors
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--allow-empty",
-        action="store_true",
-        help="allow empty splits while preparing the initial dataset",
-    )
+    parser.add_argument("--run", action="store_true", help="run each target SQL as radar_ro")
     args = parser.parse_args()
-
-    counts: dict[str, int] = {}
-    errors: list[str] = []
-    for split in SPLITS:
-        counts[split] = 0
-        count, split_errors = load_split(ROOT / split)
-        counts[split] = count
-        errors.extend(split_errors)
-        if not args.allow_empty and count == 0:
-            errors.append(f"{split}: split is empty (use --allow-empty during setup)")
-
-    if counts["train.jsonl"] and counts["eval.jsonl"]:
-        train_data = (ROOT / "train.jsonl").read_text(encoding="utf-8").strip()
-        eval_data = (ROOT / "eval.jsonl").read_text(encoding="utf-8").strip()
-        if train_data == eval_data:
-            errors.append("train.jsonl and eval.jsonl must not be identical")
-
-    for split, count in counts.items():
-        print(f"{split}: {count} example(s)")
-    if errors:
+    splits = {s: load(s) for s in SPLITS}
+    for name, rows in splits.items():
+        no_sql = sum(r["messages"][1]["content"] == NO_SQL for r in rows)
+        print(f"{name}: {len(rows)} examples ({no_sql} NO_SQL)")
+    if errors := check_splits(splits, args.run):
         print("\n".join(errors), file=sys.stderr)
         return 1
-    print("Dataset structure is valid.")
+    print("Dataset is valid.")
     return 0
 
 

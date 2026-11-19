@@ -15,3 +15,7 @@ dist/
 infra/terraform/.terraform/
 *.tfstate
 *.tfstate.*
+
+# Phase 3 notebook outputs
+ml/finetune/sql-lora*
+ml/finetune/predictions_*.jsonl

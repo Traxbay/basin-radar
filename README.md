@@ -233,3 +233,33 @@ the CI key straight into GitHub secrets.
 
 Needs `aws login --profile basin-radar`, Terraform, and `NEON_DATABASE_URL` in `.env`.
 Remove everything with `terraform -chdir=infra/terraform destroy`.
+
+## Fine-tuning (Phase 3)
+
+A LoRA fine-tune that teaches a small model (`Qwen/Qwen2.5-1.5B-Instruct`) to write this
+database's SQL, to replace the larger model that writes SQL today. Details in
+[ml/finetune/README.md](ml/finetune/README.md).
+
+- **Data**: 606 question → SQL pairs from 60 templates (10 of them unanswerable, target
+  `NO_SQL`), with the exact production prompt as input. Every target passes the production
+  guards and runs as `radar_ro`. Split 70/15/15 (seed 42) **by template**, so test questions
+  are shapes the model never trained on.
+- **Metric**: execution accuracy on the test split (86 questions). The predicted SQL must
+  return the same rows as the target, or both must say `NO_SQL`. One attempt per question.
+- **Baseline**, llama3.1:8b via Ollama: **61.6%** execution accuracy, with 94.9% of its SQL
+  valid, 67.9% correct on SQL questions and 0/8 on NO_SQL questions. It invents date filters
+  and answers "how many rigs" with a well count.
+
+Train it yourself on a free GPU:
+
+1. Open [colab.research.google.com](https://colab.research.google.com), *File → Upload notebook*,
+   pick `ml/finetune/train_sql_lora.ipynb`, then *Runtime → Change runtime type → T4 GPU*.
+2. *Runtime → Run all*. When the upload button appears, choose `train.jsonl`, `valid.jsonl`
+   and `test.jsonl` from `ml/finetune/`. Training takes about 30–45 minutes.
+3. The last cell downloads `sql-lora.zip`, which holds the adapter and two prediction files.
+   Unzip it into `ml/finetune/` and score both locally (the db container must be up):
+
+```powershell
+python -m ml.finetune.eval_sql --predictions ml/finetune/predictions_base.jsonl
+python -m ml.finetune.eval_sql --predictions ml/finetune/predictions_lora.jsonl
+```
