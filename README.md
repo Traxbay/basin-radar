@@ -1,18 +1,121 @@
 # Basin Radar
 [![ci](https://github.com/Traxbay/basin-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/Traxbay/basin-radar/actions/workflows/ci.yml)
 
-Oil & gas document-intelligence and flaring-analytics platform for North Dakota (Bakken).
-Status: Phases 0, 1, 2 and 4 complete (RAG service, event log, GraphQL, AWS hosting, SQL
-routing, hybrid search, evaluation). Live: **https://befb6gm88e.execute-api.eu-north-1.amazonaws.com/**
-Every push to `main` that passes CI deploys itself.
+North Dakota's oil and gas answers live in two places: numbers in the state's well and production
+records, and rules in long legal PDFs. An analyst, regulator or engineer has to query one and read
+the other. **Basin Radar answers plain-English questions from both, with a citation for every
+claim, and refuses when the evidence isn't there.** Data questions become SQL that runs under a
+read-only role; regulation questions use hybrid search over the actual statutes; questions that
+need both get both.
+
+**Live:** https://befb6gm88e.execute-api.eu-north-1.amazonaws.com/ (first request after idle
+takes ~5 s). Try *"What does section 43-02-03-60.2 say?"*, *"Which county produced the most gas
+in 2024?"* or *"How much gas did McKenzie County wells produce in 2024, and how long may a well
+flare gas under state law?"*
+
+```mermaid
+flowchart LR
+    q((Question)) --> api["FastAPI on Lambda<br/>/ask · /graphql"]
+    api --> router{"Router<br/>SQL · DOCS · HYBRID"}
+    router -- SQL --> ro[("Postgres<br/>read-only role, 5 s")]
+    router -- DOCS --> hs["Hybrid search<br/>named sections · vectors · keywords"]
+    hs --> pg[("pgvector<br/>274 regulation chunks")]
+    api <--> llm(("LLM<br/>Bedrock or Ollama"))
+    pdf["Regulation PDFs"] --> kafka[["Redpanda"]] --> enr["Enricher<br/>chunk · embed"] --> pg
+    csv["NDIC wells, production,<br/>permits · EIA"] --> ro
+```
+
+## Quickstart
+
+Needs Docker, Python 3.14 and [Ollama](https://ollama.com) with `ollama pull llama3.1:8b` and
+`ollama pull nomic-embed-text`. In a virtual environment:
+
+```bash
+cp .env.example .env && pip install -r requirements.txt
+docker compose up -d        # Postgres + pgvector, Redpanda, the API, the enricher
+python -m ingest.sample     # sample wells/production/permits; regulation PDFs to the enricher
+```
+
+Then open http://localhost:8000/ (GraphQL explorer at `/graphql`). From a fresh clone this took
+2.5 minutes to a correct cited answer, with the Ollama models already downloaded.
+
+## Results
+
+| What | Score | How measured |
+|---|---|---|
+| Regulation search, recall@8 | 0.64 → **0.97** (dense → hybrid) | 36 gold questions, `python -m eval.run_eval` |
+| …questions that cite a section | 0.12 → **1.00**; 0.00 → **1.00** on 5 written after the design froze | same |
+| Router accuracy (SQL / DOCS / HYBRID) | 44/45 | same, local llama3.1:8b |
+| Answered / correct refusals | 39/42 / 3/3 | same |
+| Citation faithfulness | 39/39 answers fully supported by their cited passages | read by hand, `eval/results/` |
+| Live site | correct on every question tried; 0.7–3.7 s warm | CI smoke test on every deploy |
+
+Fine-tuning (Phase 3) and the Databricks analytics (Phase 5) are in progress.
+
+## Design decisions
+
+| Decision | Chosen | Alternative | Why |
+|---|---|---|---|
+| Model-written SQL | Read-only role, read-only transactions, 5 s timeout, filter checks | Prompt rules only | A prompt is a request; database permissions can't be argued with |
+| Regulation search | Named sections first, then dense + keyword fused (RRF) | Dense vectors only | Embeddings can't tell section numbers apart: citation recall 0.12 → 1.00 |
+| Event backbone | Kafka API (Redpanda) | Cron + queue | Learning goal: replay, dead-letter, at-least-once. At this volume a cron job would be the production call |
+| Well key | API number | Well name | Names repeat across counties and operators |
+| Units | In column names (`oil_bbl`, `gas_mcf`) | Convention + docs | Silent unit bugs are the costliest error in this domain |
+| Vectors | pgvector HNSW in the same Postgres | Dedicated vector DB | Joins with the documents table, one database to run |
+| Hosting | Lambda + HTTP API, 2 req/s throttle | Containers | Spiky, mostly idle traffic; scales to zero; caps spend |
+| Cloud model | Qwen3 32B in-Region | Cross-Region profiles | The project is single-Region; won a 4-way bake-off on the radar's own prompts |
+| Secrets | Secrets Manager, written by the deploy script | Terraform variables | Values never land in Terraform state or env vars |
+| CI to AWS | Key that can only update this function's code | GitHub OIDC | OIDC providers are denied by the project's managed policy |
+
+## At 100× scale
+
+- **Real NDIC data** (every well, decades of months): partition production by month and serve
+  aggregates from the gold tables (Phase 5) instead of scanning raw rows per question.
+- **Database next to compute**: the Neon database is in a different Region from the Lambda;
+  co-locate them, with pooling, before anything else.
+- **Search**: add the GIN index on `to_tsvector(content)` that `api/retrieval.py` marks, look up
+  order and form numbers the way section numbers are, and re-tune HNSW for millions of chunks.
+- **Cost per answer**: replace the 32B SQL model with the fine-tuned small one (Phase 3) and cache
+  frequent answers.
+- **Quality gate**: run the gold set in CI on every pull request and block regressions.
+- **Users**: authentication and per-user quotas instead of one global throttle.
+
+## Limitations
+
+- Wells, production and permits are a **generated sample** in NDIC's format
+  (`data/sample/generate.py`, fixed seed); the regulations and EIA figures are real.
+- The corpus is 3 regulation documents; the gold set is 45 questions by one author, and the
+  faithfulness review was done by one reader.
+- The evaluation runs on the local 8B model; the hosted Qwen3 32B has only been spot-checked.
+- The cloud database is in another Region than the API and is shared with another app.
+- Terraform state is local; infrastructure changes deploy from a laptop (code deploys from CI).
+- No user authentication; GraphQL production lookups are N+1 (limits are clamped).
+
+## Data sources & licensing
+
+- **Regulations**: North Dakota Century Code ch. 38-08 and Administrative Code ch. 43-02-03
+  (ndlegis.gov), and NDIC Order 24665 guidance (dmr.nd.gov): public law, fetched from Internet
+  Archive snapshots so every build reads the same text (`ingest/regs.py`).
+- **EIA**: North Dakota crude production (series MCRFPND1) from the EIA Open Data API; US
+  government data, attributed to the U.S. Energy Information Administration.
+- **Wells, production, permits**: synthetic, generated by this repo; no NDIC records are copied.
+- **Models**: Llama 3.1 (Llama 3.1 Community License), nomic-embed-text (Apache 2.0), Qwen3
+  (Apache 2.0) and Amazon Titan Text Embeddings V2 (AWS service terms).
+
+## How a question is answered
 
 `/ask` routes each question: **SQL** (counts, totals, rankings from wells, permits and
 production), **DOCS** (regulation text) or **HYBRID** (both). Model-written SQL runs as a
-SELECT-only role in read-only transactions with a 5 s timeout, and is shown as the answer's source.
-Regulation search is hybrid: sections the question names, then vector and keyword results fused
-(recall@8 0.64 → 0.97 on the gold set; see [Evaluation](#evaluation-phase-4)).
+SELECT-only role in read-only transactions with a 5 s timeout, and is shown as the answer's
+source. Exact well lookups (API number or a name like "Aamodt 3-31H") and the flaring time limit
+are answered deterministically, without the model choosing.
 
-## Architecture
+```graphql
+{ wells(county: "053", limit: 3) { apiNumber wellName operator
+    production(months: 3) { productionMonth oilBbl gasMcf daysOn } } }
+```
+
+## Event pipeline
 
 ```mermaid
 flowchart LR
@@ -44,24 +147,6 @@ Ingesters never write documents to the database. The enricher commits its offset
 document is stored, and storing is idempotent on `sha256`, so killing the worker or replaying
 the topic loses nothing and duplicates nothing. Structured CSV/API loads (`ndic`, `eia`)
 upsert directly.
-
-## Run
-
-```bash
-docker compose up -d                                     # db, redpanda, api, enricher
-python -m ingest.ndic wells data/sample/wells.csv
-python -m ingest.ndic production data/sample/production_monthly.csv
-python -m ingest.ndic permits data/sample/permits.csv
-python -m ingest.regs                                    # publishes; the enricher stores
-```
-
-- Web UI: http://localhost:8000/
-- GraphQL (with GraphiQL): http://localhost:8000/graphql
-
-```graphql
-{ wells(county: "053", limit: 3) { apiNumber wellName operator
-    production(months: 3) { productionMonth oilBbl gasMcf daysOn } } }
-```
 
 ## Evaluation (Phase 4)
 
