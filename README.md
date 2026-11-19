@@ -50,7 +50,8 @@ Then open http://localhost:8000/ (GraphQL explorer at `/graphql`). From a fresh 
 | Citation faithfulness | 39/39 answers fully supported by their cited passages | read by hand, `eval/results/` |
 | Live site | correct on every question tried; 0.7–3.7 s warm | CI smoke test on every deploy |
 
-Fine-tuning (Phase 3) and the Databricks analytics (Phase 5) are in progress.
+Fine-tuning (Phase 3) and the Databricks analytics (Phase 5) are built; their results wait on a
+Colab training run and a Databricks run (see their sections below).
 
 ## Design decisions
 
@@ -263,3 +264,38 @@ Train it yourself on a free GPU:
 python -m ml.finetune.eval_sql --predictions ml/finetune/predictions_base.jsonl
 python -m ml.finetune.eval_sql --predictions ml/finetune/predictions_lora.jsonl
 ```
+
+## Analytics (Databricks, Phase 5)
+
+A batch copy of the structured tables, modelled as bronze → silver → gold Delta tables in
+Databricks Free Edition (catalog `workspace`, schema `default`). The notebooks live in `batch/`
+as Databricks source files, so they diff like normal Python.
+
+| Layer | Tables | Holds |
+|---|---|---|
+| Bronze | `bronze_operators`, `bronze_wells`, `bronze_permits`, `bronze_production_monthly`, `bronze_eia_crude_production_monthly` | The exported CSVs as-is (all strings) plus `_source_file` and `_ingested_at` |
+| Silver | `silver_operators`, `silver_wells`, `silver_production` | Typed and cleaned. API numbers must match `NN-NNN-NNNNN-NN-NN`; production is unique per `(api_number, production_month)`; wells carry the operator's canonical name |
+| Gold | `gold_basin_activity`, `gold_well_trends`, `gold_operator_league` | Per month: active wells (`days_on > 0`), oil, gas, BOE, average days on. Per well and month: oil change vs the previous month, `rising` / `declining` / `stable` at ±5 %. Per operator: well count, cumulative oil and BOE, rank |
+
+**Units.** `production_month` is the first day of the month (a date). `oil_bbl` and `water_bbl`
+are barrels (`decimal(14,2)`), `gas_mcf` is thousand cubic feet (`decimal(16,2)`).
+`boe` = `oil_bbl + gas_mcf / 6`, i.e. **1 boe = 6 Mcf**.
+
+### Steps
+
+1. Export the local tables (needs `docker compose up -d db`):
+   `python -m batch.export_tables` → five CSVs in `data/processed/` (not committed).
+2. Sign up for [Databricks Free Edition](https://www.databricks.com/learn/free-edition).
+3. **Catalog → workspace → default → Create → Volume**, name it `radar`. Open it, create a
+   folder `raw`, and upload the five CSVs, so the files sit at `/Volumes/workspace/default/radar/raw/`.
+4. **Workspace → Import** the three files from `batch/` (`01_bronze.py`, `02_silver.py`,
+   `03_gold.py`); they open as notebooks. Run them in order on serverless compute. `02_silver`
+   stops with an error if a duplicate key or malformed API number gets through.
+5. **SQL Editor**: check gold is queryable, e.g. `SELECT * FROM workspace.default.gold_operator_league ORDER BY oil_rank`.
+6. **Dashboards → Create dashboard** with three tiles:
+   - Line chart, basin oil by month: `SELECT production_month, total_oil_bbl, active_wells FROM gold_basin_activity ORDER BY 1`
+   - Bar chart, operator league: `SELECT operator_name, cumulative_oil_bbl FROM gold_operator_league ORDER BY oil_rank`
+   - Bar or pie, well trends in the latest month: `SELECT trend, count(*) AS wells FROM gold_well_trends WHERE production_month = (SELECT max(production_month) FROM gold_well_trends) AND trend IS NOT NULL GROUP BY trend`
+7. Screenshot the dashboard to `docs/databricks-dashboard.png` and link it here.
+8. Confirm nothing is left running: **Compute** shows no active SQL warehouse or cluster
+   (serverless stops by itself when idle; stop a warehouse by hand if one is on).
