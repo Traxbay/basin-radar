@@ -19,7 +19,9 @@ services:
   api:
     build: .
     container_name: radar-api
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false # a fresh clone runs on the defaults below
     environment:
       # inside the container, .env's localhost addresses point at the container itself
       DATABASE_URL: postgresql://radar:radar@db:5432/radar
@@ -57,7 +59,9 @@ services:
     container_name: radar-enricher
     command: ["python", "-m", "workers.enrich"]
     restart: unless-stopped
-    env_file: .env
+    env_file:
+      - path: .env
+        required: false # a fresh clone runs on the defaults below
     environment:
       DATABASE_URL: postgresql://radar:radar@db:5432/radar
       OLLAMA_URL: http://host.docker.internal:11434
