@@ -1,0 +1,45 @@
+{"style": "plain", "q": "How long can an oil well flare its gas before it has to stop or be connected?", "route": "DOCS", "sources": ["38-08-06.4"], "answerable": true}
+{"style": "plain", "q": "When is connecting a well to a gas gathering line considered economically infeasible?", "route": "DOCS", "sources": ["43-02-03-60.2"], "answerable": true}
+{"style": "plain", "q": "How soon after a well is plugged does the land have to be restored?", "route": "DOCS", "sources": ["43-02-03-34.1"], "answerable": true}
+{"style": "plain", "q": "Who has to be told when there is an oil spill or a blowout at a well, and how quickly?", "route": "DOCS", "sources": ["43-02-03-30"], "answerable": true}
+{"style": "plain", "q": "What financial guarantee must a company provide before it starts building a well site?", "route": "DOCS", "sources": ["43-02-03-15"], "answerable": true}
+{"style": "plain", "q": "Does every well need a sign, and what has to be on it?", "route": "DOCS", "sources": ["43-02-03-17"], "answerable": true}
+{"style": "plain", "q": "What has to be checked before a well is fracked through a frac string?", "route": "DOCS", "sources": ["43-02-03-27.1"], "answerable": true}
+{"style": "plain", "q": "Do pits that hold saltwater or oil need fences or nets?", "route": "DOCS", "sources": ["43-02-03-19.1"], "answerable": true}
+{"style": "plain", "q": "Do operators have to keep rock cutting samples from the wells they drill?", "route": "DOCS", "sources": ["43-02-03-38.1"], "answerable": true}
+{"style": "plain", "q": "How soon after completing an oil well must the gas-oil ratio be tested?", "route": "DOCS", "sources": ["43-02-03-40"], "answerable": true}
+{"style": "plain", "q": "What is the maximum fine for breaking North Dakota's oil and gas rules?", "route": "DOCS", "sources": ["38-08-16"], "answerable": true}
+{"style": "plain", "q": "Does an operator need approval before plugging a well?", "route": "DOCS", "sources": ["43-02-03-33"], "answerable": true}
+{"style": "plain", "q": "Can anyone start drilling an oil well without permission from the state?", "route": "DOCS", "sources": ["38-08-05"], "answerable": true}
+{"style": "plain", "q": "When is the monthly oil production report due, and what happens if it is late?", "route": "DOCS", "sources": ["43-02-03-52"], "answerable": true}
+{"style": "plain", "q": "What are the goals of the North Dakota gas capture policy?", "route": "DOCS", "sources": ["doc:24665"], "answerable": true}
+{"style": "plain", "q": "Does a flare need an automatic igniter, and must casinghead gas be reported?", "route": "DOCS", "sources": ["43-02-03-44"], "answerable": true}
+{"style": "plain", "q": "Can a royalty owner ask the state to test a gas meter?", "route": "DOCS", "sources": ["38-08-20.1"], "answerable": true}
+{"style": "plain", "q": "Without a spacing order, how far from the quarter-quarter section boundary must a shallow oil well be?", "route": "DOCS", "sources": ["43-02-03-18"], "answerable": true}
+{"style": "plain", "q": "How is the value of illegally flared gas worked out for taxes and royalties?", "route": "DOCS", "sources": ["43-02-03-60.1"], "answerable": true}
+{"style": "plain", "q": "How many wells are in the database?", "route": "SQL", "sources": [], "answerable": true}
+{"style": "plain", "q": "Which county produced the most gas in 2024?", "route": "SQL", "sources": [], "answerable": true}
+{"style": "plain", "q": "Which well is the deepest?", "route": "SQL", "sources": [], "answerable": true}
+{"style": "plain", "q": "How many permits has each operator filed in Dunn County?", "route": "SQL", "sources": [], "answerable": true}
+{"style": "plain", "q": "What was North Dakota's crude oil production in the latest EIA month?", "route": "SQL", "sources": [], "answerable": true}
+{"style": "plain", "q": "Which operator has the most plugged wells?", "route": "SQL", "sources": [], "answerable": true}
+{"style": "plain", "q": "How much gas did McKenzie County wells produce in 2024, and how long may a well flare gas under state law?", "route": "HYBRID", "sources": ["38-08-06.4"], "answerable": true}
+{"style": "plain", "q": "Which operator filed the most permits, and what must a drilling permit application include?", "route": "HYBRID", "sources": ["43-02-03-16"], "answerable": true}
+{"style": "plain", "q": "What will the price of oil be next year?", "route": "DOCS", "sources": [], "answerable": false}
+{"style": "plain", "q": "What are Texas's rules on flaring?", "route": "DOCS", "sources": [], "answerable": false}
+{"style": "plain", "q": "Who is the CEO of Continental Resources?", "route": "DOCS", "sources": [], "answerable": false}
+{"style": "citation", "q": "What does section 43-02-03-60.2 say?", "route": "DOCS", "sources": ["43-02-03-60.2"], "answerable": true}
+{"style": "citation", "q": "Summarize NDCC 38-08-06.4.", "route": "DOCS", "sources": ["38-08-06.4"], "answerable": true}
+{"style": "citation", "q": "What is form 4 used for?", "route": "DOCS", "sources": ["43-02-03-33"], "answerable": true}
+{"style": "citation", "q": "What does 43-02-03-34.1 require?", "route": "DOCS", "sources": ["43-02-03-34.1"], "answerable": true}
+{"style": "citation", "q": "What does 43-02-03-19.1 require?", "route": "DOCS", "sources": ["43-02-03-19.1"], "answerable": true}
+{"style": "citation", "q": "Tell me about Order 24665.", "route": "DOCS", "sources": ["doc:24665"], "answerable": true}
+{"style": "citation", "q": "What does 38-08-20.1 say?", "route": "DOCS", "sources": ["38-08-20.1"], "answerable": true}
+{"style": "citation", "q": "What does NDAC 43-02-03-27.1 cover?", "route": "DOCS", "sources": ["43-02-03-27.1"], "answerable": true}
+{"style": "new-citation", "q": "What does 43-02-03-49 require?", "route": "DOCS", "sources": ["43-02-03-49"], "answerable": true}
+{"style": "new-citation", "q": "Summarize section 38-08-07.", "route": "DOCS", "sources": ["38-08-07"], "answerable": true}
+{"style": "new-citation", "q": "What is in NDAC 43-02-03-53.2?", "route": "DOCS", "sources": ["43-02-03-53.2"], "answerable": true}
+{"style": "new-citation", "q": "Explain 38-08-04.12.", "route": "DOCS", "sources": ["38-08-04.12"], "answerable": true}
+{"style": "new-citation", "q": "What does section 43-02-03-29.1 cover?", "route": "DOCS", "sources": ["43-02-03-29.1"], "answerable": true}
+{"style": "new-plain", "q": "Do saltwater disposal facilities need approval before they are built?", "route": "DOCS", "sources": ["43-02-03-53"], "answerable": true}
+{"style": "new-plain", "q": "How must a well's monthly water production be measured?", "route": "DOCS", "sources": ["43-02-03-47"], "answerable": true}

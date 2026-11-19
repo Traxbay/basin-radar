@@ -2,13 +2,15 @@
 [![ci](https://github.com/Traxbay/basin-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/Traxbay/basin-radar/actions/workflows/ci.yml)
 
 Oil & gas document-intelligence and flaring-analytics platform for North Dakota (Bakken).
-Status: Phases 0–1 complete (RAG service, event log, GraphQL), SQL routing from Phase 4, and
-Phase 2 hosting live on AWS: **https://befb6gm88e.execute-api.eu-north-1.amazonaws.com/**
-Every push to `main` that passes CI deploys itself. Next: Phase 4 hybrid search and evaluation.
+Status: Phases 0, 1, 2 and 4 complete (RAG service, event log, GraphQL, AWS hosting, SQL
+routing, hybrid search, evaluation). Live: **https://befb6gm88e.execute-api.eu-north-1.amazonaws.com/**
+Every push to `main` that passes CI deploys itself.
 
 `/ask` routes each question: **SQL** (counts, totals, rankings from wells, permits and
 production), **DOCS** (regulation text) or **HYBRID** (both). Model-written SQL runs as a
 SELECT-only role in read-only transactions with a 5 s timeout, and is shown as the answer's source.
+Regulation search is hybrid: sections the question names, then vector and keyword results fused
+(recall@8 0.64 → 0.97 on the gold set; see [Evaluation](#evaluation-phase-4)).
 
 ## Architecture
 
@@ -60,6 +62,55 @@ python -m ingest.regs                                    # publishes; the enrich
 { wells(county: "053", limit: 3) { apiNumber wellName operator
     production(months: 3) { productionMonth oilBbl gasMcf daysOn } } }
 ```
+
+## Evaluation (Phase 4)
+
+`eval/gold.jsonl` holds 45 questions with the section that answers each one (matched by section
+number, so the set works on any database), plus database, hybrid and unanswerable questions.
+`python -m eval.run_eval [--search dense|hybrid] [--retrieval-only]` scores it.
+
+**Retrieval** — recall@8, the share of expected sections found in the top 8 chunks:
+
+| Question style | n | Dense only | Hybrid |
+|---|---|---|---|
+| Plain English ("How soon after a well is plugged must the land be restored?") | 21 | 0.95 | 0.95 |
+| Cites a section ("What does 43-02-03-60.2 say?") | 8 | 0.12 | **1.00** |
+| Cites a section, written *after* the design was frozen | 5 | 0.00 | **1.00** |
+| All | 36 | 0.64 | **0.97** |
+
+Embeddings can't tell one section number from another, so dense search failed every question
+that names a section. Hybrid search (`api/retrieval.py`) puts the sections a question names first,
+then fuses dense and keyword results with reciprocal rank fusion. Variants that lost on the gold
+set: any-word keyword matching (plain recall fell to 0.86: Postgres ranking has no word rarity)
+and fusing named sections in as one more vote (citation recall 0.62).
+
+**Answers** (local llama3.1:8b, hybrid search):
+
+| Metric | Score |
+|---|---|
+| Router accuracy (SQL / DOCS / HYBRID) | 44/45 |
+| Answered, of answerable questions | 39/42 |
+| Correct refusals, of unanswerable questions | 3/3 |
+| Citation faithfulness: answers whose every claim is supported by the passage it cites | 39/39 |
+
+Faithfulness was checked by reading each answer against its cited passages (answers are in
+`eval/results/`). One answer is faithful but incomplete: asked whether rock samples must be kept,
+it describes the mudlogger rule and stops before the sample-preservation sentence.
+
+Failure modes, with examples:
+- **Retrieval miss → safe refusal.** "What is the maximum fine…?" never retrieves 38-08-16
+  (penalties): the question shares no words with "civil penalty… twelve thousand five hundred
+  dollars". The radar refuses rather than guessing.
+- **Wrong SQL caught by the guard.** "Which operator has the most plugged wells?" — the model
+  grouped by county instead of operator; the answer step noticed the mismatch and returned the
+  rows as `answered: false`, not as an answer.
+- **Right chunk, ranked too low.** "Tell me about Order 24665." finds the order at rank 6–8, but
+  answers use the top 5, so it refuses. Order numbers are not looked up like section numbers yet.
+- **Router mislabel.** "How is the value of illegally flared gas worked out for taxes and
+  royalties?" is labelled HYBRID (it's DOCS); the SQL half finds nothing and the documents answer.
+- **Fixed after the eval:** a two-part question ("how much gas did McKenzie produce, and how long
+  may a well flare?") lost its data half to the flaring shortcut; the model sometimes cited
+  `[n]` or `[1.n.b]` literally. Both are fixed and covered by tests.
 
 ## Hosted deployment (AWS, eu-north-1)
 

@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
+from api import retrieval
 from api.graphql_schema import graphql_app
 from api.router import (
     COUNTIES,
@@ -360,27 +361,22 @@ def ask(req: AskRequest):
         raise HTTPException(502, f"model service unavailable: {e}") from None
 
 
-def search_documents(question: str, k: int) -> list:
-    vec = embed([question], prefix="search_query: ")[0]
+def search_documents(question: str, k: int, mode: str = "hybrid") -> list:
+    vec = str(embed([question], prefix="search_query: ")[0])
     with engine.connect() as c:
-        return (
-            c.execute(
-                text("""
-            SELECT ch.document_id, ch.content, d.title, d.source_url,
-                   1 - (ch.embedding <=> CAST(:v AS vector)) AS score
-            FROM chunks ch JOIN documents d ON d.id = ch.document_id
-            ORDER BY ch.embedding <=> CAST(:v AS vector)
-            LIMIT :k
-        """),
-                {"v": str(vec), "k": k},
-            )
-            .mappings()
-            .all()
-        )
+        if mode == "dense":  # the pre-Phase-4 search, kept for eval comparisons
+            return retrieval.dense(c, vec, k)
+        return retrieval.hybrid(c, question, vec, k)
 
 
 def answer_question(question: str, k: int) -> AskResponse:
-    if FLARING_DURATION_QUESTION.search(question):
+    # Only a pure flaring-duration question takes the shortcut: one that also asks for data
+    # ("how much gas did McKenzie produce, and how long may a well flare?") must not lose
+    # its data half (found by the eval).
+    flaring_only = bool(FLARING_DURATION_QUESTION.search(question)) and (
+        data_question(question) == question
+    )
+    if flaring_only:
         if answer := answer_flaring_duration(question):
             return answer
 
@@ -390,7 +386,7 @@ def answer_question(question: str, k: int) -> AskResponse:
 
     # A well name can distract the router into treating a legal time-limit question as
     # a well-data lookup. The duration itself comes from regulation, not well depth or status.
-    route = "DOCS" if FLARING_DURATION_QUESTION.search(question) else classify_route(question)
+    route = "DOCS" if flaring_only else classify_route(question)
     blocks: list[str] = []  # numbered context the LLM cites as [n]
     citations: list[Citation] = []
 
@@ -446,7 +442,8 @@ def answer_question(question: str, k: int) -> AskResponse:
     context = "\n\n".join(f"[{i}] {b}" for i, b in enumerate(blocks, 1))
     answer = generate(
         "Answer ONLY from the numbered context, in full sentences that restate what was asked "
-        "(e.g. which county, which year). Cite as [n]. Quote numbers exactly as they "
+        "(e.g. which county, which year). Cite each fact with the number of its context "
+        "block in square brackets, like [1] or [2]. Quote numbers exactly as they "
         "appear in a database result, with their units. A database result answers the question "
         "it was queried for, even when it is a single number. But first check that the query "
         "measures what the question asks (e.g. a question about depth needs a depth column); "
@@ -489,4 +486,7 @@ def answer_question(question: str, k: int) -> AskResponse:
             route=route,
             citations=[],
         )
+    # the model sometimes decorates a citation ("[1.n.b.c]"): keep the number a reader can check.
+    # A digit after the dot is a measurement the rules print in brackets ("[152.4 meters]").
+    answer = re.sub(r"\[(\d+)\.(?=[a-z])[^\]]*\]", r"[\1]", answer)
     return AskResponse(answer=answer, answered=True, route=route, citations=citations)

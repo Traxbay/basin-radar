@@ -152,6 +152,26 @@ def test_flaring_duration_question_with_well_name_routes_to_regulations(monkeypa
     assert "first-production date" in body.answer
 
 
+def test_flaring_question_that_also_asks_for_data_keeps_its_data_half(monkeypatch):
+    # found by the Phase 4 eval: the flaring shortcut used to drop the gas-production half
+    monkeypatch.setattr(main, "flaring_duration_source", lambda: pytest.fail("no shortcut"))
+    monkeypatch.setattr(main, "classify_route", lambda q: "HYBRID")
+    monkeypatch.setattr(main, "query_database", lambda q: ("SELECT 1", ["gas_mcf"], [(5332227,)]))
+    monkeypatch.setattr(main, "search_documents", lambda q, k: [])
+    monkeypatch.setattr(
+        main, "generate", lambda prompt, **kw: "5,332,227 mcf [1.n.b]; 500 feet [152.4 meters]."
+    )
+
+    body = main.answer_question(
+        "How much gas did McKenzie County wells produce in 2024, and how long may a well "
+        "flare gas under state law?",
+        5,
+    )
+    assert body.route == "HYBRID" and body.citations[0].kind == "database"
+    # a decorated citation is reduced to its number; a bracketed measurement is left alone
+    assert body.answer == "5,332,227 mcf [1]; 500 feet [152.4 meters]."
+
+
 @pytest.mark.parametrize(
     "db_result",
     [
