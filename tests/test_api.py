@@ -9,6 +9,7 @@ client = TestClient(app)
 
 def test_health():
     assert client.get("/health").status_code == 200
+    assert client.get("/readyz").json() == {"status": "ok"}
 
 
 def test_metrics_counts_tables():

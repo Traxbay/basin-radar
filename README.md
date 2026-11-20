@@ -247,9 +247,11 @@ database's SQL, to replace the larger model that writes SQL today. Details in
   are shapes the model never trained on.
 - **Metric**: execution accuracy on the test split (86 questions). The predicted SQL must
   return the same rows as the target, or both must say `NO_SQL`. One attempt per question.
-- **Baseline**, llama3.1:8b via Ollama: **61.6%** execution accuracy, with 94.9% of its SQL
-  valid, 67.9% correct on SQL questions and 0/8 on NO_SQL questions. It invents date filters
-  and answers "how many rigs" with a well count.
+- **Baselines**, llama3.1:8b via Ollama: **38.4%** zero-shot, and **61.6%** with the production
+  prompt's six examples (few-shot). Few-shot, 94.9% of its SQL is valid, 67.9% of SQL questions
+  are correct and 0/8 NO_SQL questions; it invents date filters and answers "how many rigs"
+  with a well count. Comparison table and the fine-tune-or-prompt call:
+  [ml/finetune/README.md](ml/finetune/README.md#results-86-test-questions-shapes-never-seen-in-training).
 
 Train it yourself on a free GPU:
 

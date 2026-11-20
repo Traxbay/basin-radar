@@ -50,12 +50,14 @@ python -m ml.finetune.validate_dataset --run  # check, running every target as r
 See "Fine-tuning (Phase 3)" in the top-level README for the click-by-click steps. The
 notebook trains LoRA r=16, alpha=32, dropout 0.05 on `q/k/v/o_proj`, 2 epochs, loss on the
 SQL only, fp16. It writes `predictions_base.jsonl` (before) and `predictions_lora.jsonl`
-(after) and the adapter folder `sql-lora-adapter/`.
+(after), each with per-question latency, the adapter folder `sql-lora-adapter/`, and
+`run.json` (settings and loss curve).
 
 ## Evaluate
 
 ```powershell
-python -m ml.finetune.eval_sql --ollama llama3.1:8b                 # local baseline
+python -m ml.finetune.eval_sql --ollama llama3.1:8b                 # few-shot baseline
+python -m ml.finetune.eval_sql --ollama llama3.1:8b --zero-shot     # zero-shot baseline
 python -m ml.finetune.eval_sql --predictions predictions_lora.jsonl  # notebook output
 ```
 
@@ -66,3 +68,32 @@ python -m ml.finetune.eval_sql --predictions predictions_lora.jsonl  # notebook 
 
 One attempt per question; production adds up to two retries that see the error, so the
 live app does a little better than these numbers.
+
+## Results (86 test questions, shapes never seen in training)
+
+| System | Prompt | Execution accuracy | Valid SQL | NO_SQL correct | Cost / 1k questions |
+|---|---|---|---|---|---|
+| llama3.1:8b, Ollama | zero-shot (`--zero-shot`: rules and schema, no examples) | 38.4% | 82.1% | 0/8 | ~$0, local |
+| llama3.1:8b, Ollama | few-shot (the production prompt: six worked examples) | **61.6%** | 94.9% | 0/8 | ~$0, local |
+| Qwen2.5-1.5B-Instruct | few-shot, no training (`predictions_base.jsonl`) | *after the Colab run* | | | ~$0, self-hosted |
+| Qwen2.5-1.5B + LoRA | same prompt, fine-tuned (`predictions_lora.jsonl`) | *after the Colab run* | | | ~$0, self-hosted |
+
+Latency: `eval_sql` reports `p50_ms` when the predictions carry timings (the notebook's do).
+Per-question zero-shot results are in `results_zero_shot.jsonl`. The six examples in the
+production prompt are worth 23 points on their own (38.4% → 61.6%).
+A T4 and a laptop GPU aren't comparable hardware, so compare latency only within a row group.
+The notebook also writes `run.json` (base model, LoRA and training settings, split sizes,
+the loss curve): commit it next to the prediction files as the run history.
+
+**When fine-tuning wins, and when prompting is the better call.** Decide from the table, not
+in advance:
+
+- **Fine-tune** if the LoRA model matches or beats the few-shot 8B on execution accuracy:
+  a 1.5B model is roughly 5× smaller, so it is cheaper and faster to serve, and production
+  SQL questions all come from one fixed schema, which is the narrow, repetitive task LoRA
+  is good at. NO_SQL is the thing to watch: the 8B never declines, and a model trained on 56
+  NO_SQL targets should.
+- **Keep prompting** if it doesn't: a prompt change ships in minutes, needs no GPU and no
+  retraining when the schema changes, and the hosted Qwen3 32B already answers live traffic.
+  The schema changing is the real cost of the fine-tune; every new column means
+  regenerating the data and training again.

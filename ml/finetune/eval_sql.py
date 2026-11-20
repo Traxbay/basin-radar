@@ -1,6 +1,7 @@
 """Score a model on test.jsonl by execution accuracy.
 
-    python -m ml.finetune.eval_sql --ollama llama3.1:8b          # local baseline
+    python -m ml.finetune.eval_sql --ollama llama3.1:8b          # local baseline (few-shot)
+    python -m ml.finetune.eval_sql --ollama llama3.1:8b --zero-shot
     python -m ml.finetune.eval_sql --predictions predictions_lora.jsonl   # from the notebook
 
 A prediction is correct when its SQL, run as radar_ro after the production guards, returns
@@ -12,11 +13,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from collections import Counter
 from datetime import date, datetime
 from decimal import Decimal
 from itertools import product
 from pathlib import Path
+from statistics import median
 
 from api import router
 from api.router import NO_SQL, clean_sql, run_readonly
@@ -29,6 +32,12 @@ def norm(v):
     if isinstance(v, date | datetime):
         return v.isoformat()
     return v
+
+
+def zero_shot(prompt: str) -> str:
+    """The production prompt minus its worked examples (the default prompt is few-shot)."""
+    head, _, rest = prompt.partition("\nExamples:\n")
+    return head + "\n" + rest[rest.rindex("Question: ") :]
 
 
 def results_match(gold: list[tuple], pred: list[tuple]) -> bool:
@@ -84,6 +93,7 @@ def summarize(results: list[dict]) -> dict:
         "valid_sql_rate": pct(sql, "valid"),
         "sql_accuracy": pct(sql, "correct"),
         "no_sql_accuracy": pct(nos, "correct"),
+        "p50_ms": median(ms) if (ms := [r["ms"] for r in results if r.get("ms")]) else None,
     }
 
 
@@ -92,23 +102,28 @@ def main() -> int:
     src = parser.add_mutually_exclusive_group(required=True)
     src.add_argument("--ollama", metavar="MODEL", help="ask this local Ollama model")
     src.add_argument("--predictions", type=Path, help='JSONL of {"question", "output"}')
+    parser.add_argument("--zero-shot", action="store_true", help="--ollama without the examples")
     parser.add_argument("--out", type=Path, help="write per-question results here")
     args = parser.parse_args()
 
     test = load("test")
     if args.predictions:
         lines = args.predictions.read_text(encoding="utf-8").splitlines()
-        outputs = {p["question"]: p["output"] for p in map(json.loads, filter(None, lines))}
+        preds = {p["question"]: p for p in map(json.loads, filter(None, lines))}
     else:
         router.LLM_MODEL = args.ollama
     results = []
     for i, ex in enumerate(test, 1):
         q, (prompt, target) = ex["question"], [m["content"] for m in ex["messages"]]
         if args.predictions:
-            output = outputs[q]
+            output, ms = preds[q]["output"], preds[q].get("ms")
         else:
+            if args.zero_shot:
+                prompt = zero_shot(prompt)
+            t0 = time.perf_counter()
             output = router.generate_ollama(prompt, max_tokens=400).strip()
-        r = score(q, target, output) | {"question": q, "output": output}
+            ms = round(1000 * (time.perf_counter() - t0))
+        r = score(q, target, output) | {"question": q, "output": output, "ms": ms}
         results.append(r)
         print(f"{i:3}/{len(test)} {'ok ' if r['correct'] else 'BAD'} {q}", flush=True)
     if args.out:

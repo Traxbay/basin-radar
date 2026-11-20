@@ -326,6 +326,7 @@ def index():
 
 
 @app.get("/health")
+@app.get("/readyz")
 def health():
     """Readiness too: 503 (not a 500 traceback) when the database is unreachable."""
     try:

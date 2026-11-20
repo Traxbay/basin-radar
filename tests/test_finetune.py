@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 
 from api.router import NO_SQL
-from ml.finetune.eval_sql import results_match, score
+from ml.finetune.eval_sql import results_match, score, zero_shot
 from ml.finetune.make_sql_dataset import build_examples, split_by_template
 from ml.finetune.validate_dataset import EVAL_QUESTIONS, SPLITS, check_splits, load
 
@@ -56,3 +56,10 @@ def test_score_no_sql_without_database():
     assert score("q", NO_SQL, "NO_SQL")["correct"]
     r = score("q", "SELECT 1", "NO_SQL")
     assert not r["correct"] and r["valid"] is False
+
+
+def test_zero_shot_prompt_drops_only_the_examples():
+    prompt = load("test")[0]["messages"][0]["content"]
+    zs = zero_shot(prompt)
+    assert "Examples:" in prompt and "Examples:" not in zs and "SQL: SELECT" not in zs
+    assert zs.startswith(prompt[:200]) and zs.endswith(prompt[prompt.rindex("Question: ") :])
