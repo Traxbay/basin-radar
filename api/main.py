@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.exc import OperationalError
 
-from api import retrieval
+from api import history, retrieval
 from api.graphql_schema import graphql_app
 from api.router import (
     COUNTIES,
@@ -36,6 +36,8 @@ app.include_router(graphql_app, prefix="/graphql")
 class AskRequest(BaseModel):
     question: str = Field(max_length=2000)
     k: int = Field(5, ge=1, le=20)  # bounded: every chunk goes into the LLM prompt
+    # the client's conversation id; earlier turns of it go to the model. None = one-off question
+    session_id: str | None = Field(None, min_length=8, max_length=64, pattern=r"^[\w-]+$")
 
 
 class Citation(BaseModel):
@@ -356,10 +358,16 @@ def metrics():
 def ask(req: AskRequest):
     if not req.question.strip():
         raise HTTPException(400, "question must not be empty")
+    prior = history.load(engine, req.session_id) if req.session_id else []
+    messages = [*prior, {"role": "user", "content": req.question}]
     try:
-        return answer_question(req.question, req.k)
+        response = answer_question(req.question, req.k, messages)
+        if req.session_id:
+            messages.append({"role": "assistant", "content": response.answer})
+            history.save(engine, req.session_id, history.compact(messages))
     except (RuntimeError, httpx.HTTPError) as e:
         raise HTTPException(502, f"model service unavailable: {e}") from None
+    return response
 
 
 def search_documents(question: str, k: int, mode: str = "hybrid") -> list:
@@ -370,7 +378,11 @@ def search_documents(question: str, k: int, mode: str = "hybrid") -> list:
         return retrieval.hybrid(c, question, vec, k)
 
 
-def answer_question(question: str, k: int) -> AskResponse:
+def answer_question(question: str, k: int, messages: list[dict] | None = None) -> AskResponse:
+    """messages: the conversation, ending with this question. Every LLM call sees it, and the
+    tool calls made here (with their results) are appended to it."""
+    if messages is None:
+        messages = [{"role": "user", "content": question}]
     # Only a pure flaring-duration question takes the shortcut: one that also asks for data
     # ("how much gas did McKenzie produce, and how long may a well flare?") must not lose
     # its data half (found by the eval).
@@ -383,11 +395,16 @@ def answer_question(question: str, k: int) -> AskResponse:
 
     identifier = well_lookup_identifier(question)
     if identifier:
-        return answer_well_lookup(identifier)
+        found = answer_well_lookup(identifier)
+        cite = found.citations[0] if found.citations else None
+        table = format_table(cite.columns, cite.rows) if cite else "no match"
+        by, value = identifier
+        history.record_tool(messages, "lookup_well", {"by": by, "value": value}, table)
+        return found
 
     # A well name can distract the router into treating a legal time-limit question as
     # a well-data lookup. The duration itself comes from regulation, not well depth or status.
-    route = "DOCS" if flaring_only else classify_route(question)
+    route = "DOCS" if flaring_only else classify_route(question, history=messages)
     blocks: list[str] = []  # numbered context the LLM cites as [n]
     citations: list[Citation] = []
 
@@ -395,9 +412,10 @@ def answer_question(question: str, k: int) -> AskResponse:
     sql_fallback = False
     sql_question = data_question(question) if route == "HYBRID" else question
     if route in ("SQL", "HYBRID"):
-        result = query_database(sql_question)
+        result = query_database(sql_question, history=messages)
         if result:
             sql, cols, rows = result
+            history.record_tool(messages, "query_database", {"sql": sql}, format_table(cols, rows))
             if rows:
                 db_table = format_table(cols, rows)
                 # The SQL gives the numbers their meaning: "2" alone doesn't say "McKenzie, 2024".
@@ -418,12 +436,25 @@ def answer_question(question: str, k: int) -> AskResponse:
             else:
                 # A valid query with no rows is not evidence the answer is absent from the corpus.
                 sql_fallback = True
-        elif route == "SQL":
+        else:
+            history.record_tool(
+                messages,
+                "query_database",
+                {"question": sql_question},
+                "no query could answer this from the tables",
+            )
+        if result is None and route == "SQL":
             # NO_SQL, an invalid generated query, or exhausted SQL retries: try the documents.
             sql_fallback = True
 
     if route in ("DOCS", "HYBRID") or sql_fallback:
         document_rows = search_documents(question, k)
+        # ponytail: 300-char snippets, not whole chunks, so each turn doesn't add ~2k tokens
+        # to every later call; store whole chunks if follow-ups need the full rule text
+        found = "\n".join(f"({r['title']}) {r['content'][:300]}" for r in document_rows)
+        history.record_tool(
+            messages, "search_documents", {"query": question}, found or "no documents found"
+        )
         for r in document_rows:
             blocks.append(f"({r['title']}) {r['content']}")
             citations.append(
@@ -455,7 +486,8 @@ def answer_question(question: str, k: int) -> AskResponse:
         "013 Burke, 023 Divide, 025 Dunn, 053 McKenzie, 061 Mountrail, 089 Stark, 105 Williams. "
         f"If the context does not contain the answer, reply with exactly {REFUSAL} "
         "and nothing else.\n\n"
-        f"CONTEXT:\n{context}\n\nQUESTION: {question}\nANSWER:"
+        f"CONTEXT:\n{context}\n\nQUESTION: {question}\nANSWER:",
+        history=messages,
     )
     if REFUSAL in answer and db_table:
         # The model refused despite rows. Sometimes that's the 8B model being skittish, sometimes

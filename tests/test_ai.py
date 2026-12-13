@@ -38,6 +38,7 @@ def test_generate_uses_converse_with_explicit_max_tokens(bedrock):
     assert call["modelId"] == ai.BEDROCK_MODEL
     # unset maxTokens makes Bedrock reserve the model maximum against the quota
     assert call["inferenceConfig"] == {"maxTokens": 5, "temperature": 0}
+    assert call["system"] == [{"text": router.SYSTEM_PROMPT}]  # sent fresh, outside messages
 
 
 def test_embed_uses_titan_without_nomic_prefixes(bedrock):

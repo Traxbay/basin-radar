@@ -121,7 +121,7 @@ def main() -> int:
             if args.zero_shot:
                 prompt = zero_shot(prompt)
             t0 = time.perf_counter()
-            output = router.generate_ollama(prompt, max_tokens=400).strip()
+            output = router.generate_ollama([{"role": "user", "content": prompt}], 400).strip()
             ms = round(1000 * (time.perf_counter() - t0))
         r = score(q, target, output) | {"question": q, "output": output, "ms": ms}
         results.append(r)

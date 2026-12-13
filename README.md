@@ -111,6 +111,12 @@ SELECT-only role in read-only transactions with a 5 s timeout, and is shown as t
 source. Exact well lookups (API number or a name like "Aamodt 3-31H") and the flaring time limit
 are answered deterministically, without the model choosing.
 
+Send a `session_id` with `/ask` (the web page sends one per page load) and every model call sees
+that conversation's earlier turns, including the SQL it ran and the documents it found, so
+follow-ups like "and in 2020?" work. History lives in `chat_sessions`; past 30 messages the
+oldest are replaced by a model-written summary and the last ~20 are kept. The system prompt is
+never stored: it is sent fresh on every call.
+
 ```graphql
 { wells(county: "053", limit: 3) { apiNumber wellName operator
     production(months: 3) { productionMonth oilBbl gasMcf daysOn } } }

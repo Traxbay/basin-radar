@@ -92,7 +92,9 @@ def test_well_lookup_autocorrects_a_clear_misspelling(monkeypatch):
         lambda identifier: (columns, [row], "SELECT well", False),
     )
     monkeypatch.setattr(
-        main, "classify_route", lambda question: pytest.fail("named-well lookup must bypass LLM")
+        main,
+        "classify_route",
+        lambda question, **kw: pytest.fail("named-well lookup must bypass LLM"),
     )
 
     body = main.answer_question("provide more info on the well: Aamdot 3-31H", 5)
@@ -127,7 +129,9 @@ def test_flaring_duration_question_with_well_name_routes_to_regulations(monkeypa
     monkeypatch.setattr(
         main,
         "classify_route",
-        lambda question: pytest.fail("flaring duration should route deterministically to docs"),
+        lambda question, **kw: pytest.fail(
+            "flaring duration should route deterministically to docs"
+        ),
     )
     monkeypatch.setattr(
         main,
@@ -156,8 +160,10 @@ def test_flaring_duration_question_with_well_name_routes_to_regulations(monkeypa
 def test_flaring_question_that_also_asks_for_data_keeps_its_data_half(monkeypatch):
     # found by the Phase 4 eval: the flaring shortcut used to drop the gas-production half
     monkeypatch.setattr(main, "flaring_duration_source", lambda: pytest.fail("no shortcut"))
-    monkeypatch.setattr(main, "classify_route", lambda q: "HYBRID")
-    monkeypatch.setattr(main, "query_database", lambda q: ("SELECT 1", ["gas_mcf"], [(5332227,)]))
+    monkeypatch.setattr(main, "classify_route", lambda q, **kw: "HYBRID")
+    monkeypatch.setattr(
+        main, "query_database", lambda q, **kw: ("SELECT 1", ["gas_mcf"], [(5332227,)])
+    )
     monkeypatch.setattr(main, "search_documents", lambda q, k: [])
     monkeypatch.setattr(
         main, "generate", lambda prompt, **kw: "5,332,227 mcf [1.n.b]; 500 feet [152.4 meters]."
@@ -181,8 +187,8 @@ def test_flaring_question_that_also_asks_for_data_keeps_its_data_half(monkeypatc
     ],
 )
 def test_empty_sql_result_falls_back_to_rag_documents(monkeypatch, db_result):
-    monkeypatch.setattr(main, "classify_route", lambda question: "SQL")
-    monkeypatch.setattr(main, "query_database", lambda question: db_result)
+    monkeypatch.setattr(main, "classify_route", lambda question, **kw: "SQL")
+    monkeypatch.setattr(main, "query_database", lambda question, **kw: db_result)
     monkeypatch.setattr(
         main,
         "search_documents",
@@ -199,7 +205,7 @@ def test_empty_sql_result_falls_back_to_rag_documents(monkeypatch, db_result):
     monkeypatch.setattr(
         main,
         "generate",
-        lambda prompt: "The regulation says one year [1]."
+        lambda prompt, **kw: "The regulation says one year [1]."
         if "Relevant regulation text" in prompt
         else pytest.fail("RAG result was not included in the answer context"),
     )
@@ -213,8 +219,8 @@ def test_empty_sql_result_falls_back_to_rag_documents(monkeypatch, db_result):
 
 
 def test_sql_fallback_keeps_rag_citations_when_model_abstains(monkeypatch):
-    monkeypatch.setattr(main, "classify_route", lambda question: "SQL")
-    monkeypatch.setattr(main, "query_database", lambda question: ("SELECT ...", ["n"], []))
+    monkeypatch.setattr(main, "classify_route", lambda question, **kw: "SQL")
+    monkeypatch.setattr(main, "query_database", lambda question, **kw: ("SELECT ...", ["n"], []))
     monkeypatch.setattr(
         main,
         "search_documents",
@@ -228,7 +234,7 @@ def test_sql_fallback_keeps_rag_citations_when_model_abstains(monkeypatch):
             }
         ],
     )
-    monkeypatch.setattr(main, "generate", lambda prompt: main.REFUSAL)
+    monkeypatch.setattr(main, "generate", lambda prompt, **kw: main.REFUSAL)
 
     body = main.answer_question("What does a relevant regulation say?", 5)
 
