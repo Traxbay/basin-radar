@@ -102,9 +102,9 @@ def test_readonly_role_can_read_but_not_write_or_see_documents():
 
 def test_refused_database_rows_are_shown_but_not_claimed_as_the_answer(monkeypatch):
     """A refusal may mean the SQL answered a different question: show rows, answered=False."""
-    monkeypatch.setattr(main, "classify_route", lambda q: "SQL")
-    monkeypatch.setattr(main, "query_database", lambda q: ("SELECT 2 AS n", ["n"], [(2,)]))
-    monkeypatch.setattr(main, "generate", lambda prompt: main.REFUSAL)
+    monkeypatch.setattr(main, "classify_route", lambda q, **kw: "SQL")
+    monkeypatch.setattr(main, "query_database", lambda q, **kw: ("SELECT 2 AS n", ["n"], [(2,)]))
+    monkeypatch.setattr(main, "generate", lambda prompt, **kw: main.REFUSAL)
     body = TestClient(main.app).post("/ask", json={"question": "how many?"}).json()
     assert not body["answered"] and body["route"] == "SQL" and "2" in body["answer"]
     assert body["citations"][0]["kind"] == "database"

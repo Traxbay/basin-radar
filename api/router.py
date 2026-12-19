@@ -1,6 +1,7 @@
 # api/router.py
 """Decide whether a question needs the database, the regulations, or both; answer SQL safely."""
 
+import json
 import logging
 import os
 import re
@@ -20,9 +21,19 @@ load_dotenv()
 log = logging.getLogger("uvicorn.error")  # uvicorn's logger, so lines show in docker logs
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.1:8b")
+# Ollama's default context (2-4k tokens) would silently drop the oldest chat turns
+OLLAMA_NUM_CTX = int(os.environ.get("OLLAMA_NUM_CTX", "8192"))
 ROUTES = ("HYBRID", "SQL", "DOCS")  # checked in this order if a reply names more than one
 MAX_ROWS = 50
 NO_SQL = "NO_SQL"  # the model's way to say the tables can't answer
+
+# Sent fresh on every call, never stored in the chat history (api/history.py).
+SYSTEM_PROMPT = (
+    "You are Basin Radar, an assistant for North Dakota oil and gas data and regulations. "
+    "Earlier turns of the conversation, if any, come before the current request: use them to "
+    "resolve follow-ups such as 'what about 2022?' or 'that operator'. Follow the current "
+    "request's instructions and output format exactly."
+)
 
 ROUTER_PROMPT = """Classify the question for a North Dakota oil and gas assistant.
 Reply with exactly one word:
@@ -112,24 +123,55 @@ Question: {q}
 SQL:"""
 
 
-def generate(prompt: str, max_tokens: int = 512) -> str:
-    """One deterministic completion from the configured AI. RuntimeError if unavailable."""
+def generate(prompt: str, max_tokens: int = 512, history: list[dict] = ()) -> str:
+    """One deterministic completion from the configured AI. RuntimeError if unavailable.
+
+    history: the conversation so far (api/history.py message format); the prompt is sent after
+    it as the current request. The system prompt is added here, on every call.
+    """
+    messages = [*history, {"role": "user", "content": prompt}]
     t0 = time.perf_counter()
     if ai.PROVIDER == "bedrock":
-        text = generate_bedrock(prompt, max_tokens)
+        text = generate_bedrock(messages, max_tokens)
     else:
-        text = generate_ollama(prompt, max_tokens)
-    log.info("llm %.1fs, %d chars out", time.perf_counter() - t0, len(text))
+        text = generate_ollama(messages, max_tokens)
+    log.info(
+        "llm %.1fs, %d msgs in, %d chars out", time.perf_counter() - t0, len(messages), len(text)
+    )
     return text.strip()
 
 
-def generate_bedrock(prompt: str, max_tokens: int) -> str:
+def bedrock_messages(messages: list[dict]) -> list[dict]:
+    """Chat history -> Converse messages: tool calls and results as text, same-role turns merged.
+
+    ponytail: text, not native toolUse/toolResult blocks, which Converse only accepts with a
+    toolConfig; switch if the radar ever lets the model call tools itself.
+    """
+    out: list[dict] = []
+    for m in messages:
+        role, content = m["role"], m["content"]
+        if m.get("tool_calls"):
+            content = "\n".join(
+                f"Called {c['function']['name']}: {json.dumps(c['function']['arguments'])}"
+                for c in m["tool_calls"]
+            )
+        elif role == "tool":
+            role, content = "user", f"Result of {m['tool_name']}:\n{content}"
+        if out and out[-1]["role"] == role:  # Converse requires alternating roles
+            out[-1]["content"].append({"text": content})
+        else:
+            out.append({"role": role, "content": [{"text": content}]})
+    return out
+
+
+def generate_bedrock(messages: list[dict], max_tokens: int) -> str:
     from botocore.exceptions import BotoCoreError, ClientError
 
     try:
         r = ai.bedrock().converse(
             modelId=ai.BEDROCK_MODEL,
-            messages=[{"role": "user", "content": [{"text": prompt}]}],
+            system=[{"text": SYSTEM_PROMPT}],
+            messages=bedrock_messages(messages),
             # maxTokens always explicit: unset, Bedrock reserves the model maximum of quota
             inferenceConfig={"maxTokens": max_tokens, "temperature": 0},
         )
@@ -138,16 +180,20 @@ def generate_bedrock(prompt: str, max_tokens: int) -> str:
     return "".join(part.get("text", "") for part in r["output"]["message"]["content"])
 
 
-def generate_ollama(prompt: str, max_tokens: int) -> str:
+def generate_ollama(messages: list[dict], max_tokens: int) -> str:
     try:
         r = httpx.post(
-            f"{OLLAMA_URL}/api/generate",
+            f"{OLLAMA_URL}/api/chat",
             json={
                 "model": LLM_MODEL,
-                "prompt": prompt,
+                "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *messages],
                 "stream": False,
                 # num_predict caps output: an uncapped 8B model can ramble until the timeout
-                "options": {"temperature": 0, "num_predict": max_tokens},
+                "options": {
+                    "temperature": 0,
+                    "num_predict": max_tokens,
+                    "num_ctx": OLLAMA_NUM_CTX,
+                },
             },
             timeout=180,
         )
@@ -155,11 +201,11 @@ def generate_ollama(prompt: str, max_tokens: int) -> str:
         raise RuntimeError(f"LLM unavailable: {e}") from None
     if r.is_error:
         raise RuntimeError(f"LLM error: HTTP {r.status_code}: {r.text[:300]}")
-    return r.json()["response"]
+    return r.json()["message"]["content"]
 
 
-def classify_route(question: str) -> str:
-    label = generate(ROUTER_PROMPT.format(q=question), max_tokens=5).upper()
+def classify_route(question: str, history: list[dict] = ()) -> str:
+    label = generate(ROUTER_PROMPT.format(q=question), max_tokens=5, history=history).upper()
     # ponytail: the 8B model sometimes rambles; unknown -> HYBRID (try both) is the safe default
     route = next((r for r in ROUTES if r in label), "HYBRID")
     log.info("route %s (model said %r)", route, label)
@@ -269,17 +315,21 @@ def sql_prompt(question: str, ranges: dict, today: date | None = None, retry: st
     )
 
 
-def query_database(question: str) -> tuple[str, list[str], list[tuple]] | None:
+def query_database(
+    question: str, history: list[dict] = ()
+) -> tuple[str, list[str], list[tuple]] | None:
     """Write and run SQL for the question; up to two retries, each told the previous error."""
     ranges = data_ranges()
+    # a follow-up ("and in 2022?") may keep a filter named in an earlier question
+    asked = " ".join([question] + [m["content"] for m in history if m["role"] == "user"])
     retry = ""
     for _ in range(3):
-        raw = generate(sql_prompt(question, ranges, retry=retry), max_tokens=400)
+        raw = generate(sql_prompt(question, ranges, retry=retry), max_tokens=400, history=history)
         if NO_SQL in raw:
             log.info("sql: tables cannot answer this question")
             return None
         try:
-            sql = clean_sql(raw, question)
+            sql = clean_sql(raw, asked)
             cols, rows = run_readonly(sql)
             log.info("sql ok, %d rows: %s", len(rows), " ".join(sql.split()))
             return sql, cols, rows

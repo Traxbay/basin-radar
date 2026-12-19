@@ -150,6 +150,9 @@ function render(data) {
   $("cites-title").hidden = !data.citations.length;
 }
 
+// one conversation per page load: follow-up questions see the earlier ones; reload to start over
+const sessionId = crypto.randomUUID();
+
 $("ask").addEventListener("submit", async (e) => {
   e.preventDefault();
   const question = $("q").value.trim();
@@ -163,7 +166,7 @@ $("ask").addEventListener("submit", async (e) => {
     const r = await fetch("/ask", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question, k: Number($("k").value) }),
+      body: JSON.stringify({ question, k: Number($("k").value), session_id: sessionId }),
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${r.status}`);
