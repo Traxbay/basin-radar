@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 PROVIDER = os.environ.get("AI_PROVIDER", "ollama").lower()
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 # Qwen3 32B and Titan V2 run in-Region in eu-north-1 (no cross-Region inference profile).
 # Chosen by a bake-off on the radar's own SQL and answer prompts; Nova Lite also passed.
 BEDROCK_MODEL = os.environ.get("BEDROCK_MODEL", "qwen.qwen3-32b-v1:0")

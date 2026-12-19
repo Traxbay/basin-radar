@@ -86,11 +86,15 @@ def create_schema(engine, password: str) -> None:
     print(f"schema: created (embedding vector({ai.EMBED_DIM}), radar_ro with random password)")
 
 
+def local_engine():
+    return create_engine(make_url(LOCAL_URL).set(drivername="postgresql+psycopg"))
+
+
 def load_structured(engine) -> None:
     print("wells:", ndic.load(SAMPLE / "wells.csv", engine))
     print("production rows:", ndic.load_production(SAMPLE / "production_monthly.csv", engine))
     print("permits:", ndic.load_permits(SAMPLE / "permits.csv", engine))
-    local = create_engine(make_url(LOCAL_URL).set(drivername="postgresql+psycopg"))
+    local = local_engine()
     with local.connect() as src:
         rows = (
             src.execute(
@@ -114,7 +118,7 @@ def load_structured(engine) -> None:
 
 
 def load_documents(engine) -> None:
-    local = create_engine(make_url(LOCAL_URL).set(drivername="postgresql+psycopg"))
+    local = local_engine()
     with local.connect() as src:
         docs = (
             src.execute(

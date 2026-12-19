@@ -10,16 +10,13 @@ from datetime import date
 from decimal import Decimal
 
 import httpx
-from dotenv import load_dotenv
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from ingest import ai
 from ingest.db import readonly_engine
 
-load_dotenv()
 log = logging.getLogger("uvicorn.error")  # uvicorn's logger, so lines show in docker logs
-OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 LLM_MODEL = os.environ.get("LLM_MODEL", "llama3.1:8b")
 # Ollama's default context (2-4k tokens) would silently drop the oldest chat turns
 OLLAMA_NUM_CTX = int(os.environ.get("OLLAMA_NUM_CTX", "8192"))
@@ -183,7 +180,7 @@ def generate_bedrock(messages: list[dict], max_tokens: int) -> str:
 def generate_ollama(messages: list[dict], max_tokens: int) -> str:
     try:
         r = httpx.post(
-            f"{OLLAMA_URL}/api/chat",
+            f"{ai.OLLAMA_URL}/api/chat",
             json={
                 "model": LLM_MODEL,
                 "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *messages],

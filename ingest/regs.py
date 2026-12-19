@@ -126,7 +126,7 @@ def embed_bedrock(text: str) -> list[float]:
 
 
 def embed_ollama(texts: list[str], prefix: str) -> tuple[list[list[float]], str]:
-    url = os.environ.get("OLLAMA_URL", "http://localhost:11434") + "/api/embed"
+    url = f"{ai.OLLAMA_URL}/api/embed"
     model = os.environ.get("EMBED_MODEL", "nomic-embed-text")
     out: list[list[float]] = []
     for i in range(0, len(texts), EMBED_BATCH):
