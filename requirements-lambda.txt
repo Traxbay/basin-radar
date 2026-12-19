@@ -1,5 +1,5 @@
 # Runtime dependencies of the API on AWS Lambda (python3.14, arm64), pinned to the versions
-# tested locally. Ingestion-only packages (pandas, kafka-python, pgvector) are not needed.
+# tested locally. Ingestion-only packages (pandas, kafka-python) are not needed.
 # boto3 is bundled, not taken from the runtime: otherwise pip resolves python-dateutil 4.x for
 # strawberry, which would shadow the runtime boto3's dateutil<3 and break it at import.
 boto3==1.44.5

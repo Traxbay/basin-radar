@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Literal
 
 import httpx
-from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -25,8 +24,6 @@ from api.router import (
 )
 from ingest.db import engine_from_env
 from ingest.regs import embed
-
-load_dotenv()
 
 app = FastAPI(title="Basin Radar", version="0.1.0")
 engine = engine_from_env()

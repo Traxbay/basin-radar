@@ -8,7 +8,6 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]  # lets plain `pytest` import ingest/ and api/, not only `python -m pytest`
-asyncio_mode = "auto"
 
 [tool.ruff.lint.per-file-ignores]
 # Databricks notebooks: `spark` and `display` are provided globals; imports sit in later cells

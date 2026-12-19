@@ -9,8 +9,9 @@ from sqlalchemy import Engine, text
 from ingest.db import engine_from_env
 
 BASE = "https://api.eia.gov/v2/petroleum/crd/crpdn/data/"
-AREA = "SND"  # North Dakota; EIA has no Williston-only series, ND is ~all Williston output
-SERIES = "MCRFPND1"  # ND field production of crude oil, thousand barrels per month
+# ND field production of crude oil, thousand barrels per month. EIA has no Williston-only
+# series; North Dakota is nearly all Williston output.
+SERIES = "MCRFPND1"
 
 
 def fetch_north_dakota(months: int = 24) -> list[dict]:

@@ -11,7 +11,6 @@ runs locally against the docker `db` service.
 | `validate_dataset.py` | Checks structure, the production SQL guards and split hygiene |
 | `train_sql_lora.ipynb` | Colab/Kaggle notebook: LoRA SFT of `Qwen/Qwen2.5-1.5B-Instruct` |
 | `eval_sql.py` | Execution-accuracy scoring of a model on `test.jsonl` |
-| `drafts.jsonl` | Unrelated: review queue for a possible later *grounded-answer* dataset |
 
 ## Dataset
 
