@@ -2,127 +2,331 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Basin Radar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06101f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+<title>Basin Radar · North Dakota oil & gas answers</title>
 <style>
   :root {
-    --bg: #f6f5f1; --card: #ffffff; --text: #1d1f21; --muted: #6b6f74;
-    --line: #e2e0d8; --accent: #c2410c; --accent-soft: #fdebd9; --ok: #15803d; --bad: #b91c1c;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #141516; --card: #1d1f21; --text: #e8e6e1; --muted: #9a9ea3;
-      --line: #2e3134; --accent: #fb923c; --accent-soft: #3a2415; --ok: #4ade80; --bad: #f87171;
-    }
+    --bg: #050c1a; --glass: rgba(9, 20, 42, 0.66); --text: #f4f7fb; --muted: #a9b8cf; --faint: #6f819e;
+    --line: rgba(255, 255, 255, 0.1); --accent: #ffffff; --blue: #8fb6ff; --accent-soft: rgba(143, 182, 255, 0.16);
+    --ok: #5eead4; --bad: #fca5a5; --radius: 20px;
+    --panel-w: min(470px, calc(100vw - 32px));
   }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    margin: 0; color: var(--text); overflow: hidden;
+    font: 300 14.5px/1.6 "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* the studio backdrop; the canvas is transparent over it */
+    background: radial-gradient(70% 70% at 36% 46%, #1b3768 0%, #0d1f42 42%, var(--bg) 100%);
   }
-  main { max-width: 820px; margin: 0 auto; padding: 32px 16px 64px; }
-  header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  h1 { font-size: 1.5rem; margin: 0; letter-spacing: -0.01em; }
-  h1 span { color: var(--accent); }
-  .sub { color: var(--muted); margin: 4px 0 24px; font-size: 0.95rem; }
-  #health { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
-  #health::before { content: "●"; margin-right: 6px; color: var(--muted); }
-  #health.ok::before { color: var(--ok); }
-  #health.bad::before { color: var(--bad); }
-  form { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-  textarea {
-    width: 100%; min-height: 84px; resize: vertical; border: 1px solid var(--line); border-radius: 8px;
-    padding: 10px 12px; font: inherit; color: inherit; background: transparent;
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; outline: none; touch-action: none; cursor: grab; }
+  #scene:active { cursor: grabbing; }
+  button, select, textarea { font: inherit; color: inherit; }
+  a { color: var(--blue); }
+  [hidden] { display: none !important; }
+  .glass {
+    background: var(--glass); border: 1px solid var(--line);
+    backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
   }
-  textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .row { display: flex; align-items: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
-  label { color: var(--muted); font-size: 0.9rem; }
-  select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
-  button {
-    margin-left: auto; background: var(--accent); color: #fff; border: 0; border-radius: 8px;
-    padding: 9px 18px; font: inherit; font-weight: 600; cursor: pointer;
+
+  /* header bar: brand plus every piece of fixed status */
+  .bar {
+    position: fixed; z-index: 3; top: 12px; left: 16px; right: 16px; height: 56px;
+    display: flex; align-items: center; gap: 14px; padding: 0 10px 0 16px; border-radius: 16px;
   }
-  button:disabled { opacity: 0.6; cursor: wait; }
-  .examples { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .examples button {
-    margin: 0; background: transparent; color: var(--muted); border: 1px solid var(--line);
-    font-weight: 400; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px;
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand svg { flex: none; }
+  .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.02em; font-weight: 600; white-space: nowrap; }
+  .brand h1 span { font-weight: 400; color: var(--muted); }
+  .brand small { display: block; color: var(--faint); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; margin-top: -2px; white-space: nowrap; }
+  .chips { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--muted);
+    font-size: 0.82rem; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
-  .examples button:hover { color: var(--text); border-color: var(--muted); }
-  #status { color: var(--muted); margin: 20px 2px 0; min-height: 1.5em; }
-  #status.error { color: var(--bad); }
-  #answer {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 18px 20px; margin-top: 8px; white-space: pre-wrap;
+  .chip b { color: var(--text); font-weight: 600; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
+  #health.ok .dot { background: var(--ok); box-shadow: 0 0 0 0 rgba(94, 234, 212, 0.6); animation: pulse 2.4s infinite; }
+  #health.bad .dot { background: var(--bad); }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(94, 234, 212, 0); } 100% { box-shadow: 0 0 0 0 rgba(94, 234, 212, 0); } }
+  .chip select { background: transparent; border: 0; color: var(--text); font-weight: 600; padding: 0; cursor: pointer; }
+  .chip select option { background: #0d1f42; }
+  .iconbtn {
+    height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06);
+    display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.82rem; white-space: nowrap; transition: background 0.15s, border-color 0.15s;
   }
+  .iconbtn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.22); }
+  .iconbtn[aria-pressed="false"] { color: var(--faint); }
+  #newchat { background: #fff; color: #0b1a36; border-color: #fff; font-weight: 600; }
+  #newchat:hover { background: #dfe9fb; }
+
+  /* chat panel */
+  .chat {
+    position: fixed; z-index: 2; top: 80px; right: 16px; bottom: 16px; width: var(--panel-w);
+    border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden;
+  }
+  #log { flex: 1; overflow-y: auto; padding: 22px 20px 8px; scroll-behavior: smooth; overscroll-behavior: contain; }
+  #log::-webkit-scrollbar { width: 8px; } #log::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 8px; }
+  .empty { padding: 18px 4px 4px; }
+  .empty h2 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 8px; font-weight: 600; letter-spacing: -0.015em; }
+  .empty h2 em { font-style: normal; background: linear-gradient(90deg, #fff, var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .empty p { color: var(--muted); margin: 0 0 18px; }
+  .suggest { display: grid; gap: 8px; }
+  .suggest button {
+    text-align: left; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04);
+    cursor: pointer; color: var(--text); display: flex; gap: 10px; align-items: center; transition: background 0.15s, transform 0.15s, border-color 0.15s;
+  }
+  .suggest button:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(143, 182, 255, 0.45); transform: translateX(2px); }
+  .suggest button span { color: var(--blue); }
+
+  .msg { margin: 0 0 18px; animation: rise 0.28s ease-out; }
+  @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+  .msg.user { display: flex; justify-content: flex-end; }
+  .msg.user .bubble {
+    max-width: 85%; background: #fff; color: #0b1a36; padding: 10px 14px;
+    border-radius: 18px 18px 4px 18px; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .msg.bot { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); border: 1px solid rgba(143, 182, 255, 0.35); }
+  .msg.bot .body { min-width: 0; }
+  .answer { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 3px; }
+  .answer.refused { color: var(--muted); font-style: italic; }
   .cite {
-    display: inline-block; background: var(--accent-soft); color: var(--accent); border-radius: 5px;
-    padding: 0 5px; font-size: 0.85em; font-weight: 600; text-decoration: none;
+    display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 4px; margin: 0 1px; vertical-align: 1px;
+    background: var(--accent-soft); color: var(--blue); border-radius: 6px; font-size: 0.75em; font-weight: 700; text-decoration: none;
   }
-  h2 { font-size: 1rem; margin: 28px 0 10px; color: var(--muted); font-weight: 600; }
-  ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-  li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; scroll-margin-top: 16px; }
-  li:target { border-color: var(--accent); }
-  .meta { display: flex; gap: 10px; align-items: baseline; font-size: 0.9rem; }
-  .meta b { color: var(--accent); }
-  .meta .score { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .snippet { color: var(--muted); font-size: 0.9rem; margin-top: 6px; }
-  a { color: var(--accent); }
-  pre.sql { margin: 6px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); font-size: 0.8rem; white-space: pre-wrap; word-break: break-word; }
-  #route { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
+  .cite:hover { background: #fff; color: #0b1a36; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; color: var(--faint); font-size: 0.78rem; }
+  .tag { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  .meta button { background: none; border: 0; color: var(--faint); cursor: pointer; padding: 2px 4px; border-radius: 6px; font-size: 0.78rem; }
+  .meta button:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+  details.sources { margin-top: 10px; }
+  details.sources > summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; list-style: none; display: inline-flex; gap: 6px; align-items: center; }
+  details.sources > summary::-webkit-details-marker { display: none; }
+  details.sources > summary::before { content: "▸"; transition: transform 0.15s; }
+  details.sources[open] > summary::before { transform: rotate(90deg); }
+  .srcs { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
+  .srcs li { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; transition: border-color 0.3s; }
+  .srcs li.flash { border-color: var(--blue); }
+  .srcs .head { display: flex; gap: 8px; align-items: baseline; }
+  .srcs .head b { color: var(--blue); }
+  .srcs .score { margin-left: auto; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .snippet { color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
   .tablewrap { overflow-x: auto; margin-top: 8px; }
-  table { border-collapse: collapse; font-size: 0.85rem; width: 100%; }
+  table { border-collapse: collapse; font-size: 0.8rem; width: 100%; }
   th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th { color: var(--muted); font-weight: 600; text-transform: capitalize; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  details { margin-top: 6px; font-size: 0.85rem; color: var(--muted); }
-  summary { cursor: pointer; }
-  [hidden] { display: none !important; }
+  pre.sql { margin: 6px 0 0; padding: 8px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.3); border: 1px solid var(--line); font-size: 0.75rem; white-space: pre-wrap; word-break: break-word; }
+  details.q { margin-top: 6px; color: var(--faint); font-size: 0.78rem; } details.q summary { cursor: pointer; }
+  .typing { display: inline-flex; gap: 4px; padding: 10px 0 2px; } .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: 0.15s; } .typing i:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+  .pending-note { color: var(--faint); font-size: 0.8rem; }
+  .error { color: var(--bad); }
+  .error button { margin-left: 6px; background: none; border: 1px solid rgba(252, 165, 165, 0.4); color: var(--bad); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
+
+  /* composer */
+  form.composer { padding: 10px 12px 12px; border-top: 1px solid var(--line); background: rgba(5, 12, 26, 0.35); }
+  .field { display: flex; align-items: flex-end; gap: 8px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); border-radius: 16px; padding: 6px 6px 6px 14px; transition: border-color 0.15s, box-shadow 0.15s; }
+  .field:focus-within { border-color: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 4px rgba(143, 182, 255, 0.14); }
+  textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; padding: 7px 0; max-height: 160px; line-height: 1.45; }
+  textarea::placeholder { color: var(--faint); }
+  #send { width: 38px; height: 38px; flex: none; border: 0; border-radius: 12px; cursor: pointer; display: grid; place-items: center; background: #fff; color: #0b1a36; transition: transform 0.12s, opacity 0.15s; }
+  #send:hover { transform: scale(1.05); } #send:disabled { opacity: 0.3; cursor: default; transform: none; }
+  .hint { color: var(--faint); font-size: 0.72rem; margin: 6px 4px 0; display: flex; justify-content: space-between; gap: 8px; }
+
+  /* product-viewer overlays */
+  .stage-title { position: fixed; z-index: 1; left: 32px; top: 96px; pointer-events: none; }
+  .stage-title small { color: var(--blue); letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.72rem; font-weight: 600; }
+  .stage-title div { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin-top: 6px; }
+  .stage-title p { margin: 8px 0 0; color: var(--muted); font-size: 0.88rem; max-width: 300px; }
+  .rig-hint { position: fixed; z-index: 1; left: 24px; bottom: 18px; padding: 6px 6px 6px 14px; border-radius: 999px; background: rgba(9, 20, 42, 0.6); border: 1px solid var(--line); backdrop-filter: blur(10px); color: var(--muted); font-size: 0.78rem; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: center; }
+  .rig-hint button { pointer-events: auto; }
+  #callouts { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  #callouts svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #callouts line { stroke: rgba(255, 255, 255, 0.5); stroke-width: 1; }
+  #callouts circle { fill: #fff; }
+  .callout {
+    position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; white-space: nowrap;
+    padding: 3px 11px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.32); background: rgba(9, 20, 42, 0.72);
+    color: #fff; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; transition: background 0.15s, color 0.15s;
+  }
+  .callout:hover, .callout[aria-expanded="true"] { background: #fff; color: #0b1a36; }
+
+  /* the retrieved regulation text, as a book page that slides in at the bottom left */
+  .book {
+    position: fixed; z-index: 2; left: 24px; bottom: 68px; width: min(560px, calc(100vw - var(--panel-w) - 72px)); height: 34vh; min-height: 230px;
+    border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
+    transform: translateX(calc(-100% - 40px)); opacity: 0; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.4s;
+  }
+  .book.open { transform: none; opacity: 1; }
+  .book header { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px 8px 18px; }
+  .book header small { color: var(--blue); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.64rem; font-weight: 600; }
+  .book h3 { margin: 2px 0 0; font-size: 0.92rem; font-weight: 500; line-height: 1.35; }
+  .book header button { margin-left: auto; flex: none; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); cursor: pointer; }
+  .pages { flex: 1; min-height: 0; padding: 0 14px; perspective: 1400px; }
+  .page {
+    height: 100%; overflow-y: auto; padding: 14px 18px 14px 26px; border-radius: 4px 10px 10px 4px; white-space: pre-wrap;
+    background: linear-gradient(90deg, #d9e2f0 0, #f7f9fc 18px, #ffffff 60%); color: #13254a; font-size: 0.8rem; line-height: 1.7;
+    box-shadow: inset 6px 0 10px -6px rgba(11, 26, 54, 0.45), 0 6px 18px rgba(0, 0, 0, 0.3); transform-origin: left center;
+  }
+  .page b { color: #1c3f7c; font-weight: 600; }
+  .page.turn { animation: turn 0.75s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .page.back { animation: turnback 0.75s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  @keyframes turn { from { transform: rotateY(-95deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
+  @keyframes turnback { from { transform: rotateY(60deg); opacity: 0.3; } to { transform: none; opacity: 1; } }
+  .book footer { display: flex; align-items: center; gap: 12px; padding: 8px 14px 12px; font-size: 0.75rem; color: var(--faint); }
+  .book footer button { border-radius: 999px; padding: 3px 12px; cursor: pointer; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); font-size: 0.75rem; }
+  .book footer button:disabled { opacity: 0.35; cursor: default; }
+  .book footer a { margin-left: auto; }
+  #info {
+    position: fixed; z-index: 4; width: 280px; padding: 14px 16px; border-radius: 16px; font-size: 0.86rem;
+    transform: translate(-50%, calc(-100% - 22px)); animation: rise 0.2s ease-out;
+  }
+  #info small { color: var(--blue); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.66rem; font-weight: 600; }
+  #info h3 { margin: 2px 0 4px; font-size: 1rem; }
+  #info p { margin: 0; color: var(--muted); }
+  #info .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  #info button { border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 0.8rem; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.08); }
+  #info button.primary { background: #fff; color: #0b1a36; border-color: transparent; font-weight: 600; }
+
+  @media (max-width: 1100px) { .stat { display: none; } .stage-title p { display: none; } }
+  @media (max-width: 820px) {
+    .bar { left: 8px; right: 8px; top: 8px; gap: 8px; padding: 0 8px 0 12px; }
+    .brand small, .bar .label { display: none; }
+    .chat { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 62vh; height: 62dvh; }
+    .stage-title { left: 16px; top: 76px; } .stage-title div { font-size: 1.3rem; }
+    .rig-hint, #callouts { display: none; }
+    .book { left: 8px; right: 8px; width: auto; top: 72px; bottom: auto; height: 30vh; min-height: 0; }
+    #health .txt, .hint { display: none; }
+  }
+  @media (max-width: 420px) { #spin { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } #log { scroll-behavior: auto; } }
 </style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+} }
+</script>
 </head>
 <body>
-<main>
-  <header>
-    <h1>Basin <span>Radar</span></h1>
-    <div id="health">checking…</div>
-  </header>
-  <p class="sub">Ask about North Dakota flaring rules, or about wells, permits and production. Answers cite the regulation text or the database query they come from.</p>
+<canvas id="scene" aria-label="Interactive 3D model of a Bakken land drilling rig. Drag to rotate, scroll to zoom, click a label for details."></canvas>
+<div class="stage-title" aria-hidden="true">
+  <small>Bakken · Williston Basin</small>
+  <div>Land drilling rig</div>
+  <p>Drag to turn it, scroll to zoom, and click a label to explore the parts.</p>
+</div>
 
-  <form id="ask">
-    <textarea id="q" placeholder="e.g. How long can a well flare gas before it must be connected to a pipeline?" required></textarea>
-    <div class="examples" id="examples">
-      <button type="button">How long can a well flare gas?</button>
-      <button type="button">What are the gas capture targets for Bakken wells?</button>
-      <button type="button">Which operator produced the most oil in 2025?</button>
-      <button type="button">How many permits were filed in McKenzie County in 2024?</button>
+<header class="bar glass">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+      <circle cx="16" cy="16" r="14" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/>
+      <circle cx="16" cy="16" r="8.5" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.5"/>
+      <path d="M16 16 L16 2 A14 14 0 0 1 28.1 9 Z" fill="#8fb6ff" fill-opacity=".45"/>
+      <circle cx="16" cy="16" r="2.6" fill="#ffffff"/>
+    </svg>
+    <div><h1>Basin <span>Radar</span></h1><small>North Dakota · Bakken</small></div>
+  </div>
+  <div class="chips">
+    <span class="chip" id="health" title="Database status"><span class="dot"></span><span class="txt">Checking…</span></span>
+    <span class="chip stat" id="stats" hidden></span>
+    <label class="chip" title="How many sources each answer may cite"><span class="label">Sources</span>
+      <select id="k" aria-label="Sources per answer"><option>3</option><option selected>5</option><option>8</option><option>12</option></select>
+    </label>
+    <button class="iconbtn" id="spin" type="button" aria-pressed="true" title="Turn the rig's slow rotation on or off">⟳ <span class="label">Spin</span></button>
+    <button class="iconbtn" id="newchat" type="button" title="Start a new conversation">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span class="label">New chat</span>
+    </button>
+  </div>
+</header>
+
+<section class="chat glass" aria-label="Conversation">
+  <div id="log" aria-live="polite">
+    <div class="empty" id="empty">
+      <h2>Ask the <em>Bakken</em> anything.</h2>
+      <p>North Dakota flaring rules, wells, permits and production. Every answer cites the regulation text or the database query it comes from, and says so when the evidence isn't there.</p>
+      <div class="suggest" id="suggest">
+        <button type="button"><span>↗</span>How long can a well flare gas?</button>
+        <button type="button"><span>↗</span>What are the gas capture targets for Bakken wells?</button>
+        <button type="button"><span>↗</span>Which operator produced the most oil in 2025?</button>
+        <button type="button"><span>↗</span>How many permits were filed in McKenzie County in 2024?</button>
+      </div>
     </div>
-    <div class="row">
-      <label for="k">Sources</label>
-      <select id="k"><option>3</option><option selected>5</option><option>8</option><option>12</option></select>
-      <button id="go" type="submit">Ask</button>
+  </div>
+  <form class="composer" id="ask">
+    <div class="field">
+      <textarea id="q" rows="1" placeholder="Ask about wells or flaring rules…" aria-label="Your question" required></textarea>
+      <button id="send" type="submit" aria-label="Send" disabled>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </button>
     </div>
+    <div class="hint"><span>Enter to send · Shift+Enter for a new line</span><span>Follow-ups remember this chat</span></div>
   </form>
+</section>
 
-  <div id="status" role="status"></div>
-  <div id="answer" hidden></div>
-  <div id="route" hidden></div>
-  <h2 id="cites-title" hidden>Sources</h2>
-  <ol id="cites"></ol>
-</main>
 
-<script>
+<div class="rig-hint" id="righint">Drag to rotate · scroll to zoom · click a label <button class="iconbtn" id="resetview" type="button">Reset view</button></div>
+<div id="info" class="glass" role="dialog" aria-live="polite" hidden></div>
+<div id="callouts"><svg aria-hidden="true"></svg></div>
+<aside class="book glass" id="book" aria-label="Regulation text behind the answer" aria-hidden="true">
+  <header><div><small>Regulation text · <span id="bk-pos"></span></small><h3 id="bk-title"></h3></div><button type="button" id="bk-close" aria-label="Close">×</button></header>
+  <div class="pages"><article class="page" id="bk-page"></article></div>
+  <footer><button type="button" id="bk-prev">‹ Prev</button><button type="button" id="bk-next">Next ›</button><span id="bk-score"></span><a id="bk-link" target="_blank" rel="noopener">Official source ↗</a></footer>
+</aside>
+
+<script type="module">
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ROUTES = { SQL: "From the database", DOCS: "From the regulations", HYBRID: "Database + regulations" };
+const BOT_ICON = `<svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#8fb6ff" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#ffffff"/></svg>`;
 
+// ---- header status -------------------------------------------------------
 async function checkHealth() {
+  const el = $("health"), txt = el.querySelector(".txt");
+  const t0 = performance.now();
   try {
     const r = await fetch("/health");
-    $("health").textContent = r.ok ? "database connected" : "database error";
-    $("health").className = r.ok ? "ok" : "bad";
+    el.className = "chip " + (r.ok ? "ok" : "bad");
+    txt.textContent = r.ok ? `Connected · ${Math.round(performance.now() - t0)} ms` : "Database error";
   } catch {
-    $("health").textContent = "API unreachable";
-    $("health").className = "bad";
+    el.className = "chip bad";
+    txt.textContent = "API unreachable";
   }
+}
+async function loadStats() {
+  try {
+    const r = await fetch("/metrics");
+    if (!r.ok) return;
+    const m = await r.json();
+    $("stats").innerHTML = `<b>${m.wells.toLocaleString()}</b> wells · <b>${m.chunks.toLocaleString()}</b> rule passages`;
+    $("stats").hidden = false;
+  } catch {}
+}
+
+// ---- chat ----------------------------------------------------------------
+// one conversation per "New chat": follow-up questions see the earlier ones
+let sessionId = crypto.randomUUID();
+let turn = 0, busy = false;
+const log = $("log"), q = $("q");
+
+function bottom() { log.scrollTop = log.scrollHeight; }
+function add(html, cls) {
+  $("empty").hidden = true;
+  const el = document.createElement("div");
+  el.className = "msg " + cls;
+  el.innerHTML = html;
+  log.append(el);
+  bottom();
+  return el;
 }
 
 // database rows as a table; numbers get thousands separators, column names lose underscores
@@ -135,33 +339,36 @@ function resultTable(c) {
   </table></div>`;
 }
 
-function render(data) {
-  // turn "[2]" in the answer into a link to source 2
-  $("answer").innerHTML = esc(data.answer).replace(/\[(\d+)\]/g, '<a class="cite" href="#src-$1">$1</a>');
-  $("answer").hidden = false;
-  $("route").textContent = { SQL: "Answered from the database", DOCS: "Answered from the regulations", HYBRID: "Answered from the database and the regulations" }[data.route] || "";
-  $("route").hidden = !data.answered;
-  $("cites").innerHTML = data.citations.map((c) => `
-    <li id="src-${c.n}">
-      <div class="meta"><b>[${c.n}]</b> <span>${esc(c.title)}</span>${c.score != null ? `<span class="score">match ${c.score.toFixed(2)}</span>` : ""}</div>
-      ${c.kind === "database" ? resultTable(c) + `<details><summary>show query</summary><pre class="sql">${esc(c.snippet)}</pre></details>` : `<div class="snippet">${esc(c.snippet)}…</div>`}
-      ${c.source_url ? `<div class="snippet"><a href="${esc(c.source_url)}" target="_blank" rel="noopener">official source</a></div>` : ""}
+function answerHtml(data, t, secs) {
+  const id = `t${t}`;
+  // "[2]" in the answer becomes a link to source 2 of this answer
+  const text = esc(data.answer).replace(/\[(\d+)\]/g, `<a class="cite" href="#${id}-$1" data-src="${id}-$1">$1</a>`);
+  const srcs = data.citations.map((c) => `
+    <li id="${id}-${c.n}">
+      <div class="head"><b>[${c.n}]</b><span>${esc(c.title)}</span>${c.score != null ? `<span class="score">match ${c.score.toFixed(2)}</span>` : ""}</div>
+      ${c.kind === "database" ? resultTable(c) + `<details class="q"><summary>Show query</summary><pre class="sql">${esc(c.snippet)}</pre></details>` : `<div class="snippet">${esc(c.snippet)}…</div>`}
+      ${c.source_url ? `<div class="snippet"><a href="${esc(c.source_url)}" target="_blank" rel="noopener">Official source ↗</a></div>` : ""}
     </li>`).join("");
-  $("cites-title").hidden = !data.citations.length;
+  return `<div class="avatar">${BOT_ICON}</div><div class="body">
+    <div class="answer${data.answered ? "" : " refused"}">${text}</div>
+    <div class="meta">
+      ${data.answered && ROUTES[data.route] ? `<span class="tag">${ROUTES[data.route]}</span>` : ""}
+      <span>${secs.toFixed(1)} s</span>
+      <button type="button" data-copy>Copy</button>
+    </div>
+    ${data.citations.length ? `<details class="sources"><summary>${data.citations.length} source${data.citations.length > 1 ? "s" : ""}</summary><ol class="srcs">${srcs}</ol></details>` : ""}
+  </div>`;
 }
 
-// one conversation per page load: follow-up questions see the earlier ones; reload to start over
-const sessionId = crypto.randomUUID();
-
-$("ask").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const question = $("q").value.trim();
-  if (!question) return;
-  $("go").disabled = true;
-  $("status").className = "";
-  $("status").textContent = "Checking the database and regulations, then writing an answer… this can take 10–40 seconds.";
-  $("answer").hidden = true; $("cites-title").hidden = true; $("cites").innerHTML = "";
+async function ask(question) {
+  if (busy || !question) return;
+  busy = true; $("send").disabled = true;
+  add(`<div class="bubble">${esc(question)}</div>`, "user");
+  const t = ++turn;
+  const pending = add(`<div class="avatar">${BOT_ICON}</div><div class="body"><div class="typing"><i></i><i></i><i></i></div>
+    <div class="pending-note">Checking the database and regulations… <span class="secs">0</span> s</div></div>`, "bot");
   const t0 = performance.now();
+  const tick = setInterval(() => { pending.querySelector(".secs").textContent = Math.round((performance.now() - t0) / 1000); }, 1000);
   try {
     const r = await fetch("/ask", {
       method: "POST",
@@ -170,26 +377,430 @@ $("ask").addEventListener("submit", async (e) => {
     });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : `HTTP ${r.status}`);
-    render(data);
-    $("status").textContent = `Answered in ${((performance.now() - t0) / 1000).toFixed(1)} s`;
+    pending.innerHTML = answerHtml(data, t, (performance.now() - t0) / 1000);
+    pending.dataset.answer = data.answer;
+    pending.docs = data.answered ? data.citations.filter((c) => c.kind === "document") : [];
+    openBook(pending.docs);
   } catch (err) {
-    $("status").className = "error";
-    $("status").textContent = `Could not get an answer: ${err.message}`;
+    pending.innerHTML = `<div class="avatar">${BOT_ICON}</div><div class="body"><div class="answer error">Couldn't get an answer: ${esc(err.message)}<button type="button" data-retry>Retry</button></div></div>`;
+    pending.dataset.question = question;
   } finally {
-    $("go").disabled = false;
+    clearInterval(tick);
+    busy = false; $("send").disabled = !q.value.trim();
+    bottom();
   }
+}
+
+// ---- the regulation "book": the passages hybrid search retrieved for the latest answer ----
+const book = { docs: [], i: 0 };
+function showPage(i, dir = 1) {
+  const d = book.docs[i]; book.i = i;
+  $("bk-pos").textContent = `${i + 1} of ${book.docs.length}`;
+  $("bk-title").textContent = `[${d.n}] ${d.title ?? "Regulation"}`;
+  // put each numbered or lettered clause on its own line, like a procedure
+  $("bk-page").innerHTML = esc(d.snippet).replace(/\s((?:\d+|[a-z])\.)\s(?=[A-Z])/g, "\n<b>$1</b> ").replace(/^(\S+\.)\s/, "<b>$1</b> ") + "…";
+  $("bk-page").scrollTop = 0;
+  $("bk-score").textContent = d.score != null ? `match ${d.score.toFixed(2)}` : "";
+  $("bk-link").hidden = !d.source_url; if (d.source_url) $("bk-link").href = d.source_url;
+  $("bk-prev").disabled = i === 0; $("bk-next").disabled = i === book.docs.length - 1;
+  const page = $("bk-page"); page.classList.remove("turn", "back"); void page.offsetWidth; page.classList.add(dir > 0 ? "turn" : "back");
+}
+function openBook(docs, i = 0) {
+  if (!docs?.length) return;
+  book.docs = docs; showPage(i);
+  $("book").classList.add("open"); $("book").setAttribute("aria-hidden", "false");
+}
+function closeBook() { $("book").classList.remove("open"); $("book").setAttribute("aria-hidden", "true"); }
+$("bk-close").addEventListener("click", closeBook);
+$("bk-prev").addEventListener("click", () => book.i > 0 && showPage(book.i - 1, -1));
+$("bk-next").addEventListener("click", () => book.i < book.docs.length - 1 && showPage(book.i + 1));
+
+function grow() { q.style.height = "auto"; q.style.height = Math.min(q.scrollHeight, 160) + "px"; $("send").disabled = busy || !q.value.trim(); }
+function submit() { const v = q.value.trim(); if (!v || busy) return; q.value = ""; grow(); ask(v); }
+$("ask").addEventListener("submit", (e) => { e.preventDefault(); submit(); });
+q.addEventListener("input", grow);
+q.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); } });
+$("suggest").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) ask(b.textContent.slice(1)); });
+
+log.addEventListener("click", (e) => {
+  const cite = e.target.closest("a.cite");
+  if (cite) {
+    e.preventDefault();
+    const li = document.getElementById(cite.dataset.src);
+    if (!li) return;
+    const docs = cite.closest(".msg").docs ?? [], di = docs.findIndex((d) => `${d.n}` === cite.textContent);
+    if (di >= 0) openBook(docs, di);
+    li.closest("details").open = true;
+    li.scrollIntoView({ block: "nearest" });
+    li.classList.add("flash"); setTimeout(() => li.classList.remove("flash"), 1200);
+  }
+  const copy = e.target.closest("[data-copy]");
+  if (copy) navigator.clipboard?.writeText(copy.closest(".msg").dataset.answer).then(() => { copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy", 1500); });
+  const retry = e.target.closest("[data-retry]");
+  if (retry) { const m = retry.closest(".msg"); const qq = m.dataset.question; m.previousElementSibling.remove(); m.remove(); ask(qq); }
 });
 
-$("examples").addEventListener("click", (e) => {
-  if (e.target.tagName !== "BUTTON") return;
-  $("q").value = e.target.textContent;
-  $("ask").requestSubmit();
-});
-$("q").addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("ask").requestSubmit();
+$("newchat").addEventListener("click", () => {
+  if (busy) return;
+  sessionId = crypto.randomUUID();
+  log.querySelectorAll(".msg").forEach((m) => m.remove());
+  $("empty").hidden = false;
+  closeBook();
+  q.focus();
+  checkHealth();
 });
 
-checkHealth();
+// the 3D scene calls this when a part's "Ask about this" is clicked
+window.basinAsk = (text) => { if (window.matchMedia("(max-width: 820px)").matches) q.blur(); ask(text); };
+
+checkHealth(); loadStats();
+setInterval(checkHealth, 60000);
+</script>
+
+<script type="module">
+// ---- 3D product viewer: a Bakken land drilling rig on a turntable --------
+// Loaded on its own so the chat works even if WebGL or the CDN is unavailable.
+const canvas = document.getElementById("scene");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let THREE, OrbitControls, RoomEnvironment, mergeGeometries;
+try {
+  THREE = await import("three");
+  ({ OrbitControls } = await import("three/addons/controls/OrbitControls.js"));
+  ({ RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js"));
+  ({ mergeGeometries } = await import("three/addons/utils/BufferGeometryUtils.js"));
+  start();
+} catch (err) {
+  console.warn("3D viewer unavailable:", err);
+  canvas.remove();
+  document.querySelector(".stage-title").remove();
+  document.getElementById("righint").remove();
+}
+
+function start() {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;  // studio reflections on the steel
+  scene.environmentIntensity = 0.75;
+
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 600);
+  const HOME = new THREE.Vector3(78, 32, 90);
+  camera.position.set(150, 90, 180);  // flies in to HOME
+  const controls = new OrbitControls(camera, canvas);
+  controls.target.set(0, 22, 0);
+  controls.enableDamping = true; controls.dampingFactor = 0.07;
+  controls.enablePan = false;
+  controls.minDistance = 35; controls.maxDistance = 190;
+  controls.minPolarAngle = 0.25; controls.maxPolarAngle = Math.PI * 0.5;
+  controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.6;
+  controls.enabled = false;  // until the fly-in ends
+
+  // lights: white key with shadows, cool blue rim from behind, soft fill
+  const key = new THREE.DirectionalLight(0xffffff, 2.4);
+  key.position.set(35, 70, 30); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.04;
+  Object.assign(key.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 10, far: 180 });
+  const rim = new THREE.DirectionalLight(0x8fb6ff, 2.2); rim.position.set(-40, 40, -50);
+  scene.add(key, rim, new THREE.HemisphereLight(0xdbe7ff, 0x0b1a36, 0.5));
+
+  // materials
+  const phys = (o) => new THREE.MeshPhysicalMaterial(o);
+  const white = phys({ color: 0xeef2f7, roughness: 0.42, metalness: 0.05, clearcoat: 0.5, clearcoatRoughness: 0.35 });
+  const navy = phys({ color: 0x1c3f7c, roughness: 0.4, metalness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+  const steel = phys({ color: 0x9aa4b2, roughness: 0.32, metalness: 0.9 });
+  const darksteel = phys({ color: 0x3a4352, roughness: 0.5, metalness: 0.7 });
+  const red = phys({ color: 0xb3262b, roughness: 0.38, metalness: 0.2, clearcoat: 0.7 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x1a2c4d, emissive: 0xbcd4ff, emissiveIntensity: 0.55, roughness: 0.1, metalness: 0.4 });
+  const gratingTex = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"); g.fillStyle = "#2b3444"; g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = "#9aa6b8"; g.lineWidth = 5;
+    for (let i = 0; i <= 64; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 64); g.stroke(); }
+    g.lineWidth = 3; for (let i = 0; i <= 64; i += 32) { g.beginPath(); g.moveTo(0, i); g.lineTo(64, i); g.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(40, 40); t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8; return t;
+  })();
+  const grating = phys({ map: gratingTex, roughness: 0.55, metalness: 0.6 });
+
+  // geometry is collected per material and merged, so the whole rig draws in a handful of calls
+  const buckets = new Map();
+  const Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), ONE = new THREE.Vector3(1, 1, 1);
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  function put(geo, m, pos, quat = new THREE.Quaternion()) {
+    geo.applyMatrix4(M.compose(pos, quat, ONE));
+    if (!buckets.has(m)) buckets.set(m, []);
+    buckets.get(m).push(geo.index ? geo.toNonIndexed() : geo);
+  }
+  const rotY = (a) => new THREE.Quaternion().setFromAxisAngle(Y, a);
+  const box = (w, h, d, m, x, y, z, ry = 0) => put(new THREE.BoxGeometry(w, h, d), m, v(x, y, z), rotY(ry));
+  const cyl = (rt, rb, h, m, x, y, z, seg = 28, q) => put(new THREE.CylinderGeometry(rt, rb, h, seg), m, v(x, y, z), q);
+  const alongX = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+  function link(a, b, m, geoFor) {
+    const d = b.clone().sub(a), len = d.length();
+    put(geoFor(len), m, a.clone().addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(Y, d.normalize()));
+  }
+  const bar = (a, b, w, m) => link(a, b, m, (len) => new THREE.BoxGeometry(w, len, w));
+  const tube = (a, b, r, m, seg = 10) => link(a, b, m, (len) => new THREE.CylinderGeometry(r, r, len, seg));
+  function rail(points, m, h = [0.55, 1.1]) {  // posts and two rails along a polyline at deck level
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i], b = points[i + 1], n = Math.max(1, Math.round(a.distanceTo(b) / 1.6));
+      for (let k = 0; k <= n; k++) { const p = a.clone().lerp(b, k / n); bar(p, p.clone().setY(p.y + h.at(-1)), 0.07, m); }
+      for (const y of h) tube(a.clone().setY(a.y + y), b.clone().setY(b.y + y), 0.035, m, 6);
+    }
+  }
+
+  // ---- turntable plinth with North Dakota engraved on it ----
+  const R = 25;  // the plinth is matte Lambert: studio reflections washed out a glossy one
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 1.6, 128), new THREE.MeshLambertMaterial({ color: 0x0a1630 }));
+  plinth.position.y = -0.8; plinth.receiveShadow = true; scene.add(plinth);
+  const edge = new THREE.Mesh(new THREE.TorusGeometry(R, 0.06, 8, 200), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }));
+  edge.rotation.x = Math.PI / 2; edge.position.y = 0.01; scene.add(edge);
+  const ND = [[-104.05, 48.99], [-97.23, 49.0], [-97.13, 48.68], [-97.15, 48.17], [-97.01, 47.92], [-96.86, 47.6], [-96.83, 47.24],
+    [-96.76, 46.93], [-96.8, 46.63], [-96.6, 46.33], [-96.56, 45.94], [-104.04, 45.94]];
+  const toPlinth = ([lon, lat]) => v((lon + 100.3) * 0.682 * 5.4, 0.03, -(lat - 47.47) * 5.4);
+  scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ND.map(toPlinth)), new THREE.LineBasicMaterial({ color: 0x8fb6ff, transparent: true, opacity: 0.55 })));
+  const bakken = toPlinth([-103.28, 47.8]);  // Watford City, McKenzie County
+  const pin = new THREE.Mesh(new THREE.CircleGeometry(0.7, 32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  pin.rotation.x = -Math.PI / 2; pin.position.copy(bakken).setY(0.04); scene.add(pin);
+  const pinRing = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.25, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
+  pinRing.rotation.x = -Math.PI / 2; pinRing.position.copy(pin.position); scene.add(pinRing);
+
+  // ---- substructure (navy), skids, blowout preventer ----
+  const F = 8;  // drill floor height
+  for (const x of [-6, 6]) box(1.2, 0.8, 15, navy, x, 0.4, 0);
+  const cols = [-6, -2, 2, 6];
+  const legs = [];
+  for (const x of cols) for (const z of cols) if (Math.abs(x) === 6 || Math.abs(z) === 6) legs.push([x, z]);
+  for (const [x, z] of legs) box(0.6, F - 0.8, 0.6, navy, x, 0.8 + (F - 0.8) / 2, z);
+  for (const s of [-6, 6]) for (let i = 0; i < 3; i++) {
+    const a = cols[i], b = cols[i + 1];
+    for (const y of [0.9, F - 0.7]) { bar(v(a, y, s), v(b, y, s), 0.4, navy); bar(v(s, y, a), v(s, y, b), 0.4, navy); }
+    bar(v(a, 1, s), v(b, F - 0.8, s), 0.25, navy); bar(v(b, 1, s), v(a, F - 0.8, s), 0.25, navy);
+    bar(v(s, 1, a), v(s, F - 0.8, b), 0.25, navy); bar(v(s, 1, b), v(s, F - 0.8, a), 0.25, navy);
+  }
+  // BOP stack on the wellhead
+  cyl(0.55, 0.6, 1.2, darksteel, 0, 0.6, 0);
+  for (const y of [1.75, 2.85]) {
+    box(3.3, 0.95, 1.35, red, 0, y, 0);
+    for (const sx of [-1, 1]) cyl(0.48, 0.48, 0.6, red, sx * 1.95, y, 0, 24, alongX);
+  }
+  cyl(0.85, 1.15, 1.6, red, 0, 4.15, 0); cyl(0.6, 0.85, 0.5, red, 0, 5.2, 0);
+  cyl(0.32, 0.32, 2.2, steel, 0, 6.5, 0, 16);
+  tube(v(1.1, 2.0, 0.7), v(5.6, 2.0, 0.7), 0.06, steel, 6); tube(v(1.1, 3.0, 0.7), v(5.6, 3.0, 0.7), 0.06, steel, 6);
+
+  // ---- drill floor ----
+  box(13, 0.7, 13, navy, 0, F - 0.35, 0);
+  box(12.6, 0.06, 12.6, grating, 0, F + 0.03, 0);
+  cyl(1.15, 1.15, 0.45, darksteel, 0, F + 0.25, 0, 36);  // rotary table
+  // drawworks at the back of the floor
+  box(5.4, 2.3, 2.6, navy, 0, F + 1.15, -5);
+  cyl(0.85, 0.85, 3.4, steel, 0, F + 1.6, -3.65, 36, alongX);
+  for (const sx of [-1, 1]) box(1.2, 1.6, 2, darksteel, sx * 3.3, F + 0.8, -5);
+  rail([v(-6.4, F, 6.4), v(-1.6, F, 6.4)], white); rail([v(1.6, F, 6.4), v(6.4, F, 6.4), v(6.4, F, -6.4), v(-6.4, F, -6.4), v(-6.4, F, 6.4)], white);
+
+  // ---- the mast (white): tapered, open on the V-door side ----
+  const H = 40, TOP = F + H;
+  const half = (y) => 3.3 + (1.25 - 3.3) * ((y - F) / H);
+  const corner = (y, sx, sz) => v(sx * half(y), y, sz * half(y));
+  const C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];  // faces: back (0-1), right (1-2), front (2-3), left (3-0)
+  for (const [sx, sz] of C) bar(corner(F + 0.3, sx, sz), corner(TOP, sx, sz), 0.48, white);
+  const LV = 12;
+  for (let i = 0; i < LV; i++) {
+    const y0 = F + 0.4 + (H - 0.4) * (i / LV), y1 = F + 0.4 + (H - 0.4) * ((i + 1) / LV);
+    for (let f = 0; f < 4; f++) {
+      const [ax, az] = C[f], [bx, bz] = C[(f + 1) % 4];
+      const front = f === 2;
+      if (!front || i % 2 === 1 || i >= LV - 2) bar(corner(y1, ax, az), corner(y1, bx, bz), 0.26, white);
+      if (front) continue;  // pipe comes in through the open front
+      const mid = corner((y0 + y1) / 2, (ax + bx) / 2, (az + bz) / 2);
+      bar(corner(y0, ax, az), mid, 0.16, white); bar(corner(y0, bx, bz), mid, 0.16, white);  // K-bracing
+      bar(mid, corner(y1, ax, az), 0.16, white); bar(mid, corner(y1, bx, bz), 0.16, white);
+    }
+  }
+  // ladder up the back-right leg, with a cage
+  for (let y = F + 0.4; y < TOP - 1; y += 0.42) {
+    const h = half(y) + 0.5;
+    bar(v(h - 0.55, y, -h), v(h + 0.15, y, -h), 0.05, steel);
+  }
+  for (const dx of [-0.55, 0.15]) bar(v(half(F) + 0.5 + dx, F + 0.3, -half(F) - 0.5), v(half(TOP) + 0.5 + dx, TOP - 1, -half(TOP) - 0.5), 0.07, steel);
+  // crown: frame, sheaves and gin pole on top
+  box(3.6, 1, 3.6, white, 0, TOP + 0.5, 0);
+  for (let i = 0; i < 6; i++) cyl(0.6, 0.6, 0.22, steel, -1.25 + i * 0.5, TOP + 1.45, 0, 28, alongX);
+  for (const [sx, sz] of C) bar(v(sx * 1.6, TOP + 1, sz * 1.6), v(sx * 1.6, TOP + 2.2, sz * 1.6), 0.14, white);
+  rail([v(-1.6, TOP + 1, -1.6), v(1.6, TOP + 1, -1.6), v(1.6, TOP + 1, 1.6), v(-1.6, TOP + 1, 1.6), v(-1.6, TOP + 1, -1.6)], white, [1.2]);
+  bar(v(-1.4, TOP + 1, -1.4), v(0, TOP + 5, -0.6), 0.16, white); bar(v(1.4, TOP + 1, -1.4), v(0, TOP + 5, -0.6), 0.16, white);
+  bar(v(0, TOP + 5, -0.6), v(0, TOP + 4.2, 1.2), 0.12, white);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
+  beacon.position.set(0, TOP + 5.35, -0.6); scene.add(beacon);
+  // monkey board, where the derrickhand racks pipe
+  const MB = F + 27;
+  box(5.4, 0.18, 2.2, grating, 0, MB, -half(MB) - 1.1);
+  for (let i = 0; i < 9; i++) bar(v(-2.4 + i * 0.6, MB, -half(MB)), v(-2.4 + i * 0.6, MB, -half(MB) + 2.4), 0.08, steel);
+  rail([v(-2.7, MB, -half(MB)), v(-2.7, MB, -half(MB) - 2.2), v(2.7, MB, -half(MB) - 2.2), v(2.7, MB, -half(MB))], white);
+  // stands of drill pipe racked on the setback, leaning into the board
+  for (const sx of [-1, 1]) for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+    const x = sx * (1.1 + c * 0.42), z = -1.2 - r * 0.42;
+    tube(v(x, F + 0.1, z), v(x * 0.95, MB + 1.2, -half(MB) + 0.3 + r * 0.25), 0.1, steel, 8);
+  }
+  // guide rail for the top drive
+  bar(v(0, F + 3, -1.25), v(0, TOP - 2, -0.9), 0.32, darksteel);
+
+  // ---- doghouse on a deck off the left side, stairs on the right ----
+  box(4.2, 0.4, 8, navy, -8.6, F - 0.2, 0);
+  for (const z of [-3.5, 3.5]) bar(v(-10.4, F - 0.4, z), v(-6.2, 2, z), 0.3, navy);
+  box(3.6, 3, 6.4, white, -8.8, F + 1.5, 0);
+  box(3.7, 0.25, 6.5, navy, -8.8, F + 3.1, 0);
+  for (const z of [-1.6, 1.6]) box(0.05, 1, 2, glass, -7.0, F + 1.9, z);
+  box(0.05, 1, 3.4, glass, -10.62, F + 1.9, 0);
+  box(1.1, 2.1, 0.05, darksteel, -8.8, F + 1.1, 3.22);
+  const stairs = (x, z0, z1) => {
+    const n = 20;
+    for (let i = 0; i < n; i++) box(1.3, 0.08, 0.5, grating, x, (F * (i + 0.5)) / n, z0 + ((z1 - z0) * (i + 0.5)) / n);
+    for (const dx of [-0.7, 0.7]) { bar(v(x + dx, 0, z0), v(x + dx, F, z1), 0.12, white); tube(v(x + dx, 1.1, z0), v(x + dx, F + 1.1, z1), 0.04, white, 6); }
+    box(1.6, 0.15, 1.6, grating, x, F, z1 - 0.6);
+  };
+  stairs(7.4, 11, 1.2);
+
+  // ---- V-door ramp and catwalk in front ----
+  bar(v(0, F, 6.6), v(0, 1.45, 13.5), 0.25, navy);
+  link(v(0, F + 0.05, 6.6), v(0, 1.5, 13.5), steel, (len) => new THREE.BoxGeometry(2.2, len, 0.08));
+  box(2.8, 1.4, 9, navy, 0, 0.7, 17.5);
+  box(2.6, 0.05, 8.8, grating, 0, 1.42, 17.5);
+  tube(v(0, 1.62, 13.4), v(0, 1.62, 21.6), 0.17, steel, 12);
+  for (const z of [14, 21]) box(3.4, 0.5, 0.5, darksteel, 2.8, 0.25, z);
+  for (let i = 0; i < 5; i++) tube(v(2.2 + i * 0.36, 0.7, 13.6), v(2.2 + i * 0.36, 0.7, 21.4), 0.17, steel, 12);
+
+  for (const [m, geos] of buckets) {
+    const mesh = new THREE.Mesh(mergeGeometries(geos), m);
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+
+  // ---- moving parts: travelling block, top drive, drill line, pipe ----
+  const block = new THREE.Group();
+  block.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.4, 1.2), navy), { castShadow: true }));
+  for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.16, 24), steel); s.quaternion.copy(alongX); s.position.set(-0.45 + i * 0.3, 0.7, 0); block.add(s); }
+  const td = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3, 1.4), white); td.position.y = -2.8; td.castShadow = true; block.add(td);
+  const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.8, 24), darksteel); motor.position.set(0, -2.3, -0.9); block.add(motor);
+  scene.add(block);
+  const lines = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 4), darksteel); scene.add(lines);
+  const lines2 = lines.clone(); scene.add(lines2);
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1, 12), steel); pipe.castShadow = true; scene.add(pipe);
+
+  // ---- callouts: labels on pointer lines, pinned to parts; click one for details ----
+  const spots = [
+    { at: () => v(0, TOP + 1.6, 0), label: "Crown block", tag: "Top of the mast", title: "Crown block", text: "A row of sheaves at the very top carries the drill line that hoists the whole drill string." },
+    { at: () => v(0, MB, -half(MB) - 1.6), label: "Monkey board", tag: "Up the mast", title: "Monkey board", text: "The derrickhand's platform. Stands of three pipe joints are racked here while a bit is changed." },
+    { at: () => corner(F + 17, -1, 1), label: "Mast", tag: "The tower", title: "Mast", text: "Raised in one piece from the ground. It carries the full weight of the drill string, often more than 500,000 pounds." },
+    { at: () => block.position.clone().add(v(0.6, -2.8, 0.7)), label: "Top drive", tag: "Moving", title: "Top drive", text: "Turns the drill string from above. Bakken wells go about two miles down, then up to three miles sideways through the shale.", ask: "How many permits were filed in McKenzie County in 2024?" },
+    { at: () => v(0, F + 2.3, -5), label: "Drawworks", tag: "Rig floor", title: "Drawworks", text: "The big winch. Its drum reels the drill line in and out to raise and lower the pipe." },
+    { at: () => v(-8.8, F + 3.1, 0), label: "Doghouse", tag: "Rig floor", title: "Doghouse", text: "The driller's cabin, where depth, weight on bit and mud readings are watched around the clock." },
+    { at: () => v(4.5, F + 0.1, 4.5), label: "Drill floor", tag: "Rig floor", title: "Drill floor", text: "Where the crew makes up and breaks out pipe around the rotary table, about 25 feet above the ground." },
+    { at: () => v(1.7, 3, 0.7), label: "BOP", tag: "Under the floor", title: "Blowout preventer (BOP)", text: "Stacked rams and an annular valve that can seal the well. North Dakota's rules set how it must be tested." },
+    { at: () => v(6, 4.5, 6), label: "Substructure", tag: "The base", title: "Substructure", text: "The steel base that lifts the floor above the BOP. Bakken rigs walk on it from well to well on one pad." },
+    { at: () => v(0, 1.5, 17.5), label: "Catwalk", tag: "Pipe handling", title: "Catwalk and V-door", text: "Each 30-foot joint slides up this ramp onto the rig floor. A two-mile lateral needs hundreds of them." },
+    { at: () => bakken.clone(), label: "McKenzie County", tag: "On the map", title: "McKenzie County", text: "Watford City sits at the heart of the Bakken, North Dakota's busiest oil and gas county.", ask: "How much gas did McKenzie County wells produce in 2024?" },
+  ];
+  const layer = document.getElementById("callouts"), svg = layer.querySelector("svg"), NS = "http://www.w3.org/2000/svg";
+  for (const s of spots) {
+    s.el = document.createElement("button");
+    s.el.className = "callout"; s.el.type = "button"; s.el.textContent = s.label;
+    s.el.setAttribute("aria-expanded", "false");
+    s.el.addEventListener("click", () => (open === s ? close() : show(s)));
+    s.line = document.createElementNS(NS, "line"); s.dot = document.createElementNS(NS, "circle"); s.dot.setAttribute("r", 2.6);
+    svg.append(s.line, s.dot); layer.append(s.el);
+  }
+  const card = document.getElementById("info");
+  let open = null;
+  function show(s) {
+    close(); open = s; s.el.setAttribute("aria-expanded", "true"); pauseSpin(15000);
+    card.innerHTML = `<small></small><h3></h3><p></p><div class="actions"></div>`;
+    card.querySelector("small").textContent = s.tag; card.querySelector("h3").textContent = s.title; card.querySelector("p").textContent = s.text;
+    const actions = card.querySelector(".actions");
+    if (s.ask) { const b = document.createElement("button"); b.className = "primary"; b.textContent = `Ask: ${s.ask}`; b.onclick = () => { close(); window.basinAsk?.(s.ask); }; actions.append(b); }
+    const x = document.createElement("button"); x.textContent = "Close"; x.onclick = close; actions.append(x);
+    const r = s.el.getBoundingClientRect();  // place once: a card that follows a moving part is hard to click
+    card.style.left = Math.min(Math.max(r.left + r.width / 2, 150), innerWidth - 150) + "px"; card.style.top = Math.max(r.top, 230) + "px";
+    card.hidden = false;
+  }
+  function close() { if (open) open.el.setAttribute("aria-expanded", "false"); open = null; card.hidden = true; }
+  addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+
+  // turntable: the header button toggles it; touching the model pauses it for a while
+  const spinBtn = document.getElementById("spin");
+  let spinOn = !reduce, resume;
+  spinBtn.setAttribute("aria-pressed", spinOn);
+  spinBtn.addEventListener("click", () => { spinOn = !spinOn; spinBtn.setAttribute("aria-pressed", spinOn); controls.autoRotate = spinOn; });
+  function pauseSpin(ms = 6000) { controls.autoRotate = false; clearTimeout(resume); resume = setTimeout(() => { controls.autoRotate = spinOn; }, ms); }
+  canvas.addEventListener("pointerdown", () => pauseSpin());
+  canvas.addEventListener("wheel", () => pauseSpin(), { passive: true });
+  document.getElementById("resetview").addEventListener("click", () => { close(); flyFrom = camera.position.clone(); intro = 0; });
+
+  // keep the rig centred in the part of the screen the chat panel doesn't cover
+  function resize() {
+    const w = innerWidth, h = innerHeight, mobile = w <= 820;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.fov = mobile ? 58 : 36;
+    const panel = document.querySelector(".chat").getBoundingClientRect();
+    if (mobile) camera.setViewOffset(w, h, 0, Math.round(panel.height * 0.4), w, h);
+    else camera.setViewOffset(w, h, Math.round((panel.width + 16) / 2), 0, w, h);
+    camera.updateProjectionMatrix();
+  }
+  addEventListener("resize", resize); resize();
+
+  const timer = new THREE.Timer(), p = new THREE.Vector3();
+  let flyFrom = camera.position.clone(), intro = reduce ? 1 : 0;
+  if (reduce) camera.position.copy(HOME);
+  renderer.setAnimationLoop((now) => {
+    timer.update(now);
+    const dt = Math.min(timer.getDelta(), 0.05), t = timer.getElapsed();
+    if (intro < 1) {
+      controls.enabled = false;
+      intro = Math.min(intro + dt / 2.4, 1);
+      camera.position.lerpVectors(flyFrom, HOME, 1 - Math.pow(1 - intro, 3));
+      if (intro === 1) controls.enabled = true;
+    }
+    controls.update();
+    // hoisting: the block rides the mast; drill line above it, pipe below into the rotary table
+    const by = 24 + Math.sin(t * (reduce ? 0.1 : 0.3)) * 12;
+    block.position.set(0, by, -0.2);
+    for (const [ln, x] of [[lines, -0.35], [lines2, 0.35]]) { ln.position.set(x, (TOP + 1 + by + 1.2) / 2, 0); ln.scale.y = TOP + 1 - by - 1.2; }
+    const pb = by - 4.3; pipe.position.set(0, (F + pb) / 2, -0.2); pipe.scale.y = Math.max(pb - F, 0.01);
+    beacon.visible = Math.sin(t * 3) > -0.3;
+    pinRing.scale.setScalar(1 + (t % 2) * 0.6); pinRing.material.opacity = 1 - (t % 2) / 2;
+    renderer.render(scene, camera);
+    // callouts: labels sit to the left or right of the rig, on pointer lines to their parts
+    const w = innerWidth, h = innerHeight, sx = (q) => [(q.x + 1) / 2 * w, (1 - q.y) / 2 * h];
+    const [cx, base] = sx(p.set(0, 0, 0).project(camera)), [, top] = sx(p.set(0, TOP, 0).project(camera));
+    const reach = (base - top) * 0.3 + 40, maxX = document.querySelector(".chat").getBoundingClientRect().left - 20;
+    const sides = { "-1": [], 1: [] };
+    for (const s of spots) {
+      p.copy(s.at()).project(camera);
+      [s.ax, s.ay] = sx(p);
+      s.vis = p.z < 1 && intro === 1;
+      sides[s.ax < cx ? -1 : 1].push(s);
+    }
+    for (const [side, list] of Object.entries(sides)) {
+      list.sort((a, b) => a.ay - b.ay);
+      let last = -Infinity;
+      for (const s of list) {
+        const ly = Math.max(s.ay, last + 30); last = ly;
+        const lx = side < 0 ? Math.max(cx - reach, 16) : Math.min(cx + reach, maxX);
+        s.el.hidden = !s.vis; s.line.style.display = s.dot.style.display = s.vis ? "" : "none";
+        s.el.style.transform = side < 0 ? `translate(${lx}px, ${ly}px) translate(-100%, -50%)` : `translate(${lx}px, ${ly}px) translate(0, -50%)`;
+        s.line.setAttribute("x1", s.ax); s.line.setAttribute("y1", s.ay); s.line.setAttribute("x2", lx); s.line.setAttribute("y2", ly);
+        s.dot.setAttribute("cx", s.ax); s.dot.setAttribute("cy", s.ay);
+      }
+    }
+  });
+}
 </script>
 </body>
 </html>
