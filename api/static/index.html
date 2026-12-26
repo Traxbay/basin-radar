@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0e1a">
+<meta name="theme-color" content="#06101f">
 <title>Basin Radar · North Dakota oil & gas answers</title>
 <style>
   :root {
-    --bg: #0a0e1a; --glass: rgba(13, 17, 29, 0.72); --glass-hi: rgba(24, 30, 48, 0.78);
-    --text: #ece8df; --muted: #9aa3b4; --faint: #646d80; --line: rgba(255, 255, 255, 0.09);
-    --accent: #f59e0b; --flare: #fb7a3c; --accent-soft: rgba(245, 158, 11, 0.14);
-    --ok: #34d399; --bad: #f87171; --radius: 20px;
-    --panel-w: min(480px, calc(100vw - 32px));
+    --bg: #050c1a; --glass: rgba(9, 20, 42, 0.66); --text: #f4f7fb; --muted: #a9b8cf; --faint: #6f819e;
+    --line: rgba(255, 255, 255, 0.1); --accent: #ffffff; --blue: #8fb6ff; --accent-soft: rgba(143, 182, 255, 0.16);
+    --ok: #5eead4; --bad: #fca5a5; --radius: 20px;
+    --panel-w: min(470px, calc(100vw - 32px));
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
   body {
     margin: 0; color: var(--text); overflow: hidden;
     font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-    /* shown while the 3D scene loads, and instead of it when WebGL is unavailable */
-    background: radial-gradient(120% 80% at 30% 100%, #5a2c22 0%, #23182a 35%, var(--bg) 75%);
+    /* the studio backdrop; the canvas is transparent over it */
+    background: radial-gradient(70% 70% at 36% 46%, #1b3768 0%, #0d1f42 42%, var(--bg) 100%);
   }
-  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; outline: none; touch-action: none; }
+  #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; outline: none; touch-action: none; cursor: grab; }
+  #scene:active { cursor: grabbing; }
   button, select, textarea { font: inherit; color: inherit; }
-  a { color: var(--accent); }
+  a { color: var(--blue); }
   [hidden] { display: none !important; }
   .glass {
     background: var(--glass); border: 1px solid var(--line);
-    backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(20px) saturate(140%); -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35);
   }
 
   /* header bar: brand plus every piece of fixed status */
@@ -38,28 +38,30 @@
   }
   .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .brand svg { flex: none; }
-  .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.01em; font-weight: 650; white-space: nowrap; }
-  .brand h1 span { color: var(--accent); }
-  .brand small { display: block; color: var(--faint); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; margin-top: -2px; white-space: nowrap; }
+  .brand h1 { margin: 0; font-size: 1.05rem; letter-spacing: 0.02em; font-weight: 650; white-space: nowrap; }
+  .brand h1 span { font-weight: 400; color: var(--muted); }
+  .brand small { display: block; color: var(--faint); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; margin-top: -2px; white-space: nowrap; }
   .chips { display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 0; }
   .chip {
     display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 999px;
-    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03); color: var(--muted);
+    border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04); color: var(--muted);
     font-size: 0.82rem; white-space: nowrap; font-variant-numeric: tabular-nums;
   }
   .chip b { color: var(--text); font-weight: 600; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex: none; }
-  #health.ok .dot { background: var(--ok); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.6); animation: pulse 2.4s infinite; }
+  #health.ok .dot { background: var(--ok); box-shadow: 0 0 0 0 rgba(94, 234, 212, 0.6); animation: pulse 2.4s infinite; }
   #health.bad .dot { background: var(--bad); }
-  @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 7px rgba(94, 234, 212, 0); } 100% { box-shadow: 0 0 0 0 rgba(94, 234, 212, 0); } }
   .chip select { background: transparent; border: 0; color: var(--text); font-weight: 600; padding: 0; cursor: pointer; }
-  .chip select option { background: #141a2a; }
+  .chip select option { background: #0d1f42; }
   .iconbtn {
-    height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.05);
+    height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06);
     display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 0.82rem; white-space: nowrap; transition: background 0.15s, border-color 0.15s;
   }
-  .iconbtn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.18); }
-  .iconbtn[aria-pressed="false"] { color: var(--muted); }
+  .iconbtn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.22); }
+  .iconbtn[aria-pressed="false"] { color: var(--faint); }
+  #newchat { background: #fff; color: #0b1a36; border-color: #fff; font-weight: 600; }
+  #newchat:hover { background: #dfe9fb; }
 
   /* chat panel */
   .chat {
@@ -67,50 +69,50 @@
     border-radius: var(--radius); display: flex; flex-direction: column; overflow: hidden;
   }
   #log { flex: 1; overflow-y: auto; padding: 22px 20px 8px; scroll-behavior: smooth; overscroll-behavior: contain; }
-  #log::-webkit-scrollbar { width: 8px; } #log::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 8px; }
+  #log::-webkit-scrollbar { width: 8px; } #log::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 8px; }
   .empty { padding: 18px 4px 4px; }
-  .empty h2 { font-size: 1.5rem; line-height: 1.25; margin: 0 0 8px; font-weight: 650; letter-spacing: -0.01em; }
-  .empty h2 em { font-style: normal; background: linear-gradient(90deg, var(--accent), var(--flare)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .empty h2 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 8px; font-weight: 650; letter-spacing: -0.015em; }
+  .empty h2 em { font-style: normal; background: linear-gradient(90deg, #fff, var(--blue)); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .empty p { color: var(--muted); margin: 0 0 18px; }
   .suggest { display: grid; gap: 8px; }
   .suggest button {
-    text-align: left; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.03);
+    text-align: left; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.04);
     cursor: pointer; color: var(--text); display: flex; gap: 10px; align-items: center; transition: background 0.15s, transform 0.15s, border-color 0.15s;
   }
-  .suggest button:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(245, 158, 11, 0.35); transform: translateX(2px); }
-  .suggest button span { color: var(--accent); }
+  .suggest button:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(143, 182, 255, 0.45); transform: translateX(2px); }
+  .suggest button span { color: var(--blue); }
 
   .msg { margin: 0 0 18px; animation: rise 0.28s ease-out; }
   @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
   .msg.user { display: flex; justify-content: flex-end; }
   .msg.user .bubble {
-    max-width: 85%; background: linear-gradient(135deg, #d97706, #ea580c); color: #fff; padding: 10px 14px;
+    max-width: 85%; background: #fff; color: #0b1a36; padding: 10px 14px;
     border-radius: 18px 18px 4px 18px; white-space: pre-wrap; overflow-wrap: anywhere;
   }
   .msg.bot { display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
-  .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); border: 1px solid rgba(245, 158, 11, 0.3); }
+  .avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); border: 1px solid rgba(143, 182, 255, 0.35); }
   .msg.bot .body { min-width: 0; }
   .answer { white-space: pre-wrap; overflow-wrap: anywhere; padding-top: 3px; }
   .answer.refused { color: var(--muted); font-style: italic; }
   .cite {
     display: inline-grid; place-items: center; min-width: 1.35em; height: 1.35em; padding: 0 4px; margin: 0 1px; vertical-align: 1px;
-    background: var(--accent-soft); color: var(--accent); border-radius: 6px; font-size: 0.75em; font-weight: 700; text-decoration: none;
+    background: var(--accent-soft); color: var(--blue); border-radius: 6px; font-size: 0.75em; font-weight: 700; text-decoration: none;
   }
-  .cite:hover { background: var(--accent); color: #1a1205; }
+  .cite:hover { background: #fff; color: #0b1a36; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; color: var(--faint); font-size: 0.78rem; }
   .tag { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
   .meta button { background: none; border: 0; color: var(--faint); cursor: pointer; padding: 2px 4px; border-radius: 6px; font-size: 0.78rem; }
-  .meta button:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+  .meta button:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
   details.sources { margin-top: 10px; }
   details.sources > summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; list-style: none; display: inline-flex; gap: 6px; align-items: center; }
   details.sources > summary::-webkit-details-marker { display: none; }
   details.sources > summary::before { content: "▸"; transition: transform 0.15s; }
   details.sources[open] > summary::before { transform: rotate(90deg); }
   .srcs { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; }
-  .srcs li { background: rgba(255, 255, 255, 0.035); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; transition: border-color 0.3s; }
-  .srcs li.flash { border-color: var(--accent); }
+  .srcs li { background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 0.85rem; transition: border-color 0.3s; }
+  .srcs li.flash { border-color: var(--blue); }
   .srcs .head { display: flex; gap: 8px; align-items: baseline; }
-  .srcs .head b { color: var(--accent); }
+  .srcs .head b { color: var(--blue); }
   .srcs .score { margin-left: auto; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .snippet { color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
   .tablewrap { overflow-x: auto; margin-top: 8px; }
@@ -125,40 +127,55 @@
   @keyframes blink { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
   .pending-note { color: var(--faint); font-size: 0.8rem; }
   .error { color: var(--bad); }
-  .error button { margin-left: 6px; background: none; border: 1px solid rgba(248, 113, 113, 0.4); color: var(--bad); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
+  .error button { margin-left: 6px; background: none; border: 1px solid rgba(252, 165, 165, 0.4); color: var(--bad); border-radius: 999px; padding: 1px 10px; cursor: pointer; }
 
   /* composer */
-  form.composer { padding: 10px 12px 12px; border-top: 1px solid var(--line); background: rgba(10, 13, 22, 0.4); }
-  .field { display: flex; align-items: flex-end; gap: 8px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 16px; padding: 6px 6px 6px 14px; transition: border-color 0.15s, box-shadow 0.15s; }
-  .field:focus-within { border-color: rgba(245, 158, 11, 0.55); box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1); }
+  form.composer { padding: 10px 12px 12px; border-top: 1px solid var(--line); background: rgba(5, 12, 26, 0.35); }
+  .field { display: flex; align-items: flex-end; gap: 8px; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); border-radius: 16px; padding: 6px 6px 6px 14px; transition: border-color 0.15s, box-shadow 0.15s; }
+  .field:focus-within { border-color: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 4px rgba(143, 182, 255, 0.14); }
   textarea { flex: 1; resize: none; border: 0; outline: 0; background: transparent; padding: 7px 0; max-height: 160px; line-height: 1.45; }
   textarea::placeholder { color: var(--faint); }
-  #send { width: 38px; height: 38px; flex: none; border: 0; border-radius: 12px; cursor: pointer; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--flare)); color: #1a1205; transition: transform 0.12s, opacity 0.15s; }
-  #send:hover { transform: scale(1.05); } #send:disabled { opacity: 0.35; cursor: default; transform: none; }
+  #send { width: 38px; height: 38px; flex: none; border: 0; border-radius: 12px; cursor: pointer; display: grid; place-items: center; background: #fff; color: #0b1a36; transition: transform 0.12s, opacity 0.15s; }
+  #send:hover { transform: scale(1.05); } #send:disabled { opacity: 0.3; cursor: default; transform: none; }
   .hint { color: var(--faint); font-size: 0.72rem; margin: 6px 4px 0; display: flex; justify-content: space-between; gap: 8px; }
 
-  /* 3D scene overlays */
-  .rig-hint { position: fixed; z-index: 1; left: 20px; bottom: 18px; color: rgba(236, 232, 223, 0.55); font-size: 0.78rem; pointer-events: none; letter-spacing: 0.02em; }
-  #info {
-    position: fixed; z-index: 4; width: 270px; padding: 14px 16px; border-radius: 16px; font-size: 0.86rem;
-    transform: translate(-50%, calc(-100% - 18px)); pointer-events: auto; animation: rise 0.2s ease-out;
+  /* product-viewer overlays */
+  .stage-title { position: fixed; z-index: 1; left: 32px; top: 96px; pointer-events: none; }
+  .stage-title small { color: var(--blue); letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.72rem; font-weight: 600; }
+  .stage-title div { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; margin-top: 6px; }
+  .stage-title p { margin: 8px 0 0; color: var(--muted); font-size: 0.88rem; max-width: 300px; }
+  .rig-hint { position: fixed; z-index: 1; left: 24px; bottom: 18px; padding: 6px 6px 6px 14px; border-radius: 999px; background: rgba(9, 20, 42, 0.6); border: 1px solid var(--line); backdrop-filter: blur(10px); color: var(--muted); font-size: 0.78rem; letter-spacing: 0.04em; display: flex; gap: 10px; align-items: center; }
+  .rig-hint button { pointer-events: auto; }
+  .hs {
+    position: fixed; z-index: 1; left: 0; top: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%;
+    border: 1.5px solid #fff; background: rgba(11, 26, 54, 0.55); color: #fff; cursor: pointer; display: grid; place-items: center;
+    font-size: 16px; line-height: 1; padding: 0; backdrop-filter: blur(4px); transition: background 0.15s, transform 0.15s;
   }
-  #info h3 { margin: 0 0 4px; font-size: 0.95rem; color: var(--accent); }
+  .hs::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.5); animation: ring 2.6s infinite; }
+  .hs:hover, .hs[aria-expanded="true"] { background: #fff; color: #0b1a36; }
+  @keyframes ring { from { transform: scale(0.8); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+  #info {
+    position: fixed; z-index: 4; width: 280px; padding: 14px 16px; border-radius: 16px; font-size: 0.86rem;
+    transform: translate(-50%, calc(-100% - 22px)); animation: rise 0.2s ease-out;
+  }
+  #info small { color: var(--blue); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.66rem; font-weight: 600; }
+  #info h3 { margin: 2px 0 4px; font-size: 1rem; }
   #info p { margin: 0; color: var(--muted); }
-  #info .actions { display: flex; gap: 8px; margin-top: 10px; }
-  #info button { border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 0.8rem; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); }
-  #info button.primary { background: var(--accent); color: #1a1205; border-color: transparent; font-weight: 600; }
+  #info .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  #info button { border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 0.8rem; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.08); }
+  #info button.primary { background: #fff; color: #0b1a36; border-color: transparent; font-weight: 600; }
 
-  @media (max-width: 1100px) { .stat { display: none; } }
+  @media (max-width: 1100px) { .stat { display: none; } .stage-title p { display: none; } }
   @media (max-width: 820px) {
     .bar { left: 8px; right: 8px; top: 8px; gap: 8px; padding: 0 8px 0 12px; }
     .brand small, .bar .label { display: none; }
-    .chat { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 64vh; height: 64dvh; }
-    .rig-hint { top: 74px; bottom: auto; left: 14px; }
+    .chat { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; height: 62vh; height: 62dvh; }
+    .stage-title { left: 16px; top: 76px; } .stage-title div { font-size: 1.3rem; }
+    .rig-hint { display: none; }
     #health .txt, .hint { display: none; }
   }
-  @media (max-width: 420px) { #newchat .label, #spin { display: none; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } #log { scroll-behavior: auto; } }
+  @media (max-width: 420px) { #spin { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } #log { scroll-behavior: auto; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -168,15 +185,20 @@
 </script>
 </head>
 <body>
-<canvas id="scene" aria-label="Interactive 3D drilling rig on the North Dakota prairie. Drag to rotate, scroll to zoom, click a part to learn about it."></canvas>
+<canvas id="scene" aria-label="Interactive 3D model of a Bakken land drilling rig. Drag to rotate, scroll to zoom, use the plus markers for details."></canvas>
+<div class="stage-title" aria-hidden="true">
+  <small>Bakken · Williston Basin</small>
+  <div>Land drilling rig</div>
+  <p>Drag to turn it, scroll to zoom, and open the + markers to explore the parts.</p>
+</div>
 
 <header class="bar glass">
   <div class="brand">
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="14" fill="none" stroke="#f59e0b" stroke-opacity=".35" stroke-width="1.5"/>
-      <circle cx="16" cy="16" r="8.5" fill="none" stroke="#f59e0b" stroke-opacity=".55" stroke-width="1.5"/>
-      <path d="M16 16 L16 2 A14 14 0 0 1 28.1 9 Z" fill="#f59e0b" fill-opacity=".35"/>
-      <circle cx="16" cy="16" r="2.6" fill="#fb7a3c"/>
+      <circle cx="16" cy="16" r="14" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="1.5"/>
+      <circle cx="16" cy="16" r="8.5" fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="1.5"/>
+      <path d="M16 16 L16 2 A14 14 0 0 1 28.1 9 Z" fill="#8fb6ff" fill-opacity=".45"/>
+      <circle cx="16" cy="16" r="2.6" fill="#ffffff"/>
     </svg>
     <div><h1>Basin <span>Radar</span></h1><small>North Dakota · Bakken</small></div>
   </div>
@@ -218,14 +240,15 @@
   </form>
 </section>
 
-<div class="rig-hint" id="righint" hidden>Drag to rotate · scroll to zoom · click the rig</div>
+
+<div class="rig-hint" id="righint">Drag to rotate · scroll to zoom · open the + markers <button class="iconbtn" id="resetview" type="button">Reset view</button></div>
 <div id="info" class="glass" role="dialog" aria-live="polite" hidden></div>
 
 <script type="module">
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ROUTES = { SQL: "From the database", DOCS: "From the regulations", HYBRID: "Database + regulations" };
-const BOT_ICON = `<svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#f59e0b" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#fb7a3c"/></svg>`;
+const BOT_ICON = `<svg width="14" height="14" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#8fb6ff" stroke-width="3"/><circle cx="16" cy="16" r="4" fill="#ffffff"/></svg>`;
 
 // ---- header status -------------------------------------------------------
 async function checkHealth() {
@@ -367,378 +390,326 @@ setInterval(checkHealth, 60000);
 </script>
 
 <script type="module">
-// ---- 3D drilling rig on the prairie -------------------------------------
+// ---- 3D product viewer: a Bakken land drilling rig on a turntable --------
 // Loaded on its own so the chat works even if WebGL or the CDN is unavailable.
 const canvas = document.getElementById("scene");
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let THREE, OrbitControls;
+let THREE, OrbitControls, RoomEnvironment, mergeGeometries;
 try {
   THREE = await import("three");
   ({ OrbitControls } = await import("three/addons/controls/OrbitControls.js"));
+  ({ RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js"));
+  ({ mergeGeometries } = await import("three/addons/utils/BufferGeometryUtils.js"));
   start();
 } catch (err) {
-  console.warn("3D scene unavailable:", err);
+  console.warn("3D viewer unavailable:", err);
   canvas.remove();
+  document.querySelector(".stage-title").remove();
+  document.getElementById("righint").remove();
 }
 
 function start() {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x1b1624, 0.0032);
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 2000);
-  camera.position.set(150, 80, 190);  // flies in to HOME
-  const HOME = new THREE.Vector3(92, 34, 112);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;  // studio reflections on the steel
+  scene.environmentIntensity = 0.75;
 
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 600);
+  const HOME = new THREE.Vector3(78, 32, 90);
+  camera.position.set(150, 90, 180);  // flies in to HOME
   const controls = new OrbitControls(camera, canvas);
-  controls.target.set(0, 24, 0);
-  controls.enableDamping = true; controls.dampingFactor = 0.06;
+  controls.target.set(0, 22, 0);
+  controls.enableDamping = true; controls.dampingFactor = 0.07;
   controls.enablePan = false;
-  controls.minDistance = 30; controls.maxDistance = 220;
-  controls.maxPolarAngle = Math.PI * 0.47;
-  controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.35;
+  controls.minDistance = 35; controls.maxDistance = 190;
+  controls.minPolarAngle = 0.25; controls.maxPolarAngle = Math.PI * 0.5;
+  controls.autoRotate = !reduce; controls.autoRotateSpeed = 0.6;
   controls.enabled = false;  // until the fly-in ends
 
-  const clickable = [];  // groups with userData.info
-  const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0.15, ...o });
-  const box = (w, h, d, m) => { const x = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); x.castShadow = x.receiveShadow = true; return x; };
-  const up = new THREE.Vector3(0, 1, 0);
-  function beam(a, b, r, m, parent) {
-    const d = new THREE.Vector3().subVectors(b, a);
-    const x = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 6), m);
-    x.position.copy(a).addScaledVector(d, 0.5);
-    x.quaternion.setFromUnitVectors(up, d.normalize());
-    x.castShadow = true;
-    parent.add(x);
-    return x;
+  // lights: white key with shadows, cool blue rim from behind, soft fill
+  const key = new THREE.DirectionalLight(0xffffff, 2.4);
+  key.position.set(35, 70, 30); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.04;
+  Object.assign(key.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 10, far: 180 });
+  const rim = new THREE.DirectionalLight(0x8fb6ff, 2.2); rim.position.set(-40, 40, -50);
+  scene.add(key, rim, new THREE.HemisphereLight(0xdbe7ff, 0x0b1a36, 0.5));
+
+  // materials
+  const phys = (o) => new THREE.MeshPhysicalMaterial(o);
+  const white = phys({ color: 0xeef2f7, roughness: 0.42, metalness: 0.05, clearcoat: 0.5, clearcoatRoughness: 0.35 });
+  const navy = phys({ color: 0x1c3f7c, roughness: 0.4, metalness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+  const steel = phys({ color: 0x9aa4b2, roughness: 0.32, metalness: 0.9 });
+  const darksteel = phys({ color: 0x3a4352, roughness: 0.5, metalness: 0.7 });
+  const red = phys({ color: 0xb3262b, roughness: 0.38, metalness: 0.2, clearcoat: 0.7 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x1a2c4d, emissive: 0xbcd4ff, emissiveIntensity: 0.55, roughness: 0.1, metalness: 0.4 });
+  const gratingTex = (() => {
+    const c = document.createElement("canvas"); c.width = c.height = 64;
+    const g = c.getContext("2d"); g.fillStyle = "#2b3444"; g.fillRect(0, 0, 64, 64);
+    g.strokeStyle = "#9aa6b8"; g.lineWidth = 5;
+    for (let i = 0; i <= 64; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 64); g.stroke(); }
+    g.lineWidth = 3; for (let i = 0; i <= 64; i += 32) { g.beginPath(); g.moveTo(0, i); g.lineTo(64, i); g.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(40, 40); t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8; return t;
+  })();
+  const grating = phys({ map: gratingTex, roughness: 0.55, metalness: 0.6 });
+
+  // geometry is collected per material and merged, so the whole rig draws in a handful of calls
+  const buckets = new Map();
+  const Y = new THREE.Vector3(0, 1, 0), M = new THREE.Matrix4(), ONE = new THREE.Vector3(1, 1, 1);
+  const v = (x, y, z) => new THREE.Vector3(x, y, z);
+  function put(geo, m, pos, quat = new THREE.Quaternion()) {
+    geo.applyMatrix4(M.compose(pos, quat, ONE));
+    if (!buckets.has(m)) buckets.set(m, []);
+    buckets.get(m).push(geo.index ? geo.toNonIndexed() : geo);
   }
-  const put = (parent, o) => { parent.add(o); return o; };
-  function info(group, title, text, question) { group.userData.info = { title, text, question }; clickable.push(group); return group; }
-
-  // sky: dusk glow low in the south-west, night overhead
-  const sunDir = new THREE.Vector3(-0.8, 0.05, -0.6).normalize();
-  scene.add(new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { sun: { value: sunDir } },
-    vertexShader: `varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
-    fragmentShader: `uniform vec3 sun; varying vec3 vDir;
-      void main(){
-        float h = max(vDir.y, 0.);
-        vec3 col = mix(vec3(.16,.10,.16), vec3(.02,.035,.08), pow(h, .45));
-        float g = pow(max(dot(normalize(vec3(vDir.x,0.,vDir.z)), normalize(vec3(sun.x,0.,sun.z))), 0.), 3.);
-        col += vec3(.95,.38,.16) * g * exp(-h * 9.) * .9;
-        col += vec3(.55,.2,.3) * exp(-h * 4.) * .25;
-        gl_FragColor = vec4(col, 1.);
-      }`,
-  })));
-
-  // stars
-  { const n = 1400, p = new Float32Array(n * 3);
-    for (let i = 0; i < n; i++) {
-      const th = Math.random() * Math.PI * 2, ph = Math.acos(Math.random() * 0.92);  // upper hemisphere
-      p.set([Math.sin(ph) * Math.cos(th) * 800, Math.cos(ph) * 800 + 20, Math.sin(ph) * Math.sin(th) * 800], i * 3);
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3));
-    scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xdfe6ff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.8 })));
+  const rotY = (a) => new THREE.Quaternion().setFromAxisAngle(Y, a);
+  const box = (w, h, d, m, x, y, z, ry = 0) => put(new THREE.BoxGeometry(w, h, d), m, v(x, y, z), rotY(ry));
+  const cyl = (rt, rb, h, m, x, y, z, seg = 28, q) => put(new THREE.CylinderGeometry(rt, rb, h, seg), m, v(x, y, z), q);
+  const alongX = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
+  function link(a, b, m, geoFor) {
+    const d = b.clone().sub(a), len = d.length();
+    put(geoFor(len), m, a.clone().addScaledVector(d, 0.5), new THREE.Quaternion().setFromUnitVectors(Y, d.normalize()));
   }
-
-  // northern lights over the northern horizon
-  const auroraMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false,
-    uniforms: { t: { value: 0 } },
-    vertexShader: `uniform float t; varying vec2 vUv;
-      void main(){ vUv = uv; vec3 p = position; p.z += sin(uv.x * 9. + t * .25) * 18. + sin(uv.x * 23. - t * .4) * 6.;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
-    fragmentShader: `uniform float t; varying vec2 vUv;
-      void main(){
-        float bands = .55 + .45 * sin(vUv.x * 40. + sin(vUv.x * 7. + t * .3) * 4. + t * .2);
-        float edge = smoothstep(0., .12, vUv.x) * smoothstep(1., .88, vUv.x);
-        float a = pow(1. - vUv.y, 1.6) * smoothstep(0., .08, vUv.y) * bands * edge;
-        vec3 col = mix(vec3(.15,.95,.55), vec3(.55,.3,.9), smoothstep(.35, 1., vUv.y));
-        gl_FragColor = vec4(col * a * .55, a);
-      }`,
-  });
-  for (const [ang, y] of [[2.0, 150], [2.6, 175], [3.25, 160], [1.3, 140]]) {
-    const a = new THREE.Mesh(new THREE.PlaneGeometry(520, 170, 96, 1), auroraMat);
-    a.position.set(Math.cos(ang) * 520, y, Math.sin(ang) * 520); a.lookAt(0, y, 0);
-    scene.add(a);
-  }
-
-  // light: low dusk sun, cool sky fill, warm rig floodlights
-  scene.add(new THREE.HemisphereLight(0x7d8cc4, 0x2a1d14, 0.55));
-  const sun = new THREE.DirectionalLight(0xff9a5a, 1.8);
-  sun.position.copy(sunDir).multiplyScalar(160).setY(40);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -70, right: 70, top: 70, bottom: -70, near: 1, far: 400 });
-  scene.add(sun);
-
-  // prairie and the gravel well pad
-  const ground = new THREE.Mesh(new THREE.CircleGeometry(900, 64), mat(0x2c2a1f, { roughness: 1, metalness: 0 }));
-  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-  const pad = new THREE.Mesh(new THREE.PlaneGeometry(80, 70), mat(0x5b5650, { roughness: 1, metalness: 0 }));
-  pad.rotation.x = -Math.PI / 2; pad.position.set(2, 0.02, 6); pad.receiveShadow = true; scene.add(pad);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(9, 400), pad.material);
-  road.rotation.x = -Math.PI / 2; road.rotation.z = 0.5; road.position.set(105, 0.01, 190); scene.add(road);
-
-  // wheat around the pad
-  { const n = reduce ? 2500 : 5000;
-    const wheat = new THREE.InstancedMesh(new THREE.ConeGeometry(0.12, 1.6, 3), mat(0xffffff, { roughness: 0.9, metalness: 0 }), n);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), s = new THREE.Vector3(), pos = new THREE.Vector3(), e = new THREE.Euler();
-    for (let i = 0, k = 0; k < n; i++) {
-      const x = (Math.random() - 0.5) * 300, z = (Math.random() - 0.5) * 300;
-      if (Math.abs(x - 2) < 44 && Math.abs(z - 6) < 39) continue;
-      const h = 0.7 + Math.random() * 0.8;
-      pos.set(x, h * 0.8, z); s.set(1, h, 1); q.setFromEuler(e.set((Math.random() - 0.5) * 0.3, 0, (Math.random() - 0.5) * 0.3));
-      wheat.setMatrixAt(k, m4.compose(pos, q, s));
-      wheat.setColorAt(k++, c.setHSL(0.1 + Math.random() * 0.03, 0.55, 0.32 + Math.random() * 0.14));
-    }
-    wheat.receiveShadow = true; scene.add(wheat);
-  }
-
-  // ---- the drilling rig ----
-  const steel = mat(0xd9d4c8, { metalness: 0.5, roughness: 0.45 });
-  const red = mat(0xb4372a, { metalness: 0.3, roughness: 0.55 });
-  const dark = mat(0x2d3038, { metalness: 0.4, roughness: 0.6 });
-  const glow = new THREE.MeshBasicMaterial({ color: 0xffe2a8 });
-
-  const sub = info(new THREE.Group(), "Substructure & rig floor",
-    "The steel base that lifts the drill floor above the wellhead and blowout preventer. Bakken rigs \"walk\" on it between wells on one pad.");
-  put(sub, box(16, 1, 16, red)).position.y = 6.5;
-  for (const [x, z] of [[-7, -7], [7, -7], [-7, 7], [7, 7]]) put(sub, box(1.2, 6, 1.2, red)).position.set(x, 3, z);
-  for (const z of [-7, 7]) { beam(new THREE.Vector3(-7, 0.5, z), new THREE.Vector3(7, 6, z), 0.25, red, sub); beam(new THREE.Vector3(7, 0.5, z), new THREE.Vector3(-7, 6, z), 0.25, red, sub); }
-  put(sub, box(2.4, 3, 2.4, dark)).position.set(0, 1.5, 0);  // blowout preventer
-  scene.add(sub);
-
-  const derrick = info(new THREE.Group(), "Derrick",
-    "The mast that hoists drill pipe. A Bakken well goes about two miles straight down, then turns and runs up to three miles sideways through the shale.",
-    "How many permits were filed in McKenzie County in 2024?");
-  const H = 52, base = 6.4, topW = 1.6, levels = 8;
-  const corner = (y, sx, sz) => { const w = base + (topW - base) * ((y - 7) / H); return new THREE.Vector3(sx * w, y, sz * w); };
-  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
-  for (const [sx, sz] of corners) beam(corner(7, sx, sz), corner(7 + H, sx, sz), 0.32, steel, derrick);
-  for (let i = 0; i < levels; i++) {
-    const y0 = 7 + (H / levels) * i, y1 = y0 + H / levels;
-    for (let c = 0; c < 4; c++) {
-      const [ax, az] = corners[c], [bx, bz] = corners[(c + 1) % 4];
-      beam(corner(y1, ax, az), corner(y1, bx, bz), 0.16, steel, derrick);
-      beam(corner(y0, ax, az), corner(y1, bx, bz), 0.1, steel, derrick);
-      beam(corner(y0, bx, bz), corner(y1, ax, az), 0.1, steel, derrick);
+  const bar = (a, b, w, m) => link(a, b, m, (len) => new THREE.BoxGeometry(w, len, w));
+  const tube = (a, b, r, m, seg = 10) => link(a, b, m, (len) => new THREE.CylinderGeometry(r, r, len, seg));
+  function rail(points, m, h = [0.55, 1.1]) {  // posts and two rails along a polyline at deck level
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i], b = points[i + 1], n = Math.max(1, Math.round(a.distanceTo(b) / 1.6));
+      for (let k = 0; k <= n; k++) { const p = a.clone().lerp(b, k / n); bar(p, p.clone().setY(p.y + h.at(-1)), 0.07, m); }
+      for (const y of h) tube(a.clone().setY(a.y + y), b.clone().setY(b.y + y), 0.035, m, 6);
     }
   }
-  // the lattice is mostly gaps: an invisible box makes the whole mast easy to click
-  const proxy = new THREE.Mesh(new THREE.BoxGeometry(base * 2, H, base * 2), new THREE.MeshBasicMaterial({ visible: false }));
-  proxy.position.y = 7 + H / 2; derrick.add(proxy);
-  put(derrick, box(4, 1.6, 4, dark)).position.y = 7 + H + 0.8;  // crown block
-  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 8), new THREE.MeshBasicMaterial({ color: 0xff2a1a }));
-  beacon.position.y = 7 + H + 2.1; derrick.add(beacon);
-  // travelling block and top drive, riding up and down the mast on its cable
-  const block = new THREE.Group();
-  block.add(box(1.8, 2.6, 1.4, mat(0xe5b53a, { metalness: 0.4 })));
-  put(block, box(1.4, 3, 1.4, dark)).position.y = -2.8;
-  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 1, 4), dark);
-  derrick.add(block, cable);
-  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1, 8), steel);
-  derrick.add(pipe);
-  // floodlights on the mast
-  for (const y of [18, 34]) for (const [sx, sz] of [[1, 1], [-1, 1]]) {
-    const p = corner(y, sx, sz); const l = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.5, 0.3), glow); l.position.copy(p); derrick.add(l);
+
+  // ---- turntable plinth with North Dakota engraved on it ----
+  const R = 25;  // the plinth is matte Lambert: studio reflections washed out a glossy one
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.6, 1.6, 128), new THREE.MeshLambertMaterial({ color: 0x0a1630 }));
+  plinth.position.y = -0.8; plinth.receiveShadow = true; scene.add(plinth);
+  const edge = new THREE.Mesh(new THREE.TorusGeometry(R, 0.06, 8, 200), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }));
+  edge.rotation.x = Math.PI / 2; edge.position.y = 0.01; scene.add(edge);
+  const ND = [[-104.05, 48.99], [-97.23, 49.0], [-97.13, 48.68], [-97.15, 48.17], [-97.01, 47.92], [-96.86, 47.6], [-96.83, 47.24],
+    [-96.76, 46.93], [-96.8, 46.63], [-96.6, 46.33], [-96.56, 45.94], [-104.04, 45.94]];
+  const toPlinth = ([lon, lat]) => v((lon + 100.3) * 0.682 * 5.4, 0.03, -(lat - 47.47) * 5.4);
+  scene.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ND.map(toPlinth)), new THREE.LineBasicMaterial({ color: 0x8fb6ff, transparent: true, opacity: 0.55 })));
+  const bakken = toPlinth([-103.28, 47.8]);  // Watford City, McKenzie County
+  const pin = new THREE.Mesh(new THREE.CircleGeometry(0.7, 32), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  pin.rotation.x = -Math.PI / 2; pin.position.copy(bakken).setY(0.04); scene.add(pin);
+  const pinRing = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.25, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true }));
+  pinRing.rotation.x = -Math.PI / 2; pinRing.position.copy(pin.position); scene.add(pinRing);
+
+  // ---- substructure (navy), skids, blowout preventer ----
+  const F = 8;  // drill floor height
+  for (const x of [-6, 6]) box(1.2, 0.8, 15, navy, x, 0.4, 0);
+  const cols = [-6, -2, 2, 6];
+  const legs = [];
+  for (const x of cols) for (const z of cols) if (Math.abs(x) === 6 || Math.abs(z) === 6) legs.push([x, z]);
+  for (const [x, z] of legs) box(0.6, F - 0.8, 0.6, navy, x, 0.8 + (F - 0.8) / 2, z);
+  for (const s of [-6, 6]) for (let i = 0; i < 3; i++) {
+    const a = cols[i], b = cols[i + 1];
+    for (const y of [0.9, F - 0.7]) { bar(v(a, y, s), v(b, y, s), 0.4, navy); bar(v(s, y, a), v(s, y, b), 0.4, navy); }
+    bar(v(a, 1, s), v(b, F - 0.8, s), 0.25, navy); bar(v(b, 1, s), v(a, F - 0.8, s), 0.25, navy);
+    bar(v(s, 1, a), v(s, F - 0.8, b), 0.25, navy); bar(v(s, 1, b), v(s, F - 0.8, a), 0.25, navy);
   }
-  const flood = new THREE.PointLight(0xffd59a, 90, 70, 1.6); flood.position.set(0, 26, 8); scene.add(flood);
-  scene.add(derrick);
-
-  const dog = info(new THREE.Group(), "Doghouse",
-    "The driller's cabin on the rig floor, where the crew logs depth, weight and mud readings around the clock.");
-  put(dog, box(6, 3.4, 4, mat(0x8e9aa8))).position.set(0, 1.7, 0);
-  const win = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), glow); win.position.set(0, 2.2, 2.01); dog.add(win);
-  dog.position.set(-11, 7, 2); scene.add(dog);
-
-  const rack = info(new THREE.Group(), "Pipe rack",
-    "Drill pipe waiting to go downhole, in 30-foot joints. A two-mile lateral takes hundreds of them.");
-  for (let i = 0; i < 3; i++) put(rack, box(0.6, 1.4, 24, dark)).position.set(-3 + i * 3, 0.7, 0);
-  for (let r = 0; r < 3; r++) for (let i = 0; i < 9 - r; i++) {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 26, 8), steel);
-    p.rotation.x = Math.PI / 2; p.position.set(-3.6 + i * 0.75 + r * 0.37, 1.7 + r * 0.6, 0); p.castShadow = true; rack.add(p);
+  // BOP stack on the wellhead
+  cyl(0.55, 0.6, 1.2, darksteel, 0, 0.6, 0);
+  for (const y of [1.75, 2.85]) {
+    box(3.3, 0.95, 1.35, red, 0, y, 0);
+    for (const sx of [-1, 1]) cyl(0.48, 0.48, 0.6, red, sx * 1.95, y, 0, 24, alongX);
   }
-  rack.position.set(17, 0, 4); scene.add(rack);
+  cyl(0.85, 1.15, 1.6, red, 0, 4.15, 0); cyl(0.6, 0.85, 0.5, red, 0, 5.2, 0);
+  cyl(0.32, 0.32, 2.2, steel, 0, 6.5, 0, 16);
+  tube(v(1.1, 2.0, 0.7), v(5.6, 2.0, 0.7), 0.06, steel, 6); tube(v(1.1, 3.0, 0.7), v(5.6, 3.0, 0.7), 0.06, steel, 6);
 
-  const tanks = info(new THREE.Group(), "Mud tanks",
-    "Drilling mud cools the bit, carries rock cuttings to the surface and holds back pressure from the formation.");
-  for (let i = 0; i < 3; i++) put(tanks, box(5, 4, 12, mat(0x6f7f58))).position.set(i * 5.6, 2, 0);
-  tanks.position.set(-18, 0, -14); scene.add(tanks);
+  // ---- drill floor ----
+  box(13, 0.7, 13, navy, 0, F - 0.35, 0);
+  box(12.6, 0.06, 12.6, grating, 0, F + 0.03, 0);
+  cyl(1.15, 1.15, 0.45, darksteel, 0, F + 0.25, 0, 36);  // rotary table
+  // drawworks at the back of the floor
+  box(5.4, 2.3, 2.6, navy, 0, F + 1.15, -5);
+  cyl(0.85, 0.85, 3.4, steel, 0, F + 1.6, -3.65, 36, alongX);
+  for (const sx of [-1, 1]) box(1.2, 1.6, 2, darksteel, sx * 3.3, F + 0.8, -5);
+  rail([v(-6.4, F, 6.4), v(-1.6, F, 6.4)], white); rail([v(1.6, F, 6.4), v(6.4, F, 6.4), v(6.4, F, -6.4), v(-6.4, F, -6.4), v(-6.4, F, 6.4)], white);
 
-  // pumpjack: a producing well on the same pad
-  const jack = info(new THREE.Group(), "Pumpjack",
-    "Once a well stops flowing on its own, a pumpjack lifts the oil. North Dakota has more than 18,000 producing wells.",
-    "Which operator produced the most oil in 2025?");
-  put(jack, box(3, 0.6, 14, dark)).position.y = 0.3;
-  beam(new THREE.Vector3(-1.2, 0.6, -1.2), new THREE.Vector3(0, 7, 0), 0.22, dark, jack);
-  beam(new THREE.Vector3(1.2, 0.6, -1.2), new THREE.Vector3(0, 7, 0), 0.22, dark, jack);
-  beam(new THREE.Vector3(0, 0.6, 2), new THREE.Vector3(0, 7, 0), 0.22, dark, jack);
-  const walk = new THREE.Group(); walk.position.y = 7.2; jack.add(walk);
-  walk.add(box(0.8, 0.9, 12, mat(0x3a62a8)));
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 0.9, 16, 1, false, -0.6, 1.4), mat(0x3a62a8));
-  head.rotation.z = Math.PI / 2; head.position.set(0, -1.2, 5.6); head.castShadow = true; walk.add(head);
-  const crank = new THREE.Group(); crank.position.set(0, 2.4, -5); jack.add(crank);
-  put(crank, box(1.4, 4.4, 1.6, red)).position.y = -1;
-  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 4), steel); jack.add(rod);
-  jack.position.set(30, 0, 22); jack.rotation.y = -0.6; scene.add(jack);
-
-  // flare stack, burning off gas that has no pipeline yet
-  const flare = info(new THREE.Group(), "Flare stack",
-    "Gas without a pipeline connection gets burned here. North Dakota limits how long a well may flare and sets gas capture targets.",
-    "How long can a well flare gas?");
-  beam(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 16, 0), 0.4, steel, flare);
-  const flameMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { t: { value: 0 } },
-    vertexShader: `uniform float t; varying vec2 vUv; void main(){ vUv = uv; vec3 p = position;
-      p.x += sin(p.y * 1.3 + t * 9.) * .25 * uv.y; p.z += cos(p.y * 1.1 + t * 7.) * .2 * uv.y;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`,
-    fragmentShader: `varying vec2 vUv; void main(){ float a = (1. - vUv.y) * .9;
-      gl_FragColor = vec4(mix(vec3(1., .85, .45), vec3(1., .3, .05), vUv.y) * a, a); }`,
-  });
-  const flame = new THREE.Mesh(new THREE.ConeGeometry(1.3, 7, 12, 6, true), flameMat);
-  flame.position.y = 19.4; flare.add(flame);
-  const flareLight = new THREE.PointLight(0xff7a2a, 120, 90, 1.6); flareLight.position.y = 19; flare.add(flareLight);
-  flare.position.set(-30, 0, 26); scene.add(flare);
-
-  // highway sign on US-85
-  const sign = info(new THREE.Group(), "US Highway 85",
-    "The Bakken's main street, running from Williston through Watford City, the heart of McKenzie County's oil patch.");
-  { const c = document.createElement("canvas"); c.width = 512; c.height = 256;
-    const g = c.getContext("2d"); g.fillStyle = "#1f6b3a"; g.fillRect(0, 0, 512, 256);
-    g.strokeStyle = "#fff"; g.lineWidth = 8; g.strokeRect(10, 10, 492, 236);
-    g.fillStyle = "#fff"; g.font = "600 52px system-ui, sans-serif";
-    g.fillText("Williston", 36, 104); g.fillText("Watford City", 36, 192);
-    g.textAlign = "right"; g.fillText("22", 476, 104); g.fillText("24", 476, 192);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    const board = new THREE.Mesh(new THREE.PlaneGeometry(8, 4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.18 }));
-    board.position.y = 6; sign.add(board);
-    for (const x of [-3, 3]) beam(new THREE.Vector3(x, 0, -0.1), new THREE.Vector3(x, 8, -0.1), 0.12, steel, sign);
-  }
-  sign.position.set(62, 0, 96); sign.rotation.y = 0.55; scene.add(sign);
-
-  // grain elevator: the skyline of every North Dakota prairie town
-  const elev = info(new THREE.Group(), "Grain elevator",
-    "The tallest thing in most North Dakota towns. The oil patch shares these fields with wheat, durum and canola.");
-  { const wall = mat(0xc9bfa9, { roughness: 0.9, metalness: 0 });
-    put(elev, box(9, 28, 7, wall)).position.y = 14;
-    put(elev, box(4.5, 6, 4.5, wall)).position.y = 31;
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(3.6, 2.6, 4), mat(0x5a4a42)); roof.position.y = 35.3; roof.rotation.y = Math.PI / 4; elev.add(roof);
-    for (let i = 0; i < 3; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 20, 20), wall); s.position.set(8 + i * 6.2, 10, 0); s.castShadow = true; elev.add(s); }
-    const w2 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.6), glow); w2.position.set(0, 30, 2.26); elev.add(w2);
-  }
-  elev.position.set(-140, 0, -90); elev.rotation.y = 0.7; scene.add(elev);
-
-  // badlands buttes on the horizon, banded like Theodore Roosevelt National Park
-  const bands = [0x6e3b26, 0xb8865b, 0x8a4b2f, 0xc9a173, 0x5a3a2c, 0x9a6a48].map((c) => mat(c, { roughness: 1, metalness: 0 }));
-  const buttes = info(new THREE.Group(), "The Badlands",
-    "Layered clay buttes along the Little Missouri River, at the edge of the oil field in Theodore Roosevelt National Park.");
-  for (let b = 0; b < 11; b++) {
-    const ang = -2.6 + b * 0.32 + Math.sin(b * 7.1) * 0.08, rad = 330 + Math.sin(b * 3.3) * 60;
-    const g = new THREE.Group(); let y = 0, r = 26 + Math.sin(b * 5.7) * 12;
-    const layers = 4 + (b % 3);
-    for (let i = 0; i < layers; i++) {
-      const h = 5 + ((b * 13 + i * 7) % 6);
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r, h, 9), bands[(b + i) % bands.length]);
-      m.position.y = y + h / 2; m.rotation.y = i; g.add(m); y += h; r *= 0.8;
+  // ---- the mast (white): tapered, open on the V-door side ----
+  const H = 40, TOP = F + H;
+  const half = (y) => 3.3 + (1.25 - 3.3) * ((y - F) / H);
+  const corner = (y, sx, sz) => v(sx * half(y), y, sz * half(y));
+  const C = [[-1, -1], [1, -1], [1, 1], [-1, 1]];  // faces: back (0-1), right (1-2), front (2-3), left (3-0)
+  for (const [sx, sz] of C) bar(corner(F + 0.3, sx, sz), corner(TOP, sx, sz), 0.48, white);
+  const LV = 12;
+  for (let i = 0; i < LV; i++) {
+    const y0 = F + 0.4 + (H - 0.4) * (i / LV), y1 = F + 0.4 + (H - 0.4) * ((i + 1) / LV);
+    for (let f = 0; f < 4; f++) {
+      const [ax, az] = C[f], [bx, bz] = C[(f + 1) % 4];
+      const front = f === 2;
+      if (!front || i % 2 === 1 || i >= LV - 2) bar(corner(y1, ax, az), corner(y1, bx, bz), 0.26, white);
+      if (front) continue;  // pipe comes in through the open front
+      const mid = corner((y0 + y1) / 2, (ax + bx) / 2, (az + bz) / 2);
+      bar(corner(y0, ax, az), mid, 0.16, white); bar(corner(y0, bx, bz), mid, 0.16, white);  // K-bracing
+      bar(mid, corner(y1, ax, az), 0.16, white); bar(mid, corner(y1, bx, bz), 0.16, white);
     }
-    g.position.set(Math.cos(ang) * rad, 0, Math.sin(ang) * rad); g.scale.x = 1.4; g.rotation.y = ang;
-    buttes.add(g);
   }
-  scene.add(buttes);
+  // ladder up the back-right leg, with a cage
+  for (let y = F + 0.4; y < TOP - 1; y += 0.42) {
+    const h = half(y) + 0.5;
+    bar(v(h - 0.55, y, -h), v(h + 0.15, y, -h), 0.05, steel);
+  }
+  for (const dx of [-0.55, 0.15]) bar(v(half(F) + 0.5 + dx, F + 0.3, -half(F) - 0.5), v(half(TOP) + 0.5 + dx, TOP - 1, -half(TOP) - 0.5), 0.07, steel);
+  // crown: frame, sheaves and gin pole on top
+  box(3.6, 1, 3.6, white, 0, TOP + 0.5, 0);
+  for (let i = 0; i < 6; i++) cyl(0.6, 0.6, 0.22, steel, -1.25 + i * 0.5, TOP + 1.45, 0, 28, alongX);
+  for (const [sx, sz] of C) bar(v(sx * 1.6, TOP + 1, sz * 1.6), v(sx * 1.6, TOP + 2.2, sz * 1.6), 0.14, white);
+  rail([v(-1.6, TOP + 1, -1.6), v(1.6, TOP + 1, -1.6), v(1.6, TOP + 1, 1.6), v(-1.6, TOP + 1, 1.6), v(-1.6, TOP + 1, -1.6)], white, [1.2]);
+  bar(v(-1.4, TOP + 1, -1.4), v(0, TOP + 5, -0.6), 0.16, white); bar(v(1.4, TOP + 1, -1.4), v(0, TOP + 5, -0.6), 0.16, white);
+  bar(v(0, TOP + 5, -0.6), v(0, TOP + 4.2, 1.2), 0.12, white);
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff3b30 }));
+  beacon.position.set(0, TOP + 5.35, -0.6); scene.add(beacon);
+  // monkey board, where the derrickhand racks pipe
+  const MB = F + 27;
+  box(5.4, 0.18, 2.2, grating, 0, MB, -half(MB) - 1.1);
+  for (let i = 0; i < 9; i++) bar(v(-2.4 + i * 0.6, MB, -half(MB)), v(-2.4 + i * 0.6, MB, -half(MB) + 2.4), 0.08, steel);
+  rail([v(-2.7, MB, -half(MB)), v(-2.7, MB, -half(MB) - 2.2), v(2.7, MB, -half(MB) - 2.2), v(2.7, MB, -half(MB))], white);
+  // stands of drill pipe racked on the setback, leaning into the board
+  for (const sx of [-1, 1]) for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) {
+    const x = sx * (1.1 + c * 0.42), z = -1.2 - r * 0.42;
+    tube(v(x, F + 0.1, z), v(x * 0.95, MB + 1.2, -half(MB) + 0.3 + r * 0.25), 0.1, steel, 8);
+  }
+  // guide rail for the top drive
+  bar(v(0, F + 3, -1.25), v(0, TOP - 2, -0.9), 0.32, darksteel);
 
-  // ---- interaction: hover highlights a part, click explains it ----
-  for (const g of clickable) g.traverse((o) => { if (o.isMesh && o.material.isMeshStandardMaterial) { o.material = o.material.clone(); o.userData.hl = o.material; } });
-  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
-  let hovered = null;
-  const owner = (o) => { while (o && !o.userData.info) o = o.parent; return o; };
-  const hit = (e) => {
-    const r = canvas.getBoundingClientRect();
-    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ptr, camera);
-    const h = ray.intersectObjects(clickable, true)[0];
-    return h ? owner(h.object) : null;
+  // ---- doghouse on a deck off the left side, stairs on the right ----
+  box(4.2, 0.4, 8, navy, -8.6, F - 0.2, 0);
+  for (const z of [-3.5, 3.5]) bar(v(-10.4, F - 0.4, z), v(-6.2, 2, z), 0.3, navy);
+  box(3.6, 3, 6.4, white, -8.8, F + 1.5, 0);
+  box(3.7, 0.25, 6.5, navy, -8.8, F + 3.1, 0);
+  for (const z of [-1.6, 1.6]) box(0.05, 1, 2, glass, -7.0, F + 1.9, z);
+  box(0.05, 1, 3.4, glass, -10.62, F + 1.9, 0);
+  box(1.1, 2.1, 0.05, darksteel, -8.8, F + 1.1, 3.22);
+  const stairs = (x, z0, z1) => {
+    const n = 20;
+    for (let i = 0; i < n; i++) box(1.3, 0.08, 0.5, grating, x, (F * (i + 0.5)) / n, z0 + ((z1 - z0) * (i + 0.5)) / n);
+    for (const dx of [-0.7, 0.7]) { bar(v(x + dx, 0, z0), v(x + dx, F, z1), 0.12, white); tube(v(x + dx, 1.1, z0), v(x + dx, F + 1.1, z1), 0.04, white, 6); }
+    box(1.6, 0.15, 1.6, grating, x, F, z1 - 0.6);
   };
-  const highlight = (g, on) => g?.traverse((o) => { if (o.userData.hl) o.userData.hl.emissive.setHex(on ? 0x5a3510 : 0x000000); });
-  canvas.addEventListener("pointermove", (e) => {
-    if (e.buttons) return;
-    const g = hit(e);
-    if (g !== hovered) { highlight(hovered, false); highlight(g, true); hovered = g; canvas.style.cursor = g ? "pointer" : "grab"; }
-  });
+  stairs(7.4, 11, 1.2);
 
+  // ---- V-door ramp and catwalk in front ----
+  bar(v(0, F, 6.6), v(0, 1.45, 13.5), 0.25, navy);
+  link(v(0, F + 0.05, 6.6), v(0, 1.5, 13.5), steel, (len) => new THREE.BoxGeometry(2.2, len, 0.08));
+  box(2.8, 1.4, 9, navy, 0, 0.7, 17.5);
+  box(2.6, 0.05, 8.8, grating, 0, 1.42, 17.5);
+  tube(v(0, 1.62, 13.4), v(0, 1.62, 21.6), 0.17, steel, 12);
+  for (const z of [14, 21]) box(3.4, 0.5, 0.5, darksteel, 2.8, 0.25, z);
+  for (let i = 0; i < 5; i++) tube(v(2.2 + i * 0.36, 0.7, 13.6), v(2.2 + i * 0.36, 0.7, 21.4), 0.17, steel, 12);
+
+  for (const [m, geos] of buckets) {
+    const mesh = new THREE.Mesh(mergeGeometries(geos), m);
+    mesh.castShadow = mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+
+  // ---- moving parts: travelling block, top drive, drill line, pipe ----
+  const block = new THREE.Group();
+  block.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(1.7, 2.4, 1.2), navy), { castShadow: true }));
+  for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.16, 24), steel); s.quaternion.copy(alongX); s.position.set(-0.45 + i * 0.3, 0.7, 0); block.add(s); }
+  const td = new THREE.Mesh(new THREE.BoxGeometry(1.3, 3, 1.4), white); td.position.y = -2.8; td.castShadow = true; block.add(td);
+  const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.8, 24), darksteel); motor.position.set(0, -2.3, -0.9); block.add(motor);
+  scene.add(block);
+  const lines = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 4), darksteel); scene.add(lines);
+  const lines2 = lines.clone(); scene.add(lines2);
+  const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 1, 12), steel); pipe.castShadow = true; scene.add(pipe);
+
+  // ---- hotspots: Nike-style + markers pinned to parts ----
+  const spots = [
+    { at: () => v(0, TOP + 1.6, 0), tag: "Top of the mast", title: "Crown block", text: "Six sheaves 145 feet up carry the drill line that hoists the whole drill string." },
+    { at: () => v(0, MB + 0.6, -half(MB) - 1.6), tag: "88 feet up", title: "Monkey board", text: "The derrickhand's platform. Stands of three pipe joints are racked here while a bit is changed." },
+    { at: () => block.position.clone().add(v(0.9, -2.6, 0.8)), tag: "Moving", title: "Top drive", text: "Turns the drill string from above. Bakken wells go about two miles down, then up to three miles sideways through the shale.", ask: "How many permits were filed in McKenzie County in 2024?" },
+    { at: () => v(-8.8, F + 3.4, 0), tag: "Rig floor", title: "Doghouse", text: "The driller's cabin, where depth, weight on bit and mud readings are watched around the clock." },
+    { at: () => v(2.2, 3.6, 1), tag: "Under the floor", title: "Blowout preventer", text: "Stacked rams and an annular valve that can seal the well. North Dakota's rules set how it must be tested." },
+    { at: () => v(0, 2.4, 17.5), tag: "Pipe handling", title: "Catwalk and V-door", text: "Each 30-foot joint slides up this ramp onto the rig floor. A two-mile lateral needs hundreds of them." },
+    { at: () => bakken.clone().setY(1.2), tag: "On the map", title: "McKenzie County", text: "Watford City sits at the heart of the Bakken, North Dakota's busiest oil and gas county.", ask: "How much gas did McKenzie County wells produce in 2024?" },
+  ];
   const card = document.getElementById("info");
-  let downAt = null;
-  canvas.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; pauseSpin(); });
-  canvas.addEventListener("pointerup", (e) => {
-    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;  // a drag, not a click
-    const g = hit(e);
-    if (!g) { card.hidden = true; return; }
-    const { title, text, question } = g.userData.info;
-    card.innerHTML = `<h3></h3><p></p><div class="actions">${question ? `<button class="primary" data-ask>Ask: ${question.replace(/[<>&"]/g, "")}</button>` : ""}<button data-close>Close</button></div>`;
-    card.querySelector("h3").textContent = title; card.querySelector("p").textContent = text;
-    card.style.left = Math.min(Math.max(e.clientX, 150), innerWidth - 150) + "px";
-    card.style.top = Math.max(e.clientY, 200) + "px";
+  let open = null;
+  for (const s of spots) {
+    s.el = document.createElement("button");
+    s.el.className = "hs"; s.el.type = "button"; s.el.textContent = "+";
+    s.el.setAttribute("aria-label", s.title); s.el.setAttribute("aria-expanded", "false");
+    s.el.addEventListener("click", () => (open === s ? close() : show(s)));
+    document.body.append(s.el);
+  }
+  function show(s) {
+    close(); open = s; s.el.setAttribute("aria-expanded", "true"); pauseSpin(15000);
+    card.innerHTML = `<small></small><h3></h3><p></p><div class="actions"></div>`;
+    card.querySelector("small").textContent = s.tag; card.querySelector("h3").textContent = s.title; card.querySelector("p").textContent = s.text;
+    const actions = card.querySelector(".actions");
+    if (s.ask) { const b = document.createElement("button"); b.className = "primary"; b.textContent = `Ask: ${s.ask}`; b.onclick = () => { close(); window.basinAsk?.(s.ask); }; actions.append(b); }
+    const x = document.createElement("button"); x.textContent = "Close"; x.onclick = close; actions.append(x);
+    const r = s.el.getBoundingClientRect();  // place once: a card that follows a moving part is hard to click
+    card.style.left = Math.min(Math.max(r.left + 13, 150), innerWidth - 150) + "px"; card.style.top = Math.max(r.top + 13, 230) + "px";
     card.hidden = false;
-    card.querySelector("[data-ask]")?.addEventListener("click", () => { card.hidden = true; window.basinAsk?.(question); });
-    card.querySelector("[data-close]").addEventListener("click", () => { card.hidden = true; });
-  });
-  addEventListener("keydown", (e) => { if (e.key === "Escape") card.hidden = true; });
+  }
+  function close() { if (open) open.el.setAttribute("aria-expanded", "false"); open = null; card.hidden = true; }
+  addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
 
-  // slow spin: the header button toggles it; dragging pauses it for a few seconds
+  // turntable: the header button toggles it; touching the model pauses it for a while
   const spinBtn = document.getElementById("spin");
   let spinOn = !reduce, resume;
   spinBtn.setAttribute("aria-pressed", spinOn);
   spinBtn.addEventListener("click", () => { spinOn = !spinOn; spinBtn.setAttribute("aria-pressed", spinOn); controls.autoRotate = spinOn; });
-  function pauseSpin() { controls.autoRotate = false; clearTimeout(resume); resume = setTimeout(() => { controls.autoRotate = spinOn; }, 6000); }
-  canvas.addEventListener("wheel", pauseSpin, { passive: true });
+  function pauseSpin(ms = 6000) { controls.autoRotate = false; clearTimeout(resume); resume = setTimeout(() => { controls.autoRotate = spinOn; }, ms); }
+  canvas.addEventListener("pointerdown", () => pauseSpin());
+  canvas.addEventListener("wheel", () => pauseSpin(), { passive: true });
+  document.getElementById("resetview").addEventListener("click", () => { close(); flyFrom = camera.position.clone(); intro = 0; });
 
   // keep the rig centred in the part of the screen the chat panel doesn't cover
   function resize() {
     const w = innerWidth, h = innerHeight, mobile = w <= 820;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h; camera.fov = mobile ? 62 : 42;
+    camera.aspect = w / h; camera.fov = mobile ? 58 : 36;
     const panel = document.querySelector(".chat").getBoundingClientRect();
-    if (mobile) camera.setViewOffset(w, h, 0, Math.round(panel.height * 0.42), w, h);
+    if (mobile) camera.setViewOffset(w, h, 0, Math.round(panel.height * 0.4), w, h);
     else camera.setViewOffset(w, h, Math.round((panel.width + 16) / 2), 0, w, h);
     camera.updateProjectionMatrix();
   }
   addEventListener("resize", resize); resize();
 
-  const timer = new THREE.Timer();
-  const start = camera.position.clone();
-  let intro = reduce ? 1 : 0;
-  const crownY = 7 + H - 0.2;
+  const timer = new THREE.Timer(), p = new THREE.Vector3();
+  let flyFrom = camera.position.clone(), intro = reduce ? 1 : 0;
+  if (reduce) camera.position.copy(HOME);
   renderer.setAnimationLoop((now) => {
     timer.update(now);
-    const dt = Math.min(timer.getDelta(), 0.05), t = timer.getElapsed(), speed = reduce ? 0.3 : 1;
+    const dt = Math.min(timer.getDelta(), 0.05), t = timer.getElapsed();
     if (intro < 1) {
-      intro = Math.min(intro + dt / 3, 1);
-      camera.position.lerpVectors(start, HOME, 1 - Math.pow(1 - intro, 3));
-      if (intro === 1) { controls.enabled = true; document.getElementById("righint").hidden = false; }
+      controls.enabled = false;
+      intro = Math.min(intro + dt / 2.4, 1);
+      camera.position.lerpVectors(flyFrom, HOME, 1 - Math.pow(1 - intro, 3));
+      if (intro === 1) controls.enabled = true;
     }
     controls.update();
-    // hoisting: the block climbs and lowers, pipe hangs below it into the floor
-    const by = 26 + Math.sin(t * 0.35 * speed) * 15;
-    block.position.y = by;
-    cable.position.y = (crownY + by + 1.3) / 2; cable.scale.y = crownY - by - 1.3;
-    pipe.position.y = (7 + by - 4.3) / 2; pipe.scale.y = Math.max(by - 4.3 - 7, 0.01);
-    beacon.visible = Math.sin(t * 3) > -0.2;
-    // pumpjack: crank turns, walking beam nods
-    const a = t * 1.1 * speed;
-    crank.rotation.x = a;
-    walk.rotation.x = Math.sin(a) * 0.28;
-    const headY = walk.position.y - 6 * Math.sin(walk.rotation.x) - 3.6;  // bottom of the horsehead
-    rod.position.set(0, (headY + 0.6) / 2, 6); rod.scale.y = headY - 0.6;
-    // fire and sky
-    flameMat.uniforms.t.value = t; auroraMat.uniforms.t.value = t * speed;
-    flame.scale.set(1, 0.85 + Math.sin(t * 11) * 0.08 + Math.sin(t * 17) * 0.05, 1);
-    flareLight.intensity = 110 + Math.sin(t * 13) * 20 + Math.sin(t * 29) * 10;
+    // hoisting: the block rides the mast; drill line above it, pipe below into the rotary table
+    const by = 24 + Math.sin(t * (reduce ? 0.1 : 0.3)) * 12;
+    block.position.set(0, by, -0.2);
+    for (const [ln, x] of [[lines, -0.35], [lines2, 0.35]]) { ln.position.set(x, (TOP + 1 + by + 1.2) / 2, 0); ln.scale.y = TOP + 1 - by - 1.2; }
+    const pb = by - 4.3; pipe.position.set(0, (F + pb) / 2, -0.2); pipe.scale.y = Math.max(pb - F, 0.01);
+    beacon.visible = Math.sin(t * 3) > -0.3;
+    pinRing.scale.setScalar(1 + (t % 2) * 0.6); pinRing.material.opacity = 1 - (t % 2) / 2;
     renderer.render(scene, camera);
+    // pin the + markers to their parts; hide ones behind the camera
+    const w = innerWidth, h = innerHeight;
+    for (const s of spots) {
+      p.copy(s.at()).project(camera);
+      const x = (p.x + 1) / 2 * w, y = (1 - p.y) / 2 * h, vis = p.z < 1 && intro === 1;
+      s.el.hidden = !vis;
+      s.el.style.transform = `translate(${x}px, ${y}px)`;
+    }
   });
 }
 </script>
