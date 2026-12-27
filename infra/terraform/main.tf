@@ -45,6 +45,17 @@ variable "throttle_burst" {
   default = 10
 }
 
+variable "budget_email" {
+  description = "Where the monthly cost alert goes (BUDGET_EMAIL in .env); empty = no budget."
+  type        = string
+  default     = ""
+}
+
+variable "budget_usd" {
+  type    = number
+  default = 10
+}
+
 locals {
   name = "basin-radar-api"
 }
@@ -189,6 +200,32 @@ resource "aws_iam_user_policy" "ci" {
       Resource = aws_lambda_function.api.arn
     }]
   })
+}
+
+# ---------- Cost alert: emails only, it never stops spending ----------
+resource "aws_budgets_budget" "monthly" {
+  count        = var.budget_email == "" ? 0 : 1
+  name         = "basin-radar-monthly"
+  budget_type  = "COST"
+  limit_amount = var.budget_usd
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 80
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.budget_email]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "FORECASTED"
+    subscriber_email_addresses = [var.budget_email]
+  }
 }
 
 output "url" {
