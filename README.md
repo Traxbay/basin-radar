@@ -240,7 +240,7 @@ After that, pushes to `main` deploy code automatically (CI builds the zip, uploa
 the CI key straight into GitHub secrets.
 
 Needs `aws login --profile basin-radar`, Terraform, and `NEON_DATABASE_URL` in `.env`.
-Set `BUDGET_EMAIL` in `.env` to get an AWS budget email at 80% of $10/month actual spend or 100% forecast; it only warns, it never stops the API.
+Set `BUDGET_EMAIL` in `.env` for a $10/month AWS budget: it emails at $8 actual or $10 forecast spend, and at $10 actual it denies Bedrock to the Lambda, so `/ask` returns 502 until you reverse it (Budgets console > `basin-radar-monthly` > Action history > Reverse). Billing data lags by hours, so spend can pass $10 before the cut-off.
 Remove everything with `terraform -chdir=infra/terraform destroy`.
 
 ## Fine-tuning (Phase 3)
