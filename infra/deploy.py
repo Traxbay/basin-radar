@@ -6,6 +6,7 @@
 
 Needs: terraform on PATH (or TERRAFORM env var), `aws login --profile basin-radar`, and
 NEON_DATABASE_URL + NEON_READONLY_DB_PASSWORD in .env (written by infra.seed_cloud_db).
+BUDGET_EMAIL in .env turns on the $10/month AWS budget: email alerts, Bedrock cut off at $10.
 """
 
 import json
@@ -70,7 +71,8 @@ def store_secret(secret_arn: str, creds: dict) -> None:
 if __name__ == "__main__":
     build_zip()
     creds = aws_credentials()
-    env = {**os.environ, **creds, "AWS_REGION": "eu-north-1"}
+    budget_email = dotenv_values(".env").get("BUDGET_EMAIL") or ""
+    env = {**os.environ, **creds, "AWS_REGION": "eu-north-1", "TF_VAR_budget_email": budget_email}
     env.pop("AWS_PROFILE", None)  # use the exported keys, not the login profile
     terraform("init", "-input=false", "-upgrade", env=env)
     if "--plan" in sys.argv:

@@ -45,6 +45,17 @@ variable "throttle_burst" {
   default = 10
 }
 
+variable "budget_email" {
+  description = "Where the monthly cost alert goes (BUDGET_EMAIL in .env); empty = no budget."
+  type        = string
+  default     = ""
+}
+
+variable "budget_usd" {
+  type    = number
+  default = 10
+}
+
 locals {
   name = "basin-radar-api"
 }
@@ -189,6 +200,102 @@ resource "aws_iam_user_policy" "ci" {
       Resource = aws_lambda_function.api.arn
     }]
   })
+}
+
+# ---------- Monthly budget: emails at $8 and forecast $10, cuts off Bedrock at $10 ----------
+# AWS updates billing data a few times a day, so spend can pass $10 before the cut-off runs.
+resource "aws_budgets_budget" "monthly" {
+  count        = var.budget_email == "" ? 0 : 1
+  name         = "basin-radar-monthly"
+  budget_type  = "COST"
+  limit_amount = var.budget_usd
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 80
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "ACTUAL"
+    subscriber_email_addresses = [var.budget_email]
+  }
+
+  notification {
+    comparison_operator        = "GREATER_THAN"
+    threshold                  = 100
+    threshold_type             = "PERCENTAGE"
+    notification_type          = "FORECASTED"
+    subscriber_email_addresses = [var.budget_email]
+  }
+}
+
+# At $10 actual spend, Budgets attaches this deny to the Lambda's role: /ask stops calling the
+# paid models (it answers 502), the page, /health and exact well lookups keep working.
+# It stays until reversed: Budgets console > this budget > Action history > Reverse.
+resource "aws_iam_policy" "budget_stop" {
+  name = "${local.name}-budget-stop"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Deny"
+      Action   = ["bedrock:InvokeModel*"]
+      Resource = "*"
+    }]
+  })
+}
+
+resource "aws_iam_role" "budget_action" {
+  name = "${local.name}-budget-action"
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Principal = { Service = "budgets.amazonaws.com" }
+      Action    = "sts:AssumeRole"
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "budget_action" {
+  name = "attach-stop-policy-to-lambda-role"
+  role = aws_iam_role.budget_action.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect    = "Allow"
+      Action    = ["iam:AttachRolePolicy", "iam:DetachRolePolicy"]
+      Resource  = aws_iam_role.lambda.arn
+      Condition = { ArnEquals = { "iam:PolicyARN" = aws_iam_policy.budget_stop.arn } }
+    }]
+  })
+}
+
+resource "aws_budgets_budget_action" "stop" {
+  count              = var.budget_email == "" ? 0 : 1
+  budget_name        = aws_budgets_budget.monthly[0].name
+  action_type        = "APPLY_IAM_POLICY"
+  approval_model     = "AUTOMATIC"
+  notification_type  = "ACTUAL"
+  execution_role_arn = aws_iam_role.budget_action.arn
+
+  action_threshold {
+    action_threshold_type  = "ABSOLUTE_VALUE"
+    action_threshold_value = var.budget_usd
+  }
+
+  definition {
+    iam_action_definition {
+      policy_arn = aws_iam_policy.budget_stop.arn
+      roles      = [aws_iam_role.lambda.name]
+    }
+  }
+
+  subscriber {
+    address           = var.budget_email
+    subscription_type = "EMAIL"
+  }
+
+  depends_on = [aws_iam_role_policy.budget_action]
 }
 
 output "url" {

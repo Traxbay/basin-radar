@@ -94,6 +94,7 @@ Colab training run and a Databricks run (see their sections below).
 
 ## Data sources & licensing
 
+- **Code**: MIT, see [LICENSE](LICENSE).
 - **Regulations**: North Dakota Century Code ch. 38-08 and Administrative Code ch. 43-02-03
   (ndlegis.gov), and NDIC Order 24665 guidance (dmr.nd.gov): public law, fetched from Internet
   Archive snapshots so every build reads the same text (`ingest/regs.py`).
@@ -239,6 +240,7 @@ After that, pushes to `main` deploy code automatically (CI builds the zip, uploa
 the CI key straight into GitHub secrets.
 
 Needs `aws login --profile basin-radar`, Terraform, and `NEON_DATABASE_URL` in `.env`.
+Set `BUDGET_EMAIL` in `.env` for a $10/month AWS budget: it emails at $8 actual or $10 forecast spend, and at $10 actual it denies Bedrock to the Lambda, so `/ask` returns 502 until you reverse it (Budgets console > `basin-radar-monthly` > Action history > Reverse). Billing data lags by hours, so spend can pass $10 before the cut-off.
 Remove everything with `terraform -chdir=infra/terraform destroy`.
 
 ## Fine-tuning (Phase 3)
