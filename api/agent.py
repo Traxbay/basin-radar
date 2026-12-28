@@ -104,8 +104,9 @@ def converse(convo: list[dict]) -> list[dict]:
     except (BotoCoreError, ClientError) as e:  # e.g. a model without tool use: a 502 that says so
         trace.model("agent", ai.BEDROCK_MODEL, t0, sent, f"failed: {e}")
         raise RuntimeError(f"Bedrock unavailable: {e}") from None
-    # anything else (reasoning blocks, if a model sends them) isn't sent back
-    reply = [b for b in r["output"]["message"]["content"] if "text" in b or "toolUse" in b]
+    # Only text and tool calls go back to the model: not reasoning blocks, if a model sends any,
+    # nor an empty text block, which Converse rejects as blank in a later request.
+    reply = [b for b in r["output"]["message"]["content"] if b.get("text") or "toolUse" in b]
     usage = r.get("usage", {})
     trace.model("agent", ai.BEDROCK_MODEL, t0, sent, reply, usage.get("inputTokens"),
                 usage.get("outputTokens"))  # fmt: skip

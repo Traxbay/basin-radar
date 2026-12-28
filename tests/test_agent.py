@@ -47,8 +47,9 @@ def ask(monkeypatch, bedrock, question, earlier=()) -> dict:
 
 
 def test_a_follow_up_searches_in_the_agents_own_words(monkeypatch):
+    search = use("search_regulations", query="43-02-03-15 bond exception for shallow wells")
     bedrock = ScriptedAgent([
-        use("search_regulations", query="43-02-03-15 bond exception for shallow wells"),
+        [{"text": ""}, *search],  # a blank text block: Converse would reject it sent back
         [{"text": "Yes: wells under two thousand feet may have a smaller bond [1]."}],
     ])  # fmt: skip
     searched = []
@@ -62,6 +63,7 @@ def test_a_follow_up_searches_in_the_agents_own_words(monkeypatch):
     assert body["citations"][0]["snippet"] == BOND["content"][:300]
     first, second = bedrock.calls  # the earlier turn, then the whole passage the tool found
     assert first[0]["content"][0]["text"] == earlier[0]["content"]
+    assert second[-2] == {"role": "assistant", "content": search}
     assert second[-1]["content"][0]["toolResult"]["content"][0]["text"] == (
         f"[1] (NDAC 43-02-03) {BOND['content']}")  # fmt: skip
     t = saved(id=body["trace_id"])
