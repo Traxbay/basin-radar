@@ -62,4 +62,7 @@ jobs:
               -d "{\"question\":\"$1\",\"session_id\":\"ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"}"
           }
           ask "How many wells are in the database?" | grep -q '"answered":true'
-          ask "How many of them are in McKenzie County?" | grep -q '"answered":true'
+          r=$(ask "How many of them are in McKenzie County?")
+          echo "$r" | grep -q '"answered":true'
+          # and traced: the id comes back only once its trace is saved (ingest/trace.py)
+          echo "$r" | grep -q '"trace_id":"[0-9a-f]'

@@ -46,7 +46,7 @@ variable "throttle_burst" {
 }
 
 variable "budget_email" {
-  description = "Where the monthly cost alert goes (BUDGET_EMAIL in .env); empty = no budget."
+  description = "Where cost alerts and the 5xx alarm go (BUDGET_EMAIL in .env); empty = neither."
   type        = string
   default     = ""
 }
@@ -296,6 +296,40 @@ resource "aws_budgets_budget_action" "stop" {
   }
 
   depends_on = [aws_iam_role_policy.budget_action]
+}
+
+# ---------- 5xx alarm: an email when the API fails (docs/postmortem-2026-12-19.md) ----------
+# The 19 Dec outage returned 500s for 4 days with every deploy green. This emails at the first
+# 5xx in a 5-minute window, and again once a window passes without one. The address must click
+# the confirmation link AWS sends before any alarm email arrives. Test it end to end:
+#   aws cloudwatch set-alarm-state --alarm-name basin-radar-api-5xx --state-value ALARM --state-reason test
+resource "aws_sns_topic" "alerts" {
+  count = var.budget_email == "" ? 0 : 1
+  name  = "${local.name}-alerts"
+}
+
+resource "aws_sns_topic_subscription" "alerts_email" {
+  count     = var.budget_email == "" ? 0 : 1
+  topic_arn = aws_sns_topic.alerts[0].arn
+  protocol  = "email"
+  endpoint  = var.budget_email
+}
+
+resource "aws_cloudwatch_metric_alarm" "api_5xx" {
+  count               = var.budget_email == "" ? 0 : 1
+  alarm_name          = "${local.name}-5xx"
+  alarm_description   = "The API returned a 5xx. Find it: python -m ingest.trace --cloud --bad (docs/runbook-bad-answer.md)"
+  namespace           = "AWS/ApiGateway"
+  metric_name         = "5xx" # HTTP APIs; REST APIs call it 5XXError
+  dimensions          = { ApiId = aws_apigatewayv2_api.http.id }
+  statistic           = "Sum"
+  period              = 300
+  evaluation_periods  = 1
+  threshold           = 1
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  treat_missing_data  = "notBreaching" # no traffic is not an outage
+  alarm_actions       = [aws_sns_topic.alerts[0].arn]
+  ok_actions          = [aws_sns_topic.alerts[0].arn]
 }
 
 output "url" {

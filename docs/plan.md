@@ -46,7 +46,8 @@ Snowflake…); the weeks stay the same.
 - **Done when:** the 19 Dec failure would have failed CI before reaching users. That deploy
   succeeded, but every question from the web page got HTTP 500.
 - **Write:** a blameless postmortem of that incident.
-- **Status:** built, with the postmortem in [postmortem-2026-12-19.md](postmortem-2026-12-19.md).
+- **Status:** merged in PR #5 on 28 Dec 2026, with the postmortem in
+  [postmortem-2026-12-19.md](postmortem-2026-12-19.md).
   "Done when" is partly met. The 19 Dec failure can't recur: the API now creates its tables
   before it serves a request. A migration that fails turns CI red about 2 minutes after the
   merge, but by then the code is live. Stopping it before users see it is an open follow-up in
@@ -63,7 +64,11 @@ Snowflake…); the weeks stay the same.
 - **Done when:** you can open any bad answer and see which step went wrong, and you can quote
   median and 95th-percentile latency, and cost per 1,000 answers, for each route.
 - **Write:** a "how to debug a bad answer" runbook.
-- **Status:** not started.
+- **Status:** built, with the runbook in [runbook-bad-answer.md](runbook-bad-answer.md). Traces
+  record every model and tool call, and the error when one fails. The page shows the trace id and
+  👍/👎, and `GET /stats` gives latency and cost per route. The 5xx alarm is in Terraform and
+  goes live with `python -m infra.deploy`. "Done when" is met once the live site has collected
+  traces: `/stats` only counts answers given after this deploys.
 
 ### Week 3: evals that block bad releases
 

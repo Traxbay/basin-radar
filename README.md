@@ -119,6 +119,15 @@ follow-ups like "and in 2020?" work. History lives in `chat_sessions`; past 30 m
 oldest are replaced by a model-written summary and the last ~20 are kept. The system prompt is
 never stored: it is sent fresh on every call. A conversation idle for 30 days is deleted.
 
+Every `/ask` saves a **trace** in `traces`: each model and tool call behind the answer, with
+what it was sent, what came back, its latency, tokens and estimated cost. The page shows the
+trace id under each answer, with 👍/👎 buttons that save a rating to it (`POST /feedback`).
+`python -m ingest.trace [--cloud] [--bad] [<id>]` lists traces or shows one step by step, and
+`GET /stats` gives median and 95th-percentile latency, model cost per 1,000 answers and ratings
+for each route. Traces hold people's questions and answers, so they stay in the database (the
+read-only role can't read them) and are deleted after 30 days. To find the step that went wrong
+in a bad answer, see [docs/runbook-bad-answer.md](docs/runbook-bad-answer.md).
+
 ```graphql
 { wells(county: "053", limit: 3) { apiNumber wellName operator
     production(months: 3) { productionMonth oilBbl gasMcf daysOn } } }
@@ -236,13 +245,14 @@ python -m infra.deploy --plan   # build the arm64 zip, show the Terraform plan
 python -m infra.deploy          # apply, then store the DB settings in Secrets Manager
 ```
 
-After that, pushes to `main` deploy code automatically (CI builds the zip, uploads it, smoke-tests `/readyz` and a two-question conversation).
+After that, pushes to `main` deploy code automatically (CI builds the zip, uploads it, smoke-tests `/readyz` and a two-question conversation, and checks that the answer was traced).
 Schema changes after the first seed are migrations in `ingest/db.py`: the API applies pending ones when it starts, and `/readyz` returns 503 while one is pending ([why](docs/postmortem-2026-12-19.md)).
 `python -m infra.deploy` is still how infrastructure changes go out; `python -m infra.ci_key` creates or rotates
 the CI key straight into GitHub secrets.
 
 Needs `aws login --profile basin-radar`, Terraform, and `NEON_DATABASE_URL` in `.env`.
 Set `BUDGET_EMAIL` in `.env` for a $10/month AWS budget: it emails at $8 actual or $10 forecast spend, and at $10 actual it denies Bedrock to the Lambda, so `/ask` returns 502 until you reverse it (Budgets console > `basin-radar-monthly` > Action history > Reverse). Billing data lags by hours, so spend can pass $10 before the cut-off.
+`BUDGET_EMAIL` also gets the 5xx alarm: an email when the API returns a 5xx in a 5-minute window, and again when it recovers. Click the confirmation link AWS sends first; the [runbook](docs/runbook-bad-answer.md#the-5xx-alarm) has a one-line test.
 Remove everything with `terraform -chdir=infra/terraform destroy`.
 
 ## Fine-tuning (Phase 3)

@@ -13,7 +13,7 @@ import httpx
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from ingest import ai
+from ingest import ai, trace
 from ingest.db import readonly_engine
 
 log = logging.getLogger("uvicorn.error")  # uvicorn's logger, so lines show in docker logs
@@ -120,18 +120,21 @@ Question: {q}
 SQL:"""
 
 
-def generate(prompt: str, max_tokens: int = 512, history: list[dict] = ()) -> str:
+def generate(
+    prompt: str, max_tokens: int = 512, history: list[dict] = (), step: str = "generate"
+) -> str:
     """One deterministic completion from the configured AI. RuntimeError if unavailable.
 
     history: the conversation so far (api/history.py message format); the prompt is sent after
     it as the current request. The system prompt is added here, on every call.
+    step: what the call is for ("route", "sql", "answer", ...), as the trace names it.
     """
     messages = [*history, {"role": "user", "content": prompt}]
     t0 = time.perf_counter()
     if ai.PROVIDER == "bedrock":
-        text = generate_bedrock(messages, max_tokens)
+        text = generate_bedrock(messages, max_tokens, step)
     else:
-        text = generate_ollama(messages, max_tokens)
+        text = generate_ollama(messages, max_tokens, step)
     log.info(
         "llm %.1fs, %d msgs in, %d chars out", time.perf_counter() - t0, len(messages), len(text)
     )
@@ -161,9 +164,11 @@ def bedrock_messages(messages: list[dict]) -> list[dict]:
     return out
 
 
-def generate_bedrock(messages: list[dict], max_tokens: int) -> str:
+def generate_bedrock(messages: list[dict], max_tokens: int, step: str = "generate") -> str:
     from botocore.exceptions import BotoCoreError, ClientError
 
+    sent = [{"role": "system", "content": SYSTEM_PROMPT}, *messages]
+    t0 = time.perf_counter()
     try:
         r = ai.bedrock().converse(
             modelId=ai.BEDROCK_MODEL,
@@ -173,17 +178,24 @@ def generate_bedrock(messages: list[dict], max_tokens: int) -> str:
             inferenceConfig={"maxTokens": max_tokens, "temperature": 0},
         )
     except (BotoCoreError, ClientError) as e:
+        trace.model(step, ai.BEDROCK_MODEL, t0, sent, f"failed: {e}")  # which step it was
         raise RuntimeError(f"Bedrock unavailable: {e}") from None
-    return "".join(part.get("text", "") for part in r["output"]["message"]["content"])
+    out = "".join(part.get("text", "") for part in r["output"]["message"]["content"])
+    usage = r.get("usage", {})
+    trace.model(step, ai.BEDROCK_MODEL, t0, sent, out, usage.get("inputTokens"),
+                usage.get("outputTokens"))  # fmt: skip
+    return out
 
 
-def generate_ollama(messages: list[dict], max_tokens: int) -> str:
+def generate_ollama(messages: list[dict], max_tokens: int, step: str = "generate") -> str:
+    sent = [{"role": "system", "content": SYSTEM_PROMPT}, *messages]
+    t0 = time.perf_counter()
     try:
         r = httpx.post(
             f"{ai.OLLAMA_URL}/api/chat",
             json={
                 "model": LLM_MODEL,
-                "messages": [{"role": "system", "content": SYSTEM_PROMPT}, *messages],
+                "messages": sent,
                 "stream": False,
                 # num_predict caps output: an uncapped 8B model can ramble until the timeout
                 "options": {
@@ -195,14 +207,21 @@ def generate_ollama(messages: list[dict], max_tokens: int) -> str:
             timeout=180,
         )
     except httpx.HTTPError as e:
+        trace.model(step, LLM_MODEL, t0, sent, f"failed: {e}")
         raise RuntimeError(f"LLM unavailable: {e}") from None
     if r.is_error:
+        trace.model(step, LLM_MODEL, t0, sent, f"failed: HTTP {r.status_code}")
         raise RuntimeError(f"LLM error: HTTP {r.status_code}: {r.text[:300]}")
-    return r.json()["message"]["content"]
+    data = r.json()
+    out = data["message"]["content"]
+    trace.model(step, LLM_MODEL, t0, sent, out, data.get("prompt_eval_count"),
+                data.get("eval_count"))  # fmt: skip
+    return out
 
 
 def classify_route(question: str, history: list[dict] = ()) -> str:
-    label = generate(ROUTER_PROMPT.format(q=question), max_tokens=5, history=history).upper()
+    prompt = ROUTER_PROMPT.format(q=question)
+    label = generate(prompt, max_tokens=5, history=history, step="route").upper()
     # ponytail: the 8B model sometimes rambles; unknown -> HYBRID (try both) is the safe default
     route = next((r for r in ROUTES if r in label), "HYBRID")
     log.info("route %s (model said %r)", route, label)
@@ -321,18 +340,24 @@ def query_database(
     asked = " ".join([question] + [m["content"] for m in history if m["role"] == "user"])
     retry = ""
     for _ in range(3):
-        raw = generate(sql_prompt(question, ranges, retry=retry), max_tokens=400, history=history)
+        prompt = sql_prompt(question, ranges, retry=retry)
+        raw = generate(prompt, max_tokens=400, history=history, step="sql")
         if NO_SQL in raw:
             log.info("sql: tables cannot answer this question")
             return None
+        t0 = time.perf_counter()
+        sql = raw  # what the trace shows if clean_sql rejects it
         try:
             sql = clean_sql(raw, asked)
             cols, rows = run_readonly(sql)
             log.info("sql ok, %d rows: %s", len(rows), " ".join(sql.split()))
+            table = format_table(cols, rows)
+            trace.tool("run_sql", t0, {"sql": sql}, f"rows: {len(rows)}\n{table}")
             return sql, cols, rows
         except (ValueError, DBAPIError) as e:
             err = str(getattr(e, "orig", e)).splitlines()[0]
             log.warning("sql failed: %s | %s", err, " ".join(raw.split()))
+            trace.tool("run_sql", t0, {"sql": sql}, f"rejected or failed: {err}")
             retry = f"\nYour previous query failed.\nQuery: {raw}\nError: {err}\nFix it.\n"
     return None
 

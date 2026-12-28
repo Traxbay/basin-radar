@@ -88,6 +88,7 @@ def compact(messages: list[dict]) -> list[dict]:
         cut -= 1
     if cut == 0:
         return messages
-    summary = generate(SUMMARY_PROMPT.format(transcript=transcript(messages[:cut])), 300)
+    prompt = SUMMARY_PROMPT.format(transcript=transcript(messages[:cut]))
+    summary = generate(prompt, 300, step="summary")
     note = {"role": "user", "content": f"(Summary of the earlier conversation) {summary}"}
     return [note, *messages[cut:]]
