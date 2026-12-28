@@ -27,6 +27,7 @@ jobs:
       - run: ruff check .
       - run: ruff format --check .
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infra/schema.sql
+      - run: python -m ingest.db # pending migrations, as the API applies them at startup
       # no Ollama on the runner: /ask's live test skips, everything else runs
       - run: pytest -q
 
@@ -53,6 +54,12 @@ jobs:
       - run: aws lambda wait function-updated-v2 --function-name basin-radar-api
       - name: smoke test
         run: |
-          curl -fsS "$URL/health"
-          curl -fsS -X POST "$URL/ask" -H 'content-type: application/json' \
-            -d '{"question":"How many wells are in the database?"}' | grep -q '"answered":true'
+          # 503 if the database is unreachable or missing a migration (docs/postmortem-2026-12-19.md)
+          curl -fsS "$URL/readyz"
+          # two questions in one conversation: the chat-history path the web page uses
+          ask() {
+            curl -fsS -X POST "$URL/ask" -H 'content-type: application/json' \
+              -d "{\"question\":\"$1\",\"session_id\":\"ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"}"
+          }
+          ask "How many wells are in the database?" | grep -q '"answered":true'
+          ask "How many of them are in McKenzie County?" | grep -q '"answered":true'

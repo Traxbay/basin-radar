@@ -3,6 +3,7 @@
 import uuid
 
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 
 from api import history, main, router
 
@@ -38,6 +39,27 @@ def test_ask_with_a_session_sends_earlier_turns_and_saves_tool_calls(monkeypatch
     # no session: nothing stored, nothing earlier sent
     client.post("/ask", json={"question": "And in 2021?"})
     assert [m["role"] for m in calls[-1][1]] == ["user", "assistant", "tool"]
+
+
+def test_idle_conversations_expire():
+    old, new = uuid.uuid4().hex, uuid.uuid4().hex
+    history.save(main.engine, old, [{"role": "user", "content": "hi"}])
+    with main.engine.begin() as c:
+        c.execute(
+            text("""
+                UPDATE chat_sessions SET updated_at = now() - :age - interval '1 minute'
+                WHERE session_id = :id
+            """),
+            {"age": history.EXPIRE_AFTER, "id": old},
+        )
+    assert history.load(main.engine, old) == []  # expired: never sent to the model
+    history.save(main.engine, new, [{"role": "user", "content": "hello"}])  # any save prunes
+    with main.engine.connect() as c:
+        ids = c.execute(
+            text("SELECT session_id FROM chat_sessions WHERE session_id IN (:a, :b)"),
+            {"a": old, "b": new},
+        ).scalars()
+    assert list(ids) == [new]
 
 
 def test_compact_keeps_the_last_turns_and_summarizes_the_rest(monkeypatch):

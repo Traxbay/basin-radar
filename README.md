@@ -51,7 +51,8 @@ Then open http://localhost:8000/ (GraphQL explorer at `/graphql`). From a fresh 
 | Live site | correct on every question tried; 0.7–3.7 s warm | CI smoke test on every deploy |
 
 Fine-tuning (Phase 3) and the Databricks analytics (Phase 5) are built; their results wait on a
-Colab training run and a Databricks run (see their sections below).
+Colab training run and a Databricks run (see their sections below). What comes next, and why, is
+in [docs/plan.md](docs/plan.md).
 
 ## Design decisions
 
@@ -112,11 +113,11 @@ SELECT-only role in read-only transactions with a 5 s timeout, and is shown as t
 source. Exact well lookups (API number or a name like "Aamodt 3-31H") and the flaring time limit
 are answered deterministically, without the model choosing.
 
-Send a `session_id` with `/ask` (the web page sends one per page load) and every model call sees
+Send a `session_id` with `/ask` (the web page starts one per page load or "New chat") and every model call sees
 that conversation's earlier turns, including the SQL it ran and the documents it found, so
 follow-ups like "and in 2020?" work. History lives in `chat_sessions`; past 30 messages the
 oldest are replaced by a model-written summary and the last ~20 are kept. The system prompt is
-never stored: it is sent fresh on every call.
+never stored: it is sent fresh on every call. A conversation idle for 30 days is deleted.
 
 ```graphql
 { wells(county: "053", limit: 3) { apiNumber wellName operator
@@ -235,7 +236,8 @@ python -m infra.deploy --plan   # build the arm64 zip, show the Terraform plan
 python -m infra.deploy          # apply, then store the DB settings in Secrets Manager
 ```
 
-After that, pushes to `main` deploy code automatically (CI builds the zip, uploads it, smoke-tests `/health` and `/ask`).
+After that, pushes to `main` deploy code automatically (CI builds the zip, uploads it, smoke-tests `/readyz` and a two-question conversation).
+Schema changes after the first seed are migrations in `ingest/db.py`: the API applies pending ones when it starts, and `/readyz` returns 503 while one is pending ([why](docs/postmortem-2026-12-19.md)).
 `python -m infra.deploy` is still how infrastructure changes go out; `python -m infra.ci_key` creates or rotates
 the CI key straight into GitHub secrets.
 

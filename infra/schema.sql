@@ -1,3 +1,6 @@
+-- The baseline schema, run once on a new database. Every later change (chat_sessions onwards) is
+-- a migration in ingest/db.py: the API applies pending ones at startup, `python -m ingest.db`
+-- by hand. Don't add later changes here.
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;   -- fuzzy operator name matching
 
@@ -83,15 +86,6 @@ CREATE TABLE chunks (
 CREATE INDEX chunks_embedding_idx
     ON chunks USING hnsw (embedding vector_cosine_ops);
 CREATE INDEX chunks_document_idx ON chunks (document_id);
--- ---------- Chat history: earlier turns of each conversation, for follow-ups ----------
--- Not granted to radar_ro: model-written SQL must not read other people's conversations.
--- ponytail: no expiry; delete rows with old updated_at if the table grows
-CREATE TABLE IF NOT EXISTS chat_sessions (
-    session_id TEXT PRIMARY KEY,
-    messages   JSONB NOT NULL,             -- api/history.py; never includes the system prompt
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
 -- ---------- Read-only login for LLM-generated SQL (Phase 4) ----------
 -- Model-written queries never run as the owner: this role can only SELECT the structured tables.
 DO $$ BEGIN
