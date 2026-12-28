@@ -126,7 +126,19 @@ Snowflake…); the weeks stay the same.
   accuracy, latency and cost side by side.
 - **Write:** a memo deciding whether to ship the agent or keep the pipeline. Either answer is fine
   if the numbers back it.
-- **Status:** not started.
+- **Status:** built in PR #9 on 28 Dec 2026. The decision is in [agent-memo.md](agent-memo.md):
+  keep the pipeline for now.
+  - Qwen3 32B takes native tool calls on Bedrock, so no model change was needed.
+  - On the same 74 questions on the live site, the agent did better on single questions (42/42
+    answered, 35/36 passages shown, no slow detours) at the same speed and about 10% more cost.
+    It did worse in conversations: 7/13 right, against the pipeline's 9/13. It answered 6
+    follow-ups from earlier turns without looking anything up, so they showed no sources, and
+    once replied with the text of a tool call.
+  - Next: show the agent earlier turns without the tool-call text, make it look something up
+    before answering, and re-run against the bar in the memo.
+  - The same PR fixed a follow-up bug in the pipeline: the SQL check now accepts names from
+    earlier answers, which fixed Week 3's wrong operator count. The pipeline is up to 9/13
+    conversations from 8/13.
 
 ### Week 5: integration and security
 

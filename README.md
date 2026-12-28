@@ -120,7 +120,8 @@ Qwen3 on Bedrock picks among three tools (`query_database`, `search_regulations`
 `lookup_well`) through the Converse API's tool use, writing each tool input in its own words,
 for at most 4 model calls. The fixed answers above still come first, and the SQL guards stay
 inside `query_database`. The page never sets the flag; `python -m eval.run_eval --url ...
---agent` measures it, and `/stats` reports its answers as route `AGENT`.
+--agent` measures it, and `/stats` reports its answers as route `AGENT`. Its results, and the
+decision to keep the pipeline for now: [docs/agent-memo.md](docs/agent-memo.md).
 
 Send a `session_id` with `/ask` (the web page starts one per page load or "New chat") and every model call sees
 that conversation's earlier turns, including the SQL it ran and the documents it found, so
@@ -186,6 +187,7 @@ the earlier ones.
 python -m eval.run_eval                       # search, then answers from this checkout's app
 python -m eval.run_eval --url https://befb6gm88e.execute-api.eu-north-1.amazonaws.com \
     --model "qwen.qwen3-32b-v1:0 (Bedrock)"   # answers from the live site
+    # add --agent to send the same questions to the agent (results: hosted-agent.json)
 python -m eval.judge --calibrate --cloud      # the faithfulness judge vs 39 hand-checked answers
 python -m eval.judge eval/results/hosted.json --cloud   # judge a run against its traces
 python -m eval.scorecard                      # local and hosted runs side by side
