@@ -25,7 +25,7 @@ from api.router import (
     jsonable,
     query_database,
 )
-from ingest import trace
+from ingest import ai, trace
 from ingest.db import engine_from_env, migrate, pending_migrations
 from ingest.regs import embed
 
@@ -61,6 +61,8 @@ class AskRequest(BaseModel):
     k: int = Field(5, ge=1, le=20)  # bounded: every chunk goes into the LLM prompt
     # the client's conversation id; earlier turns of it go to the model. None = one-off question
     session_id: str | None = Field(None, min_length=8, max_length=64, pattern=r"^[\w-]+$")
+    # Week 4 trial: the model picks the tools (api/agent.py). The page never sets it.
+    agent: bool = False
 
 
 class Citation(BaseModel):
@@ -78,10 +80,12 @@ class Citation(BaseModel):
 class AskResponse(BaseModel):
     answer: str
     answered: bool  # False = neither the database nor the documents contain the answer
-    route: Literal["SQL", "DOCS", "HYBRID"]
+    # what was consulted: the database, the documents, both, or (agent only) nothing
+    route: Literal["SQL", "DOCS", "HYBRID", "NONE"]
     citations: list[Citation]
     # every model and tool call behind this answer: python -m ingest.trace <id>
     trace_id: str | None = None
+    cost_usd: float | None = None  # model calls only, estimated from tokens (ingest/trace.py)
 
 
 class Feedback(BaseModel):
@@ -89,7 +93,24 @@ class Feedback(BaseModel):
     rating: Literal[-1, 1]  # thumbs down, thumbs up
 
 
-REFUSAL = "INSUFFICIENT_CONTEXT"
+REFUSAL = "INSUFFICIENT_CONTEXT"  # the model's way to say the context lacks the answer
+NOT_FOUND = "The radar's data and documents don't contain the answer to this question."
+# How to answer from numbered context: the pipeline's answer step and the agent both use it.
+ANSWER_RULES = (
+    "Answer ONLY from the numbered context, in full sentences that restate what was asked "
+    "(e.g. which county, which year). Cite each fact with the number of its context "
+    "block in square brackets, like [1] or [2]. Quote numbers exactly as they "
+    "appear in a database result, with their units. A database result answers the question "
+    "it was queried for, even when it is a single number. But first check that the query "
+    "measures what the question asks (e.g. a question about depth needs a depth column); "
+    "if it measures something else, treat it as not containing the answer. "
+    "Units: ft = feet (total_depth_ft is measured depth including the lateral, tvd_ft is "
+    "true vertical depth), bbl = barrels, "
+    "mbbl = thousand barrels, mcf = thousand cubic feet; county codes: 007 Billings, "
+    "013 Burke, 023 Divide, 025 Dunn, 053 McKenzie, 061 Mountrail, 089 Stark, 105 Williams. "
+    f"If the context does not contain the answer, reply with exactly {REFUSAL} "
+    "and nothing else."
+)
 
 # A named-well lookup is an entity lookup, not a question for the LLM to turn into SQL.
 API_NUMBER = re.compile(r"(?<!\d)(\d{2})-?(\d{3})-?(\d{5})-?(\d{2})-?(\d{2})(?!\d)")
@@ -390,11 +411,22 @@ def metrics():
 def ask(req: AskRequest):
     if not req.question.strip():
         raise HTTPException(400, "question must not be empty")
+    if req.agent and ai.PROVIDER != "bedrock":
+        # ponytail: the agent speaks Bedrock's tool use only; add Ollama's to run it locally
+        raise HTTPException(501, "the agent runs on Bedrock only (AI_PROVIDER=bedrock)")
     with trace.Trace(engine, req.question, req.session_id) as t:  # saved even if this fails
         prior = history.load(engine, req.session_id) if req.session_id else []
         messages = [*prior, {"role": "user", "content": req.question}]
         try:
-            response = t.response = answer_question(req.question, req.k, messages)
+            if req.agent:
+                from api import agent  # it imports this module, so not at the top
+
+                t.route = "AGENT"  # /stats then shows the trial apart from the pipeline
+                response = agent.answer(req.question, req.k, messages)
+            else:
+                response = answer_question(req.question, req.k, messages)
+            response.cost_usd = round(sum(s.get("cost_usd", 0) for s in t.steps), 6)
+            t.response = response
             if req.session_id:
                 messages.append({"role": "assistant", "content": response.answer})
                 history.save(engine, req.session_id, history.compact(messages))
@@ -465,25 +497,22 @@ def search_documents(question: str, k: int, mode: str = "hybrid") -> list:
     return rows
 
 
-def answer_question(question: str, k: int, messages: list[dict] | None = None) -> AskResponse:
-    """messages: the conversation, ending with this question. Every LLM call sees it, and the
-    tool calls made here (with their results) are appended to it."""
-    if messages is None:
-        messages = [{"role": "user", "content": question}]
-    # Only a pure flaring-duration question takes the shortcut: one that also asks for data
-    # ("how much gas did McKenzie produce, and how long may a well flare?") must not lose
-    # its data half (found by the eval).
-    flaring_only = bool(FLARING_DURATION_QUESTION.search(question)) and (
+def flaring_only(question: str) -> bool:
+    """A pure flaring time-limit question. One that also asks for data ("how much gas did
+    McKenzie produce, and how long may a well flare?") must not lose its data half."""
+    return bool(FLARING_DURATION_QUESTION.search(question)) and (
         data_question(question) == question
     )
-    if flaring_only:
+
+
+def shortcut(question: str, messages: list[dict]) -> AskResponse | None:
+    """The fixed answers, tried before any model: the flaring time limit, named-well lookups."""
+    if flaring_only(question):
         t0 = time.perf_counter()
         if answer := answer_flaring_duration(question):
             trace.tool("flaring_duration_rule", t0, {"question": question}, answer.answer)
             return answer
-
-    identifier = well_lookup_identifier(question)
-    if identifier:
+    if identifier := well_lookup_identifier(question):
         t0 = time.perf_counter()
         found = answer_well_lookup(identifier)
         cite = found.citations[0] if found.citations else None
@@ -492,10 +521,19 @@ def answer_question(question: str, k: int, messages: list[dict] | None = None) -
         history.record_tool(messages, "lookup_well", {"by": by, "value": value}, table)
         trace.tool("lookup_well", t0, {"by": by, "value": value}, table)
         return found
+    return None
 
+
+def answer_question(question: str, k: int, messages: list[dict] | None = None) -> AskResponse:
+    """messages: the conversation, ending with this question. Every LLM call sees it, and the
+    tool calls made here (with their results) are appended to it."""
+    if messages is None:
+        messages = [{"role": "user", "content": question}]
+    if found := shortcut(question, messages):
+        return found
     # A well name can distract the router into treating a legal time-limit question as
     # a well-data lookup. The duration itself comes from regulation, not well depth or status.
-    route = "DOCS" if flaring_only else classify_route(question, history=messages)
+    route = "DOCS" if flaring_only(question) else classify_route(question, history=messages)
     blocks: list[str] = []  # numbered context the LLM cites as [n]
     citations: list[Citation] = []
 
@@ -564,20 +602,7 @@ def answer_question(question: str, k: int, messages: list[dict] | None = None) -
 
     context = "\n\n".join(f"[{i}] {b}" for i, b in enumerate(blocks, 1))
     answer = generate(
-        "Answer ONLY from the numbered context, in full sentences that restate what was asked "
-        "(e.g. which county, which year). Cite each fact with the number of its context "
-        "block in square brackets, like [1] or [2]. Quote numbers exactly as they "
-        "appear in a database result, with their units. A database result answers the question "
-        "it was queried for, even when it is a single number. But first check that the query "
-        "measures what the question asks (e.g. a question about depth needs a depth column); "
-        "if it measures something else, treat it as not containing the answer. "
-        "Units: ft = feet (total_depth_ft is measured depth including the lateral, tvd_ft is "
-        "true vertical depth), bbl = barrels, "
-        "mbbl = thousand barrels, mcf = thousand cubic feet; county codes: 007 Billings, "
-        "013 Burke, 023 Divide, 025 Dunn, 053 McKenzie, 061 Mountrail, 089 Stark, 105 Williams. "
-        f"If the context does not contain the answer, reply with exactly {REFUSAL} "
-        "and nothing else.\n\n"
-        f"CONTEXT:\n{context}\n\nQUESTION: {question}\nANSWER:",
+        f"{ANSWER_RULES}\n\nCONTEXT:\n{context}\n\nQUESTION: {question}\nANSWER:",
         history=messages,
         step="answer",
     )
@@ -606,12 +631,17 @@ def answer_question(question: str, k: int, messages: list[dict] | None = None) -
         )
     if not blocks or REFUSAL in answer:
         return AskResponse(
-            answer="The radar's data and documents don't contain the answer to this question.",
+            answer=NOT_FOUND,
             answered=False,
             route=route,
             citations=[],
         )
-    # the model sometimes decorates a citation ("[1.n.b.c]"): keep the number a reader can check.
-    # A digit after the dot is a measurement the rules print in brackets ("[152.4 meters]").
-    answer = re.sub(r"\[(\d+)\.(?=[a-z])[^\]]*\]", r"[\1]", answer)
-    return AskResponse(answer=answer, answered=True, route=route, citations=citations)
+    return AskResponse(
+        answer=tidy_citations(answer), answered=True, route=route, citations=citations
+    )
+
+
+def tidy_citations(answer: str) -> str:
+    """The model sometimes decorates a citation ("[1.n.b.c]"): keep the number a reader can
+    check. A digit after the dot is a measurement the rules print in brackets ("[152.4 m]")."""
+    return re.sub(r"\[(\d+)\.(?=[a-z])[^\]]*\]", r"[\1]", answer)

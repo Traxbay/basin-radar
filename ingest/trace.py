@@ -81,6 +81,7 @@ class Trace:
         self.id = secrets.token_hex(8)
         self.steps: list[dict] = []
         self.response = None
+        self.route = None  # saved instead of the response's route when set ("AGENT")
         self.saved = False
 
     def __enter__(self):
@@ -98,7 +99,8 @@ class Trace:
         r = self.response
         row = {
             "id": self.id, "session_id": self.session_id, "question": self.question,
-            "route": getattr(r, "route", None), "answered": getattr(r, "answered", None),
+            "route": self.route or getattr(r, "route", None),
+            "answered": getattr(r, "answered", None),
             "answer": getattr(r, "answer", None), "error": error,
             "ms": ms, "cost": sum(s.get("cost_usd", 0) for s in self.steps),
             "steps": json.dumps(self.steps, default=str),

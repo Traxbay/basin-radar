@@ -336,8 +336,11 @@ def query_database(
 ) -> tuple[str, list[str], list[tuple]] | None:
     """Write and run SQL for the question; up to two retries, each told the previous error."""
     ranges = data_ranges()
-    # a follow-up ("and in 2022?") may keep a filter named in an earlier question
-    asked = " ".join([question] + [m["content"] for m in history if m["role"] == "user"])
+    # Filter values must come from the conversation: its questions ("and in 2022?" keeps an
+    # earlier filter) and its answers, where a follow-up's "that operator" was named (found by
+    # the Week 3 eval). Not from `question` when there is a conversation: the agent words it.
+    said = [m["content"] for m in history if m["role"] in ("user", "assistant")]
+    asked = " ".join(said) if said else question
     retry = ""
     for _ in range(3):
         prompt = sql_prompt(question, ranges, retry=retry)

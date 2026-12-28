@@ -104,13 +104,18 @@ def labelled_context(citations: list[dict], conn) -> str:
 
 
 def traced_context(conn, trace_id: str) -> str | None:
-    """The context in the prompt of a traced answer's last "answer" step: what the model saw."""
+    """What the model that wrote a traced answer saw: the context in its "answer" prompt, or
+    for the agent (api/agent.py), the tool results its last call was sent."""
     steps = conn.execute(text("SELECT steps FROM traces WHERE id = :id"), {"id": trace_id})
-    asked = [s for s in (steps.scalar() or []) if s["step"] == "answer" and s["kind"] == "model"]
-    if not asked:
-        return None  # an answer no model wrote, or a trace that has expired
-    prompt = asked[-1]["input"][-1]["content"]
-    return prompt.split("CONTEXT:\n", 1)[1].split("\n\nQUESTION:", 1)[0]
+    steps = [s for s in (steps.scalar() or []) if s["kind"] == "model"]
+    if asked := [s for s in steps if s["step"] == "answer"]:
+        prompt = asked[-1]["input"][-1]["content"]
+        return prompt.split("CONTEXT:\n", 1)[1].split("\n\nQUESTION:", 1)[0]
+    if agent := [s for s in steps if s["step"] == "agent"]:
+        found = [b["toolResult"]["content"][0]["text"] for m in agent[-1]["input"][1:]
+                 for b in m["content"] if "toolResult" in b]  # fmt: skip
+        return "\n\n".join(found) or None
+    return None  # an answer no model wrote, or a trace that has expired
 
 
 def calibrate(model: str) -> None:

@@ -2,7 +2,7 @@
 
     python -m eval.scorecard
 
-Reads eval/results/local.json and eval/results/hosted.json, which eval/run_eval.py writes and
+Reads the runs eval/run_eval.py saved in eval/results (local, hosted, hosted-agent), which
 eval/judge.py adds the faithful row to. A number a run didn't measure shows as a dash.
 """
 
@@ -19,6 +19,8 @@ def fraction(pair: list[int] | None) -> str:
 
 
 def cost(run: dict) -> str:
+    if run["metrics"].get("cost_per_1000") is not None:  # runs since Week 4: each answer's own
+        return f"${run['metrics']['cost_per_1000']:.2f}"
     if run["target"].startswith("in-process"):
         return "$0, runs on your hardware" if run["model"] not in PRICES else "–"
     total = next(r for r in run["stats"]["routes"] if r["route"] == "all")
@@ -26,8 +28,8 @@ def cost(run: dict) -> str:
 
 
 def main() -> None:
-    runs = [json.loads(p.read_text(encoding="utf-8"))
-            for p in (RESULTS / "local.json", RESULTS / "hosted.json") if p.exists()]  # fmt: skip
+    paths = (RESULTS / f"{name}.json" for name in ("local", "hosted", "hosted-agent"))
+    runs = [json.loads(p.read_text(encoding="utf-8")) for p in paths if p.exists()]
     if not runs:
         print("no runs yet: python -m eval.run_eval, then --url for the hosted radar")
         return
