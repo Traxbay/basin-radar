@@ -43,12 +43,13 @@ Then open http://localhost:8000/ (GraphQL explorer at `/graphql`). From a fresh 
 
 | What | Score | How measured |
 |---|---|---|
-| Regulation search, recall@8 | 0.64 → **0.97** (dense → hybrid) | 36 gold questions, `python -m eval.run_eval` |
+| Regulation search, recall@8 | 0.64 → **0.97** (dense → hybrid) | 36 gold questions, `python -m eval.run_eval`; CI blocks a change that lowers it |
 | …questions that cite a section | 0.12 → **1.00**; 0.00 → **1.00** on 5 written after the design froze | same |
 | Router accuracy (SQL / DOCS / HYBRID) | 44/45 | same, local llama3.1:8b |
 | Answered / correct refusals | 39/42 / 3/3 | same |
 | Citation faithfulness | 39/39 answers fully supported by their cited passages | read by hand, `eval/results/` |
-| Live site | correct on every question tried; 0.7–3.7 s warm | CI smoke test on every deploy |
+| Live site, Qwen3 32B: single questions | 41/42 answered, 3/3 refused; median 3.6 s | 45 gold questions, [scorecard](docs/scorecard.md) |
+| Live site: follow-up conversations | 8/13 right on every turn | 13 conversations, same |
 
 Fine-tuning (Phase 3) and the Databricks analytics (Phase 5) are built; their results wait on a
 Colab training run and a Databricks run (see their sections below). What comes next, and why, is
@@ -79,7 +80,7 @@ in [docs/plan.md](docs/plan.md).
   order and form numbers the way section numbers are, and re-tune HNSW for millions of chunks.
 - **Cost per answer**: replace the 32B SQL model with the fine-tuned small one (Phase 3) and cache
   frequent answers.
-- **Quality gate**: run the gold set in CI on every pull request and block regressions.
+- **Quality gate**: search is gated in CI; gate answers too, which needs a model in CI.
 - **Users**: authentication and per-user quotas instead of one global throttle.
 
 ## Limitations
@@ -88,9 +89,8 @@ in [docs/plan.md](docs/plan.md).
   (`data/sample/generate.py`, fixed seed); the regulations and EIA figures are real.
 - The corpus is 3 regulation documents; the gold set is 45 questions by one author, and the
   faithfulness review was done by one reader.
-- The evaluation runs on the local 8B model. The hosted Qwen3 32B has had one pass over the 45
-  questions for routing and refusals ([docs/plan.md](docs/plan.md), Week 2), not the retrieval
-  or faithfulness checks.
+- Follow-up questions are the weak spot: they search with only their own words
+  ([docs/scorecard.md](docs/scorecard.md)). The hosted model's faithfulness isn't judged yet.
 - The cloud database is in another Region than the API and is shared with another app.
 - Terraform state is local; infrastructure changes deploy from a laptop (code deploys from CI).
 - No user authentication; GraphQL production lookups are N+1 (limits are clamped).
@@ -168,11 +168,32 @@ document is stored, and storing is idempotent on `sha256`, so killing the worker
 the topic loses nothing and duplicates nothing. Structured CSV/API loads (`ndic`, `eia`)
 upsert directly.
 
-## Evaluation (Phase 4)
+## Evaluation
 
 `eval/gold.jsonl` holds 45 questions with the section that answers each one (matched by section
 number, so the set works on any database), plus database, hybrid and unanswerable questions.
-`python -m eval.run_eval [--search dense|hybrid] [--retrieval-only]` scores it.
+`eval/conversations.jsonl` holds 13 conversations whose later questions only make sense after
+the earlier ones.
+
+```bash
+python -m eval.run_eval                       # search, then answers from this checkout's app
+python -m eval.run_eval --url https://befb6gm88e.execute-api.eu-north-1.amazonaws.com \
+    --model "qwen.qwen3-32b-v1:0 (Bedrock)"   # answers from the live site
+python -m eval.judge --calibrate              # the faithfulness judge vs 39 hand-checked answers
+python -m eval.judge eval/results/hosted.json --cloud   # judge a run against its traces
+python -m eval.scorecard                      # local and hosted runs side by side
+python -m ingest.trace --cloud --gold         # thumbs-down answers as new test cases
+```
+
+The latest scorecard, written up for a customer: [docs/scorecard.md](docs/scorecard.md).
+
+**Release gate.** CI's `search` job loads the three regulation PDFs into a fresh database with
+the local embedding model and runs `python -m eval.run_eval --retrieval-only --check`. It fails
+if hybrid recall@5 or recall@8 drops below today's 0.944 and 0.972 (`GATE` in
+`eval/run_eval.py`), and deploys wait for it. Two deliberate breaks were blocked: removing the
+section-number lookup (recall@8 0.75, [run](https://github.com/Traxbay/basin-radar/actions/runs/52387203017))
+and a PDF cleanup that merged line breaks, which every unit test passed (recall@8 0.06,
+[run](https://github.com/Traxbay/basin-radar/actions/runs/52388081621)).
 
 **Retrieval** — recall@8, the share of expected sections found in the top 8 chunks:
 
@@ -187,9 +208,10 @@ Embeddings can't tell one section number from another, so dense search failed ev
 that names a section. Hybrid search (`api/retrieval.py`) puts the sections a question names first,
 then fuses dense and keyword results with reciprocal rank fusion. Variants that lost on the gold
 set: any-word keyword matching (plain recall fell to 0.86: Postgres ranking has no word rarity)
-and fusing named sections in as one more vote (citation recall 0.62).
+and fusing named sections in as one more vote (citation recall 0.62 at the time; on today's
+search it ties, because the named section already ranks first in both lists).
 
-**Answers** (local llama3.1:8b, hybrid search):
+**Answers** (Phase 4: local llama3.1:8b, hybrid search, before chat history):
 
 | Metric | Score |
 |---|---|

@@ -99,7 +99,19 @@ Snowflake…); the weeks stay the same.
 - **Done when:** a PR that hurts search fails CI, and one command prints a scorecard for the
   local and hosted models.
 - **Write:** that scorecard, written as you'd present it to a customer.
-- **Status:** not started.
+- **Status:** built in PR #8 on 28 Dec 2026, with the scorecard in [scorecard.md](scorecard.md).
+  - The retrieval eval gates CI (the plan was wrong that it needs no model: it needs the
+    embedding model, which CI pulls). Two deliberate breaks were blocked, one of them a change
+    that every unit test passed.
+  - The hosted run: 41/42 answered, 3/3 refused, 34/36 with the expected passage shown, but only
+    8 of 13 conversations right on every turn. Follow-ups search with only their own words, and
+    one lost which operator it was about and stated a wrong count as fact. That is the first
+    thing Week 4's agent has to fix.
+  - The faithfulness judge is built and tested, but calibrating it and judging the hosted run
+    need a model and the live traces, which only the laptop has. "Done when" is met apart from
+    those two numbers.
+  - No thumbs-down answers yet, so `python -m ingest.trace --cloud --gold` has nothing to turn
+    into test cases.
 
 ### Week 4: agent loop with tools
 
