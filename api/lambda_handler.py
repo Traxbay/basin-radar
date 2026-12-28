@@ -28,6 +28,8 @@ load_secrets()  # before importing the app: its database engine reads DATABASE_U
 
 from mangum import Mangum  # noqa: E402
 
-from api.main import app  # noqa: E402
+from api.main import app, migrate_on_startup  # noqa: E402
 
+# Here, once per cold start, not in FastAPI's lifespan: Mangum runs a lifespan on every request.
+migrate_on_startup()
 handler = Mangum(app, lifespan="off")

@@ -1,5 +1,7 @@
 # api/main.py
+import logging
 import re
+from contextlib import asynccontextmanager
 from difflib import SequenceMatcher
 from pathlib import Path
 from typing import Literal
@@ -9,7 +11,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import text
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 
 from api import history, retrieval
 from api.graphql_schema import graphql_app
@@ -22,10 +24,32 @@ from api.router import (
     jsonable,
     query_database,
 )
-from ingest.db import engine_from_env
+from ingest.db import engine_from_env, migrate, pending_migrations
 from ingest.regs import embed
 
-app = FastAPI(title="Basin Radar", version="0.1.0")
+log = logging.getLogger("uvicorn.error")  # uvicorn's logger, so lines show in docker logs
+
+
+def migrate_on_startup() -> None:
+    """Apply pending schema changes (ingest/db.py), so a deploy can't run code ahead of its tables.
+
+    A database that can't be migrated now doesn't stop the API: /readyz names what is missing,
+    and the next start tries again.
+    """
+    try:
+        if applied := migrate(engine):
+            log.info("schema: applied %s", ", ".join(applied))
+    except SQLAlchemyError:
+        log.exception("schema: migrations not applied")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    migrate_on_startup()  # under uvicorn; on Lambda, api/lambda_handler.py calls it instead
+    yield
+
+
+app = FastAPI(title="Basin Radar", version="0.1.0", lifespan=lifespan)
 engine = engine_from_env()
 app.include_router(graphql_app, prefix="/graphql")
 
@@ -327,12 +351,14 @@ def index():
 @app.get("/health")
 @app.get("/readyz")
 def health():
-    """Readiness too: 503 (not a 500 traceback) when the database is unreachable."""
+    """Readiness too: 503 (not a 500 traceback) when the database is unreachable or is missing
+    a schema change this code needs (docs/postmortem-2026-12-19.md)."""
     try:
-        with engine.connect() as c:
-            c.execute(text("SELECT 1"))
+        missing = pending_migrations(engine)
     except OperationalError:
         raise HTTPException(503, "database unavailable") from None
+    if missing:
+        raise HTTPException(503, f"database schema is behind: {', '.join(missing)} not applied")
     return {"status": "ok"}
 
 

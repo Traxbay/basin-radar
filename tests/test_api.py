@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 
 from api import main
 from api.main import app  # needs DATABASE_URL (env or .env) and a reachable database
+from ingest import db
 
 client = TestClient(app)
 
@@ -10,6 +11,18 @@ client = TestClient(app)
 def test_health():
     assert client.get("/health").status_code == 200
     assert client.get("/readyz").json() == {"status": "ok"}
+
+
+def test_readyz_fails_while_a_migration_is_pending(monkeypatch):
+    # 19 Dec: the code shipped ahead of its table and every chat question got a 500
+    monkeypatch.setattr(db, "MIGRATIONS", [*db.MIGRATIONS, ("999_unapplied", "SELECT 1")])
+    r = client.get("/readyz")
+    assert r.status_code == 503 and "999_unapplied" in r.json()["detail"]
+
+
+def test_migrate_runs_each_change_once():
+    db.migrate(main.engine)  # whatever is pending; CI has already applied them
+    assert db.migrate(main.engine) == [] and db.pending_migrations(main.engine) == []
 
 
 def test_metrics_counts_tables():

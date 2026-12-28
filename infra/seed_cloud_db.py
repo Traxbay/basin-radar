@@ -7,7 +7,8 @@ Reads NEON_DATABASE_URL from .env and needs AWS credentials for Bedrock (profile
 basin-radar). Safe to re-run: the schema is created only once, loaders upsert, and
 documents are stored idempotently by sha256.
 
-- schema: infra/schema.sql with the embedding column sized for Bedrock Titan (1024)
+- schema: infra/schema.sql with the embedding column sized for Bedrock Titan (1024), then the
+  migrations in ingest/db.py
 - radar_ro: the read-only role for LLM-written SQL is created with a random password,
   saved to .env as NEON_READONLY_DB_PASSWORD (never printed)
 - wells, production, permits: data/sample CSVs through the normal loaders
@@ -32,7 +33,7 @@ os.environ.setdefault("AWS_PROFILE", "basin-radar")
 from sqlalchemy import create_engine, make_url, text  # noqa: E402
 
 from ingest import ai, ndic  # noqa: E402
-from ingest.db import engine_from_env  # noqa: E402
+from ingest.db import engine_from_env, migrate  # noqa: E402
 from workers.enrich import store  # noqa: E402
 
 SAMPLE = Path("data/sample")
@@ -56,28 +57,13 @@ def readonly_password() -> str:
     return password
 
 
-# keep in step with infra/schema.sql
-CHAT_SESSIONS_DDL = """
-CREATE TABLE IF NOT EXISTS chat_sessions (
-    session_id TEXT PRIMARY KEY,
-    messages   JSONB NOT NULL,             -- api/history.py; never includes the system prompt
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-"""
-
-
 def create_schema(engine, password: str) -> None:
     with engine.begin() as c:
         if c.execute(text("SELECT to_regclass('public.chunks')")).scalar():
             c.exec_driver_sql(f"ALTER ROLE radar_ro PASSWORD '{password}'")
             c.exec_driver_sql("ALTER ROLE radar_ro SET default_transaction_read_only = on")
             c.exec_driver_sql("ALTER ROLE radar_ro SET statement_timeout = '5s'")
-            # added after the first deploy: a plain rerun of this script brings it in
-            c.exec_driver_sql(CHAT_SESSIONS_DDL)
-            print(
-                "schema: already present; radar_ro password, read-only defaults and "
-                "chat_sessions refreshed"
-            )
+            print("schema: already present; radar_ro password and read-only defaults refreshed")
             return
         sql = Path("infra/schema.sql").read_text(encoding="utf-8")
         sql = sql.replace("vector(768)", f"vector({ai.EMBED_DIM})")
@@ -139,6 +125,8 @@ if __name__ == "__main__":
     engine = engine_from_env()
     print("cloud database:", engine.url.host)
     create_schema(engine, readonly_password())
+    # the API also applies these at startup; here so a fresh database is complete before loading
+    print("migrations applied:", ", ".join(migrate(engine)) or "none pending")
     load_structured(engine)
     load_documents(engine)
     with engine.connect() as c:
