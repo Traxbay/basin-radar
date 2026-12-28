@@ -1,26 +1,32 @@
-"""Score the radar on the gold set (plan 7.4).
+"""Score the radar: regulation search, the gold questions, and follow-up conversations.
 
-    python -m eval.run_eval                    # retrieval, router and refusals (calls the LLM)
-    python -m eval.run_eval --retrieval-only   # search only: fast, no LLM
+    python -m eval.run_eval                      # all of it, answered by this checkout
+    python -m eval.run_eval --url URL --model M  # answers from a deployed radar (no search part)
+    python -m eval.run_eval --retrieval-only     # search only: fast, no LLM
     python -m eval.run_eval --retrieval-only --check   # CI: exit 1 if search got worse (GATE)
 
 A source is a section number ("43-02-03-60.2") or "doc:<title words>" for documents without
 section numbers. Matching on section numbers, not row ids, keeps the gold set valid on any
-database (local or Neon). Answers are saved to eval/results/ for the manual faithfulness review.
+database (local or Neon).
+
+Answers go through POST /ask, in-process or over HTTP, so a local and a hosted run measure the
+same things. Each gold question is its own conversation. Each line of eval/conversations.jsonl
+is one conversation, whose later questions only make sense after the earlier ones. Results go
+to eval/results/{local,hosted}.json, for eval/judge.py and eval/scorecard.py.
 """
 
 import argparse
 import json
 import re
 import sys
+import time
 from pathlib import Path
-from statistics import mean
+from statistics import mean, median, quantiles
 
-import api.main
-from api.main import answer_question, search_documents
-from api.router import classify_route
+import httpx
 
 GOLD = Path("eval/gold.jsonl")
+CONVERSATIONS = Path("eval/conversations.jsonl")
 RESULTS = Path("eval/results")
 KS = (5, 8)
 SEARCHES = ("hybrid", "dense")
@@ -28,6 +34,10 @@ SEARCHES = ("hybrid", "dense")
 # 36). --check fails below these, so a change that loses even one expected section fails.
 # Raise them when search improves.
 GATE = {5: 0.944, 8: 0.972}
+
+
+def load(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
 def hit(source: str, row) -> bool:
@@ -41,25 +51,138 @@ def recall(sources: list[str], rows) -> float:
     return sum(any(hit(s, r) for r in rows) for s in sources) / len(sources)
 
 
+def found(expected: str, answer: str) -> bool:
+    """One of expected's |-separated values is in the answer as a whole word: "5" is not found
+    in "2015". Thousands separators don't count: "16610" is found in "16,610 feet"."""
+    text = re.sub(r"(?<=\d),(?=\d{3})", "", answer)
+    return any(re.search(rf"(?<![\w.]){re.escape(e)}(?!\w)", text, re.I)
+               for e in expected.split("|"))  # fmt: skip
+
+
+def ask(client, question: str, session: str) -> dict:
+    t0 = time.perf_counter()
+    r = client.post("/ask", json={"question": question, "session_id": session})
+    got = {"status": r.status_code, "secs": round(time.perf_counter() - t0, 2)}
+    return got | (r.json() if r.status_code == 200 else {"error": r.text[:300]})
+
+
+def score(want: dict, got: dict) -> dict:
+    """want: a gold question or a conversation turn. Checks only what it states."""
+    docs = [{"content": c["snippet"], "title": c["title"] or ""}
+            for c in got.get("citations", []) if c["kind"] == "document"]  # fmt: skip
+    checks = {"answered": got.get("answered") == want["answerable"]}
+    if want.get("route"):
+        checks["route"] = got.get("route") in want["route"].split("|")
+    if want.get("expect"):
+        checks["expect"] = all(found(e, got.get("answer", "")) for e in want["expect"])
+    if want.get("sources"):  # every expected section among the passages the answer shows
+        checks["sources"] = recall(want["sources"], docs) == 1
+    return {**want, "got": got, "checks": checks}
+
+
+def summarize(answers: list[dict], conversations: list[dict]) -> dict:
+    """[right, out of] per check, and seconds per answer."""
+    turns = [t for c in conversations for t in c["turns"]]
+
+    def count(check: str, items=answers, where=lambda i: True) -> list[int]:
+        xs = [i["checks"][check] for i in items if check in i["checks"] and where(i)]
+        return [sum(xs), len(xs)]
+
+    def right(t: dict) -> bool:
+        return all(t["checks"].values())
+
+    secs = [i["got"]["secs"] for i in answers + turns if i["got"]["status"] == 200]
+    return {
+        "route": count("route"),
+        "answered": count("answered", where=lambda i: i["answerable"]),
+        "refused": count("answered", where=lambda i: not i["answerable"]),
+        "sources": count("sources"),
+        "conversations": [
+            sum(all(map(right, c["turns"])) for c in conversations),
+            len(conversations),
+        ],
+        "turns": [sum(map(right, turns)), len(turns)],
+        "errors": sum(i["got"]["status"] != 200 for i in answers + turns),
+        "median_s": round(median(secs), 1),
+        "p95_s": round(quantiles(secs, n=20)[-1], 1),
+    }
+
+
+METRICS = {
+    "route": "Route taken as expected (SQL, DOCS or HYBRID)",
+    "answered": "Answered, of answerable questions",
+    "refused": "Refused, of unanswerable questions",
+    "sources": "Expected section among the passages shown",
+    "conversations": "Conversations with every turn right",
+    "turns": "Conversation turns right",
+}
+
+
+def answer_all(gold: list[dict], client, url: str | None, model: str) -> None:
+    stamp = time.strftime("%Y%m%d-%H%M")
+    answers, conversations = [], []
+    for i, g in enumerate(gold, 1):
+        answers.append(score(g, ask(client, g["q"], f"eval-{stamp}-q{i:02d}")))
+        time.sleep(0.5 if url else 0)  # the hosted API allows 2 requests a second
+    for i, c in enumerate(load(CONVERSATIONS), 1):
+        turns = []
+        for t in c["turns"]:
+            turns.append(score(t, ask(client, t["q"], f"eval-{stamp}-c{i:02d}")))
+            time.sleep(0.5 if url else 0)
+        conversations.append({"about": c["about"], "turns": turns})
+
+    for i in answers + [t for c in conversations for t in c["turns"]]:
+        for check, ok in i["checks"].items():
+            if not ok:
+                want = i["answerable"] if check == "answered" else i[check]
+                got = i["got"]
+                print(
+                    f"{check.upper()}: {i['q']}\n    want {want}, got {got.get('route')} "
+                    f"{got.get('answer', got.get('error', ''))[:150]!r}"
+                )
+    m = summarize(answers, conversations)
+    print(f"\n## {model}\n\n| Metric | Score |\n|---|---|")
+    for key, label in METRICS.items():
+        print(f"| {label} | {m[key][0]}/{m[key][1]} |")
+    print(f"| Errors | {m['errors']} |")
+    print(f"| Seconds per answer, median / 95th percentile | {m['median_s']} / {m['p95_s']} |")
+
+    stats = client.get("/stats")
+    name = "hosted" if url else "local"
+    path = RESULTS / f"{name}.json"
+    path.write_text(json.dumps({
+        "name": name, "target": url or "in-process", "model": model,
+        "date": time.strftime("%Y-%m-%d"), "metrics": m,
+        "stats": stats.json() if stats.status_code == 200 else None,
+        "answers": answers, "conversations": conversations,
+    }, indent=1, default=str), encoding="utf-8")  # fmt: skip
+    print(f"\nsaved to {path}: next, python -m eval.judge {path}")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--search", choices=SEARCHES, default="hybrid")
+    ap.add_argument("--search", choices=SEARCHES, default="hybrid", help="for the search part")
     ap.add_argument("--retrieval-only", action="store_true")
     ap.add_argument("--check", action="store_true", help="exit 1 if recall is below GATE")
+    ap.add_argument("--url", help="answer with a deployed radar, e.g. the hosted one")
+    ap.add_argument("--model", help="the deployed radar's model, for the scorecard")
     args = ap.parse_args()
-
-    def search(q: str, k: int) -> list:
-        return search_documents(q, k, mode=args.search)
-
-    api.main.search_documents = search  # answer_question looks it up at call time
-    gold = [json.loads(line) for line in GOLD.read_text(encoding="utf-8").splitlines() if line]
+    gold = load(GOLD)
+    if args.url:  # nothing of this checkout runs: no database or model needed here
+        with httpx.Client(base_url=args.url, timeout=180) as client:
+            answer_all(gold, client, args.url, args.model or "unknown model")
+        return
+    import api.main
+    from api.main import search_documents
+    from api.router import LLM_MODEL
+    from ingest import ai
 
     # ---- retrieval: recall@k on questions that have expected sources
     with_sources = [g for g in gold if g["sources"]]
     scores = {k: [] for k in KS}
     misses = []
     for g in with_sources:
-        rows = search(g["q"], max(KS))
+        rows = search_documents(g["q"], max(KS), mode=args.search)
         for k in KS:
             scores[k].append(recall(g["sources"], rows[:k]))
         if scores[max(KS)][-1] < 1:
@@ -85,31 +208,11 @@ def main() -> None:
     if args.retrieval_only:
         return
 
-    # ---- router accuracy and refusals (LLM calls)
-    RESULTS.mkdir(exist_ok=True)
-    routed = answered_ok = refused_ok = 0
-    out = []
-    for g in gold:
-        label = classify_route(g["q"])
-        r = answer_question(g["q"], k=5)
-        routed += label == g["route"]
-        answered_ok += g["answerable"] and r.answered
-        refused_ok += not g["answerable"] and not r.answered
-        cites = [c.model_dump(exclude_none=True) for c in r.citations]
-        out.append({**g, "router_label": label, "answered": r.answered, "answer": r.answer,
-                    "citations": cites})  # fmt: skip
-        if label != g["route"]:
-            print(f"ROUTE: {g['q']}\n    want {g['route']}, got {label}")
-        if g["answerable"] != r.answered:
-            print(f"ANSWERED={r.answered}: {g['q']}\n    {r.answer[:160]}")
-    answerable = sum(g["answerable"] for g in gold)
-    print("\n| Metric | Score |\n|---|---|")
-    print(f"| Router accuracy | {routed}/{len(gold)} |")
-    print(f"| Answered (answerable questions) | {answered_ok}/{answerable} |")
-    print(f"| Correct refusals (unanswerable) | {refused_ok}/{len(gold) - answerable} |")
-    path = RESULTS / f"{args.search}.jsonl"
-    path.write_text("".join(json.dumps(o, default=str) + "\n" for o in out), encoding="utf-8")
-    print(f"\nanswers saved to {path} for the faithfulness review")
+    # ---- answers, from this checkout's app in-process (the local model unless AI_PROVIDER says)
+    from fastapi.testclient import TestClient
+
+    model = ai.BEDROCK_MODEL if ai.PROVIDER == "bedrock" else LLM_MODEL
+    answer_all(gold, TestClient(api.main.app, raise_server_exceptions=False), None, model)
 
 
 if __name__ == "__main__":
