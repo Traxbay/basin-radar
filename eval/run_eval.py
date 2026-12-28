@@ -24,9 +24,10 @@ GOLD = Path("eval/gold.jsonl")
 RESULTS = Path("eval/results")
 KS = (5, 8)
 SEARCHES = ("hybrid", "dense")
-# Hybrid recall@k on all questions with sources, as CI measures it. --check fails below these,
-# so a PR that loses even one expected section fails. Raise them when search improves.
-GATE = {5: 0.0, 8: 0.0}  # set from the first CI run
+# Hybrid recall@k on all questions with sources, as CI measures it (28 Dec 2026: 34 and 35 of
+# 36). --check fails below these, so a change that loses even one expected section fails.
+# Raise them when search improves.
+GATE = {5: 0.944, 8: 0.972}
 
 
 def hit(source: str, row) -> bool:
