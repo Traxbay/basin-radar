@@ -58,4 +58,11 @@ def fuse(*ranked: list) -> list:
 def hybrid(conn: Connection, question: str, vec: str, k: int) -> list:
     # A named section is a filter, not a vote: fused in, it ranked below chunks that both
     # lists liked (eval: citation recall 0.62 fused vs 1.00 first).
-    return fuse(dense(conn, vec), keyword(conn, question, vec))[:k]
+    named = cited_sections(conn, question, vec)
+    fused = fuse(dense(conn, vec), keyword(conn, question, vec))
+    out, seen = [], set()
+    for r in [*named, *fused]:
+        if r["id"] not in seen:
+            seen.add(r["id"])
+            out.append(r)
+    return out[:k]
