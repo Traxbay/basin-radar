@@ -1,0 +1,43 @@
+"""The faithfulness judge: its verdicts, its corrupted answers, and the context it reads."""
+
+from fastapi.testclient import TestClient
+
+from api import main, retrieval
+from eval import judge
+from ingest import ai
+from tests.test_trace import ScriptedBedrock
+
+
+def test_judge_reads_the_verdict_and_nothing_else(monkeypatch):
+    reply = 'Checked.\n{"unsupported": ["within 90 days"]}'
+    monkeypatch.setattr(judge, "generate", lambda prompt, n, step: reply)
+    assert judge.judge("[1] (NDAC) within 30 days", "Within 90 days [1].") == ["within 90 days"]
+    for bad in ("Looks faithful to me.", '{"unsupported": "none"}', '{"claims": []}'):
+        monkeypatch.setattr(judge, "generate", lambda prompt, n, step, bad=bad: bad)
+        assert judge.judge("context", "answer") is None
+
+
+def test_corrupted_answers_say_something_the_context_does_not():
+    context = "[1] (NDCC 38-08) Gas may be flared for one year from 2012 on. Pits must be fenced."
+    assert judge.corrupt("Since 2012, one year [1].", context) == (
+        "Since 2012, three year [1].", "number")  # fmt: skip
+    assert judge.corrupt("Pits must be fenced [1].", context) == (
+        "Pits need not be fenced [1].", "requirement")  # fmt: skip
+    answer, kind = judge.corrupt("It applies statewide [1].", context)
+    assert kind == "invented" and answer.endswith(judge.INVENTED)
+
+
+def test_a_run_is_judged_on_the_context_its_trace_recorded(monkeypatch):
+    monkeypatch.setattr(ai, "PROVIDER", "bedrock")
+    monkeypatch.setattr(ai, "bedrock", lambda: ScriptedBedrock())
+    chunk = {"id": 1, "document_id": 1, "title": "NDAC 43-02-03", "source_url": None,
+             "content": "43-02-03-60.2. Flaring exemption.", "score": 0.81}  # fmt: skip
+    monkeypatch.setattr(retrieval, "hybrid", lambda conn, q, vec, k: [chunk])
+    q = "How many wells are in the database, and what does section 43-02-03-60.2 say?"
+    body = TestClient(main.app).post("/ask", json={"question": q}).json()
+    with main.engine.connect() as conn:
+        context = judge.traced_context(conn, body["trace_id"])
+    assert context.startswith("[1] DATABASE RESULT of this query:\nSELECT count(*)")
+    assert context.endswith("[2] (NDAC 43-02-03) 43-02-03-60.2. Flaring exemption.")
+    with main.engine.connect() as conn:
+        assert judge.traced_context(conn, "0" * 16) is None
