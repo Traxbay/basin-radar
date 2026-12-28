@@ -64,11 +64,29 @@ Snowflake…); the weeks stay the same.
 - **Done when:** you can open any bad answer and see which step went wrong, and you can quote
   median and 95th-percentile latency, and cost per 1,000 answers, for each route.
 - **Write:** a "how to debug a bad answer" runbook.
-- **Status:** built, with the runbook in [runbook-bad-answer.md](runbook-bad-answer.md). Traces
-  record every model and tool call, and the error when one fails. The page shows the trace id and
-  👍/👎, and `GET /stats` gives latency and cost per route. The 5xx alarm is in Terraform and
-  goes live with `python -m infra.deploy`. "Done when" is met once the live site has collected
-  traces: `/stats` only counts answers given after this deploys.
+- **Status:** merged in PR #6 on 28 Dec 2026, with the runbook in
+  [runbook-bad-answer.md](runbook-bad-answer.md). The 5xx alarm was applied and tested end to
+  end the same day. "Done when" is met. The first baseline comes from the live site's `/stats` on
+  28 Dec. It covers the 45 evaluation questions, each its own conversation (ids
+  `eval-20261228-NN`), plus 7 database questions from CI and testing:
+
+  | Route | Answers | Median | 95th percentile | Model cost per 1,000 answers |
+  |---|---|---|---|---|
+  | SQL | 13 | 2.8 s | 5.2 s | $0.38 |
+  | DOCS | 30 | 2.7 s | 3.2 s | $0.54 |
+  | HYBRID | 9 | 4.2 s | 5.2 s | $0.86 |
+  | All | 52 | 2.8 s | 4.8 s | $0.55 |
+
+  Latency is measured inside the API, so it leaves out cold starts and the network. Cost is
+  model tokens at list price. A 95th percentile from 9 or 13 answers is rough. The same run was
+  the hosted model's first pass over the 45 questions:
+  - 38 of 45 came back on the expected route. All 7 misses sent a regulation question to
+    HYBRID, which adds a database step.
+  - 41 of the 42 answerable questions were answered. The one miss was "Tell me about Order
+    24665." (trace `9c51dcc3ada83fe0`).
+  - All 3 unanswerable questions were refused.
+
+  These are inputs for Week 3.
 
 ### Week 3: evals that block bad releases
 

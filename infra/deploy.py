@@ -4,8 +4,9 @@
     python -m infra.deploy          # build zip, terraform plan + apply, store the secret
     python -m infra.deploy --plan   # build and show the plan only
 
-Needs: terraform on PATH (or TERRAFORM env var), `aws login --profile basin-radar`, and
-NEON_DATABASE_URL + NEON_READONLY_DB_PASSWORD in .env (written by infra.seed_cloud_db).
+Needs: the packages in requirements.txt, terraform on PATH (or TERRAFORM env var),
+`aws login --profile basin-radar`, and NEON_DATABASE_URL + NEON_READONLY_DB_PASSWORD in .env
+(written by infra.seed_cloud_db).
 BUDGET_EMAIL in .env turns on the $10/month AWS budget: email alerts, Bedrock cut off at $10.
 """
 
@@ -16,6 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import boto3  # imported up front: if it's missing, stop before terraform changes anything
 from dotenv import dotenv_values
 
 from infra.build_lambda import main as build_zip
@@ -50,8 +52,6 @@ def terraform(*args: str, env: dict) -> str:
 
 def store_secret(secret_arn: str, creds: dict) -> None:
     """Write the database settings into Secrets Manager (never printed, never in tf state)."""
-    import boto3
-
     settings = dotenv_values(".env")
     value = {
         "DATABASE_URL": settings["NEON_DATABASE_URL"],

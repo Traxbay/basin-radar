@@ -1,6 +1,6 @@
 # Postmortem: web-page questions failed for 4 days 16 hours after the chat-history deploy
 
-**Incident:** 19 Dec 2026 06:32 to 23 Dec 2026 22:27 UTC · **Status:** resolved; two follow-ups
+**Incident:** 19 Dec 2026 06:32 to 23 Dec 2026 22:27 UTC · **Status:** resolved; one follow-up
 open (below) · **Format:** blameless. It covers what the process allowed, not who did what.
 
 ## Summary
@@ -72,7 +72,7 @@ automatic.
 | `/readyz` and `/health` return 503 while a migration is pending, and name it. | Done |
 | CI's test job applies migrations the way production does. The deploy's smoke test checks `/readyz`, then asks a two-question conversation with a session id. | Done |
 | Test a new Lambda version before it takes traffic, or roll back automatically when the smoke test fails. Today CI deploys first and smoke-tests second, so a bad deploy is live for about 2 minutes before CI turns red, and it stays live until someone acts. | Open. Testing a version before it takes traffic needs a Terraform change applied from the laptop. An automatic rollback could use the CI key's existing `GetFunction` permission. |
-| Alarm on 5xx responses from `/ask`. | Built in Week 2: CloudWatch alarm `basin-radar-api-5xx` emails `BUDGET_EMAIL` (`infra/terraform/main.tf`). Live once `python -m infra.deploy` runs and the email is confirmed. |
+| Alarm on 5xx responses from `/ask`. | Done in Week 2: CloudWatch alarm `basin-radar-api-5xx` emails `BUDGET_EMAIL` at the first 5xx in a 5-minute window, and again on recovery (`infra/terraform/main.tf`). Tested end to end on 28 Dec 2026: a forced alarm sent the ALARM email, and the OK email followed. |
 | A manual step that a PR needs before it merges gets done first, or becomes a check that fails. A warning in a message is not enough. | Practice |
 
 With these changes, 19 Dec would have gone differently. The first Lambda to start after the deploy
