@@ -29,7 +29,8 @@ def test_score_checks_only_what_the_question_states():
 
 def test_summary_counts_answers_conversations_and_errors():
     def item(answerable, secs=1.0, status=200, **checks):
-        return {"answerable": answerable, "got": {"status": status, "secs": secs},
+        got = {"status": status, "secs": secs, "cost_usd": 0.0005}
+        return {"answerable": answerable, "got": got,
                 "checks": {"answered": status == 200, **checks}}  # fmt: skip
 
     answers = [item(True, route=True), item(True, 3.0, route=False), item(False, route=True)]
@@ -38,4 +39,4 @@ def test_summary_counts_answers_conversations_and_errors():
     m = summarize(answers, convs)
     assert m["route"] == [2, 3] and m["answered"] == [2, 2] and m["refused"] == [1, 1]
     assert m["conversations"] == [1, 3] and m["turns"] == [2, 4] and m["errors"] == 1
-    assert m["median_s"] == 1.0
+    assert m["median_s"] == 1.0 and m["cost_per_1000"] == 0.5

@@ -61,3 +61,15 @@ def test_calibration_sees_whole_passages_not_the_saved_300_characters():
         context = judge.labelled_context(cited, c)
         tx.rollback()
     assert context == f"[1] (Test code) {rule}\n\n[2] (Gone) {gone}"
+
+
+def test_an_agent_answer_is_judged_on_what_its_tools_returned(monkeypatch):
+    from tests.test_agent import BOND, ScriptedAgent, ask, use
+
+    monkeypatch.setattr(retrieval, "hybrid", lambda conn, q, vec, k: [BOND])
+    answer = [{"text": "A smaller bond under two thousand feet [1]."}]
+    bedrock = ScriptedAgent([use("search_regulations", query="43-02-03-15"), answer])
+    body = ask(monkeypatch, bedrock, "Is there an exception for shallow wells?")
+    with main.engine.connect() as conn:
+        context = judge.traced_context(conn, body["trace_id"])
+    assert context == f"[1] (NDAC 43-02-03) {BOND['content']}"

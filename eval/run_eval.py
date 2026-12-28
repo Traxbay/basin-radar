@@ -2,6 +2,7 @@
 
     python -m eval.run_eval                      # all of it, answered by this checkout
     python -m eval.run_eval --url URL --model M  # answers from a deployed radar (no search part)
+    python -m eval.run_eval --url URL --model M --agent  # the same, answered by api/agent.py
     python -m eval.run_eval --retrieval-only     # search only: fast, no LLM
     python -m eval.run_eval --retrieval-only --check   # CI: exit 1 if search got worse (GATE)
 
@@ -59,9 +60,10 @@ def found(expected: str, answer: str) -> bool:
                for e in expected.split("|"))  # fmt: skip
 
 
-def ask(client, question: str, session: str) -> dict:
+def ask(client, question: str, session: str, agent: bool = False) -> dict:
     t0 = time.perf_counter()
-    r = client.post("/ask", json={"question": question, "session_id": session})
+    body = {"question": question, "session_id": session} | ({"agent": True} if agent else {})
+    r = client.post("/ask", json=body)
     got = {"status": r.status_code, "secs": round(time.perf_counter() - t0, 2)}
     return got | (r.json() if r.status_code == 200 else {"error": r.text[:300]})
 
@@ -91,7 +93,9 @@ def summarize(answers: list[dict], conversations: list[dict]) -> dict:
     def right(t: dict) -> bool:
         return all(t["checks"].values())
 
-    secs = [i["got"]["secs"] for i in answers + turns if i["got"]["status"] == 200]
+    ok = [i["got"] for i in answers + turns if i["got"]["status"] == 200]
+    secs = [got["secs"] for got in ok]
+    costs = [got.get("cost_usd") for got in ok]  # sent by /ask since Week 4
     return {
         "route": count("route"),
         "answered": count("answered", where=lambda i: i["answerable"]),
@@ -105,6 +109,7 @@ def summarize(answers: list[dict], conversations: list[dict]) -> dict:
         "errors": sum(i["got"]["status"] != 200 for i in answers + turns),
         "median_s": round(median(secs), 1),
         "p95_s": round(quantiles(secs, n=20)[-1], 1),
+        "cost_per_1000": None if None in costs else round(1000 * mean(costs), 3),
     }
 
 
@@ -118,16 +123,17 @@ METRICS = {
 }
 
 
-def answer_all(gold: list[dict], client, url: str | None, model: str) -> None:
-    stamp = time.strftime("%Y%m%d-%H%M")
+def answer_all(gold: list[dict], client, url: str | None, model: str, agent: bool) -> None:
+    name = ("hosted" if url else "local") + ("-agent" if agent else "")
+    stamp = f"eval-{time.strftime('%Y%m%d-%H%M')}{'-agent' if agent else ''}"  # session ids
     answers, conversations = [], []
     for i, g in enumerate(gold, 1):
-        answers.append(score(g, ask(client, g["q"], f"eval-{stamp}-q{i:02d}")))
+        answers.append(score(g, ask(client, g["q"], f"{stamp}-q{i:02d}", agent)))
         time.sleep(0.5 if url else 0)  # the hosted API allows 2 requests a second
     for i, c in enumerate(load(CONVERSATIONS), 1):
         turns = []
         for t in c["turns"]:
-            turns.append(score(t, ask(client, t["q"], f"eval-{stamp}-c{i:02d}")))
+            turns.append(score(t, ask(client, t["q"], f"{stamp}-c{i:02d}", agent)))
             time.sleep(0.5 if url else 0)
         conversations.append({"about": c["about"], "turns": turns})
 
@@ -146,9 +152,9 @@ def answer_all(gold: list[dict], client, url: str | None, model: str) -> None:
         print(f"| {label} | {m[key][0]}/{m[key][1]} |")
     print(f"| Errors | {m['errors']} |")
     print(f"| Seconds per answer, median / 95th percentile | {m['median_s']} / {m['p95_s']} |")
+    print(f"| Model cost per 1,000 answers | ${m['cost_per_1000']} |")
 
     stats = client.get("/stats")
-    name = "hosted" if url else "local"
     path = RESULTS / f"{name}.json"
     path.write_text(json.dumps({
         "name": name, "target": url or "in-process", "model": model,
@@ -166,11 +172,12 @@ def main() -> None:
     ap.add_argument("--check", action="store_true", help="exit 1 if recall is below GATE")
     ap.add_argument("--url", help="answer with a deployed radar, e.g. the hosted one")
     ap.add_argument("--model", help="the deployed radar's model, for the scorecard")
+    ap.add_argument("--agent", action="store_true", help="answer with api/agent.py (Week 4)")
     args = ap.parse_args()
     gold = load(GOLD)
     if args.url:  # nothing of this checkout runs: no database or model needed here
         with httpx.Client(base_url=args.url, timeout=180) as client:
-            answer_all(gold, client, args.url, args.model or "unknown model")
+            answer_all(gold, client, args.url, args.model or "unknown model", args.agent)
         return
     import api.main
     from api.main import search_documents
@@ -212,7 +219,8 @@ def main() -> None:
     from fastapi.testclient import TestClient
 
     model = ai.BEDROCK_MODEL if ai.PROVIDER == "bedrock" else LLM_MODEL
-    answer_all(gold, TestClient(api.main.app, raise_server_exceptions=False), None, model)
+    client = TestClient(api.main.app, raise_server_exceptions=False)
+    answer_all(gold, client, None, model, args.agent)
 
 
 if __name__ == "__main__":
