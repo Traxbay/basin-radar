@@ -18,7 +18,7 @@ has it. Without `--cloud`, the commands below read your local database instead.
 - **From the alarm email:** start with `--bad` and look for `FAILED` near the alarm's time. If
   nothing is there, the request failed before its trace started, or the trace couldn't be saved
   (the database was down). The Lambda's log has the rest:
-  `aws logs tail /aws/lambda/basin-radar-api --since 1h --profile basin-radar`.
+  `aws logs tail /aws/lambda/basin-radar-api --since 1h --region eu-north-1 --profile basin-radar`.
 
 ## 2. Read it top to bottom
 
@@ -122,6 +122,10 @@ when a user reported it.
 - It needs `BUDGET_EMAIL` in `.env` and `python -m infra.deploy`. AWS then emails a
   confirmation link; nothing arrives until it is clicked.
 - Test the whole path, email included:
-  `aws cloudwatch set-alarm-state --alarm-name basin-radar-api-5xx --state-value ALARM --state-reason test --profile basin-radar`.
-  The next 5-minute check sets it back to OK, which sends a second email.
+  `aws cloudwatch set-alarm-state --alarm-name basin-radar-api-5xx --state-value ALARM --state-reason test --region eu-north-1 --profile basin-radar`.
+  It prints nothing. The ALARM email arrives within a minute; the next 5-minute check sets the
+  alarm back to OK, which sends a second email.
+- Its current state:
+  `aws cloudwatch describe-alarms --alarm-names basin-radar-api-5xx --region eu-north-1 --profile basin-radar --query "MetricAlarms[].StateValue"`.
+  An empty `[]` means the alarm doesn't exist: check `BUDGET_EMAIL` and run `python -m infra.deploy`.
 - A 502 can be the budget action at work, not a bug: see the table above.

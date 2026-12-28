@@ -302,7 +302,8 @@ resource "aws_budgets_budget_action" "stop" {
 # The 19 Dec outage returned 500s for 4 days with every deploy green. This emails at the first
 # 5xx in a 5-minute window, and again once a window passes without one. The address must click
 # the confirmation link AWS sends before any alarm email arrives. Test it end to end:
-#   aws cloudwatch set-alarm-state --alarm-name basin-radar-api-5xx --state-value ALARM --state-reason test
+#   aws cloudwatch set-alarm-state --alarm-name basin-radar-api-5xx --state-value ALARM \
+#     --state-reason test --region eu-north-1 --profile basin-radar
 resource "aws_sns_topic" "alerts" {
   count = var.budget_email == "" ? 0 : 1
   name  = "${local.name}-alerts"

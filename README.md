@@ -88,7 +88,9 @@ in [docs/plan.md](docs/plan.md).
   (`data/sample/generate.py`, fixed seed); the regulations and EIA figures are real.
 - The corpus is 3 regulation documents; the gold set is 45 questions by one author, and the
   faithfulness review was done by one reader.
-- The evaluation runs on the local 8B model; the hosted Qwen3 32B has only been spot-checked.
+- The evaluation runs on the local 8B model. The hosted Qwen3 32B has had one pass over the 45
+  questions for routing and refusals ([docs/plan.md](docs/plan.md), Week 2), not the retrieval
+  or faithfulness checks.
 - The cloud database is in another Region than the API and is shared with another app.
 - Terraform state is local; infrastructure changes deploy from a laptop (code deploys from CI).
 - No user authentication; GraphQL production lookups are N+1 (limits are clamped).
