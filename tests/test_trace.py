@@ -118,3 +118,29 @@ def test_a_trace_that_cannot_be_saved_never_fails_the_request():
 def test_model_written_sql_cannot_read_peoples_questions(table):
     with pytest.raises(DBAPIError, match="permission denied"):
         router.run_readonly(f"SELECT * FROM {table}")
+
+
+def test_thumbs_down_answers_become_eval_test_cases():
+    run = uuid.uuid4().hex[:8]
+    rows = [  # (id, session, minutes ago, question, route, answered, error, feedback)
+        (f"{run}a", None, 9, f"{run} How deep is Aamodt 3-31H?", "SQL", True, None, -1),
+        (f"{run}b", run, 8, f"{run} Which well is the deepest?", "SQL", True, None, None),
+        (f"{run}c", run, 7, f"{run} Who operates it?", None, None, "502: down", None),
+        (f"{run}d", run, 6, f"{run} When was it spudded?", "DOCS", False, None, -1),
+    ]
+    with main.engine.begin() as c:
+        for id_, session, ago, q, route, answered, error, feedback in rows:
+            c.execute(text("""INSERT INTO traces (id, created_at, session_id, question, route,
+                    answered, error, latency_ms, cost_usd, steps, feedback)
+                VALUES (:id, now() - make_interval(mins => :ago), :s, :q, :r, :a, :e, 1, 0,
+                    '[]', :f)"""),
+                {"id": id_, "ago": ago, "s": session, "q": q, "r": route, "a": answered,
+                 "e": error, "f": feedback})  # fmt: skip
+        cases = [case for case in trace.test_cases(c) if run in json.dumps(case)]
+    assert cases == [
+        {"style": "feedback", "q": f"{run} How deep is Aamodt 3-31H?", "route": "SQL",
+         "answerable": True, "sources": []},
+        {"about": f"thumbs down, trace {run}d", "turns": [  # the failed turn isn't in history
+            {"q": f"{run} Which well is the deepest?", "route": "SQL", "answerable": True},
+            {"q": f"{run} When was it spudded?", "route": "DOCS", "answerable": True}]},
+    ]  # fmt: skip

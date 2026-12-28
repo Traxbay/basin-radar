@@ -94,8 +94,10 @@ with what they were given.
    Locally the models are Ollama's 8B ones and the live site's are Qwen3 32B and Titan, so a
    local run can behave differently. The trace's `--full` input is the exact prompt to replay.
 2. Change the prompt, rule or code from the table above.
-3. Add the question to `eval/gold.jsonl` with the route and sources it should have, so
-   `python -m eval.run_eval` catches it if it breaks again.
+3. Add the question to `eval/gold.jsonl` with the route and sources it should have, or, for a
+   follow-up, the whole conversation to `eval/conversations.jsonl`, so `python -m eval.run_eval`
+   catches it if it breaks again. `python -m ingest.trace --cloud --gold` prints every
+   thumbs-down answer in that format; correct its route, answerable and sources before adding it.
 
 ## 5. Latency and cost per route
 
