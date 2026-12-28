@@ -115,6 +115,13 @@ SELECT-only role in read-only transactions with a 5 s timeout, and is shown as t
 source. Exact well lookups (API number or a name like "Aamodt 3-31H") and the flaring time limit
 are answered deterministically, without the model choosing.
 
+**Agent trial (Week 4).** A request with `"agent": true` is answered by `api/agent.py` instead:
+Qwen3 on Bedrock picks among three tools (`query_database`, `search_regulations`,
+`lookup_well`) through the Converse API's tool use, writing each tool input in its own words,
+for at most 4 model calls. The fixed answers above still come first, and the SQL guards stay
+inside `query_database`. The page never sets the flag; `python -m eval.run_eval --url ...
+--agent` measures it, and `/stats` reports its answers as route `AGENT`.
+
 Send a `session_id` with `/ask` (the web page starts one per page load or "New chat") and every model call sees
 that conversation's earlier turns, including the SQL it ran and the documents it found, so
 follow-ups like "and in 2020?" work. History lives in `chat_sessions`; past 30 messages the
