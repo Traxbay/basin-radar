@@ -31,9 +31,52 @@ jobs:
       # no Ollama on the runner: /ask's live test skips, everything else runs
       - run: pytest -q
 
+  search:
+    # The regulation search scored on eval/gold.jsonl's expected sections. Fails when a change
+    # finds fewer of them than eval/run_eval.py's GATE. Needs the embedding model, not an LLM.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: radar
+          POSTGRES_PASSWORD: radar
+          POSTGRES_DB: radar
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U radar" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+      ollama:
+        image: ollama/ollama:0.40.26 # pinned: a new version could shift the scores
+        ports: ["11434:11434"]
+        options: >-
+          --health-cmd "ollama list" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://radar:radar@localhost:5432/radar
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: data/raw/regs
+          key: regs-pdfs-v1 # bump when SOURCES in ingest/regs.py changes
+      - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infra/schema.sql
+      # Exact vector search: the index's graph is built at random, so with it the scores could
+      # change from run to run. Without it, search is exact and, at 274 chunks, still fast.
+      - run: psql "$DATABASE_URL" -c "DROP INDEX chunks_embedding_idx"
+      - run: >-
+          curl -fsS localhost:11434/api/pull -d '{"model": "nomic-embed-text", "stream": false}'
+      - run: python -m ingest.regs --store # download (or cache), chunk, embed, store
+      - run: python -m eval.run_eval --retrieval-only --check
+
   deploy:
-    # main only, after the tests pass: upload the new code to the live Lambda
-    needs: test
+    # main only, after the tests and the search check pass: upload the new code to the live Lambda
+    needs: [test, search]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: deploy # one deploy at a time, in push order

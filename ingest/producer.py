@@ -53,21 +53,19 @@ def send(topic: str, value: dict, key: str | None = None) -> None:
     producer().send(topic, value, key=key).get(timeout=10)
 
 
+def document(
+    source: str, url: str | None, text: str, doc_type: str, title: str | None = None
+) -> dict:
+    """One raw.documents message; the sha256 of its text is its id."""
+    digest = hashlib.sha256(text.encode()).hexdigest()
+    return {"source": source, "source_url": url, "doc_type": doc_type, "title": title,
+            "text": text, "sha256": digest}  # fmt: skip
+
+
 def publish(
     source: str, url: str | None, text: str, doc_type: str, title: str | None = None
 ) -> str:
     """Publish one raw document; returns its sha256 (also the message key)."""
-    digest = hashlib.sha256(text.encode()).hexdigest()
-    send(
-        RAW,
-        {
-            "source": source,
-            "source_url": url,
-            "doc_type": doc_type,
-            "title": title,
-            "text": text,
-            "sha256": digest,
-        },
-        key=digest,
-    )
-    return digest
+    doc = document(source, url, text, doc_type, title)
+    send(RAW, doc, key=doc["sha256"])
+    return doc["sha256"]

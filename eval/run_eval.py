@@ -2,6 +2,7 @@
 
     python -m eval.run_eval                    # retrieval, router and refusals (calls the LLM)
     python -m eval.run_eval --retrieval-only   # search only: fast, no LLM
+    python -m eval.run_eval --retrieval-only --check   # CI: exit 1 if search got worse (GATE)
 
 A source is a section number ("43-02-03-60.2") or "doc:<title words>" for documents without
 section numbers. Matching on section numbers, not row ids, keeps the gold set valid on any
@@ -11,6 +12,7 @@ database (local or Neon). Answers are saved to eval/results/ for the manual fait
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 from statistics import mean
 
@@ -22,6 +24,9 @@ GOLD = Path("eval/gold.jsonl")
 RESULTS = Path("eval/results")
 KS = (5, 8)
 SEARCHES = ("hybrid", "dense")
+# Hybrid recall@k on all questions with sources, as CI measures it. --check fails below these,
+# so a PR that loses even one expected section fails. Raise them when search improves.
+GATE = {5: 0.0, 8: 0.0}  # set from the first CI run
 
 
 def hit(source: str, row) -> bool:
@@ -39,6 +44,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--search", choices=SEARCHES, default="hybrid")
     ap.add_argument("--retrieval-only", action="store_true")
+    ap.add_argument("--check", action="store_true", help="exit 1 if recall is below GATE")
     args = ap.parse_args()
 
     def search(q: str, k: int) -> list:
@@ -69,6 +75,12 @@ def main() -> None:
         print(f"| Recall@{k} | " + " | ".join(f"{c:.2f}" for c in cells) + " |")
     for q, want, got in misses:
         print(f"MISS@{max(KS)}: {q}\n    want {want}, top 3 start with {got}")
+    if args.check:
+        got = ", ".join(f"recall@{k} {mean(scores[k]):.3f} (gate {GATE[k]})" for k in KS)
+        worse = any(mean(scores[k]) < GATE[k] for k in KS)
+        print(f"\nsearch check {'FAILED' if worse else 'passed'}: {got}")
+        if worse:
+            sys.exit(1)
     if args.retrieval_only:
         return
 

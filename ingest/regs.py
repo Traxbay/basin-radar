@@ -148,12 +148,22 @@ def embed_ollama(texts: list[str], prefix: str) -> tuple[list[list[float]], str,
 
 
 if __name__ == "__main__":
-    # publish only; workers/enrich.py chunks, embeds and stores.
-    # Imported here so the API (which only needs embed) doesn't pull in Kafka.
-    from ingest.producer import publish
+    # Default: publish, and workers/enrich.py chunks, embeds and stores. --store does that here,
+    # without Kafka (CI's search check). Imported here so the API (which only needs embed)
+    # doesn't pull in Kafka.
+    import sys
+
+    from ingest.db import engine_from_env
+    from ingest.producer import document, publish
+    from workers.enrich import store
 
     download()
+    engine = engine_from_env() if "--store" in sys.argv else None
     for pdf in sorted(REGS_DIR.glob("*.pdf")):
         title, url, _ = SOURCES.get(pdf.name, (pdf.stem, None, None))
-        digest = publish("ndic", url, extract_text(pdf), "regulation", title)
-        print(f"{pdf.name}: published {digest[:12]}")
+        text = extract_text(pdf)
+        if engine is None:
+            print(f"{pdf.name}: published {publish('ndic', url, text, 'regulation', title)[:12]}")
+        else:
+            doc_id, new = store(engine, document("ndic", url, text, "regulation", title))
+            print(f"{pdf.name}: stored as document {doc_id}{'' if new else ' (already there)'}")
