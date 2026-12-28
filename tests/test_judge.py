@@ -1,6 +1,7 @@
 """The faithfulness judge: its verdicts, its corrupted answers, and the context it reads."""
 
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 
 from api import main, retrieval
 from eval import judge
@@ -41,3 +42,22 @@ def test_a_run_is_judged_on_the_context_its_trace_recorded(monkeypatch):
     assert context.endswith("[2] (NDAC 43-02-03) 43-02-03-60.2. Flaring exemption.")
     with main.engine.connect() as conn:
         assert judge.traced_context(conn, "0" * 16) is None
+
+
+def test_calibration_sees_whole_passages_not_the_saved_300_characters():
+    rule = "99-99-99-15. Bond. " + "Filler words about bonds. " * 20 + "Under 2000 feet: $25,000."
+    with main.engine.connect() as c, c.begin() as tx:
+        doc = c.execute(
+            text("INSERT INTO documents (source, title, sha256) "
+                 "VALUES ('test', 'Test code', 'judge-test') RETURNING id")
+        ).scalar()  # fmt: skip
+        c.execute(
+            text("INSERT INTO chunks (document_id, ordinal, content) VALUES (:d, 0, :c)"),
+            {"d": doc, "c": rule},
+        )
+        gone = "99-99-99-16. Gone."
+        cited = [{"n": 1, "kind": "document", "title": "Test code", "snippet": rule[:300]},
+                 {"n": 2, "kind": "document", "title": "Gone", "snippet": gone}]  # fmt: skip
+        context = judge.labelled_context(cited, c)
+        tx.rollback()
+    assert context == f"[1] (Test code) {rule}\n\n[2] (Gone) {gone}"

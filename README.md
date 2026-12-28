@@ -179,7 +179,7 @@ the earlier ones.
 python -m eval.run_eval                       # search, then answers from this checkout's app
 python -m eval.run_eval --url https://befb6gm88e.execute-api.eu-north-1.amazonaws.com \
     --model "qwen.qwen3-32b-v1:0 (Bedrock)"   # answers from the live site
-python -m eval.judge --calibrate              # the faithfulness judge vs 39 hand-checked answers
+python -m eval.judge --calibrate --cloud      # the faithfulness judge vs 39 hand-checked answers
 python -m eval.judge eval/results/hosted.json --cloud   # judge a run against its traces
 python -m eval.scorecard                      # local and hosted runs side by side
 python -m ingest.trace --cloud --gold         # thumbs-down answers as new test cases

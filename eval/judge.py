@@ -1,6 +1,6 @@
 """Faithfulness judge: does the context an answer was written from state every claim in it?
 
-    python -m eval.judge --calibrate                       # vs the 39 answers checked by hand
+    python -m eval.judge --calibrate [--cloud]             # vs the 39 answers checked by hand
     python -m eval.judge eval/results/local.json           # judge a run (traces in DATABASE_URL)
     python -m eval.judge eval/results/hosted.json --cloud  # traces in Neon (NEON_DATABASE_URL)
 
@@ -12,7 +12,8 @@ lookup, the flaring rule) aren't judged.
 Calibration: the Phase 4 run's 39 answers (eval/results/hybrid.jsonl), every one found faithful
 by hand, plus a corrupted copy of each: a number the context states changed, "must" turned into
 "need not", or an unsupported sentence added. A judge worth using passes the first 39 and catches
-the second.
+the second. Their citations keep each passage's first 300 characters, so the whole passages, as
+the answer model saw them, come from the chunks table: a database with the regulations loaded.
 """
 
 import json
@@ -26,6 +27,7 @@ from sqlalchemy import text
 from api.main import format_table
 from api.router import LLM_MODEL, generate
 from ingest import ai
+from ingest.db import engine_from_env
 
 LABELLED = Path("eval/results/hybrid.jsonl")
 PROMPT = """You check whether an answer is faithful to the context it was written from.
@@ -80,8 +82,9 @@ def corrupt(answer: str, context: str) -> tuple[str, str]:
     return answer.rstrip() + INVENTED, "invented"
 
 
-def labelled_context(citations: list[dict]) -> str:
-    """The answer prompt's context, rebuilt from a Phase 4 answer's citations."""
+def labelled_context(citations: list[dict], conn) -> str:
+    """The answer prompt's context, rebuilt from a Phase 4 answer's citations, with each
+    passage made whole again from the chunks table."""
     blocks = []
     for c in citations:
         if c["kind"] == "database":
@@ -89,7 +92,13 @@ def labelled_context(citations: list[dict]) -> str:
             block = f"DATABASE RESULT of this query:\n{c['snippet']}\n" \
                     f"Result ({len(c['rows'])} rows):\n{table}"  # fmt: skip
         else:
-            block = f"({c['title']}) {c['snippet']}"
+            whole = conn.execute(
+                text("SELECT content FROM chunks WHERE starts_with(content, :s) LIMIT 1"),
+                {"s": c["snippet"]},
+            ).scalar()
+            if whole is None:
+                print(f"NOT IN THE DATABASE, judged on its start: {c['snippet'][:70]!r}")
+            block = f"({c['title']}) {whole or c['snippet']}"
         blocks.append(f"[{c['n']}] {block}")
     return "\n\n".join(blocks)
 
@@ -108,8 +117,10 @@ def calibrate(model: str) -> None:
     rows = [json.loads(line) for line in LABELLED.read_text(encoding="utf-8").splitlines()]
     passed = caught = errors = 0
     kinds = {}
+    with engine_from_env().connect() as conn:
+        contexts = {r["q"]: labelled_context(r["citations"], conn) for r in rows if r["answered"]}
     for r in (r for r in rows if r["answered"]):
-        context = labelled_context(r["citations"])
+        context = contexts[r["q"]]
         bad, kind = corrupt(r["answer"], context)
         kinds[kind] = kinds.get(kind, 0) + 1
         for answer, faithful in ((r["answer"], True), (bad, False)):
@@ -131,8 +142,6 @@ def calibrate(model: str) -> None:
 
 
 def judge_run(path: Path, model: str) -> None:
-    from ingest.db import engine_from_env
-
     run = json.loads(path.read_text(encoding="utf-8"))
     items = run["answers"] + [t for c in run["conversations"] for t in c["turns"]]
     faithful = judged = 0
