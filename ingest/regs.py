@@ -60,9 +60,7 @@ def extract_text(pdf: Path) -> str:
     raw = "\n".join((p.extract_text() or "") for p in reader.pages)
     if len(raw.strip()) < 200:
         raise RuntimeError(f"{pdf.name}: likely scanned — needs OCR fallback")
-    cleaned = re.sub(r"[ \t]+", " ", raw)  # pypdf pads with runs of spaces
-    cleaned = re.sub(r" ?\n ?", "\n", cleaned)
-    return re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+    return re.sub(r"\s+", " ", raw).strip()  # pypdf pads with runs of spaces and blank lines
 
 
 def chunk(text: str, size: int = CHUNK_WORDS, overlap: int = OVERLAP_WORDS) -> list[str]:
