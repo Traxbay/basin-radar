@@ -61,12 +61,17 @@ def answer(question: str, k: int, messages: list[dict]) -> AskResponse:
     convo = bedrock_messages(messages)  # earlier turns as text, this question last
     citations: list[Citation] = []
     used: set[str] = set()
-    for _ in range(MAX_CALLS):
+    for calls_made in range(1, MAX_CALLS + 1):
         reply = converse(convo)
         convo.append({"role": "assistant", "content": reply})
         calls = [b["toolUse"] for b in reply if "toolUse" in b]
         if not calls:
             break
+        if calls_made == MAX_CALLS:  # no model call left to read what the tools would return
+            return AskResponse(
+                answer=f"The radar couldn't finish this question within {MAX_CALLS} model calls.",
+                answered=False, route=route_of(used), citations=citations,
+            )  # fmt: skip
         results = []
         for call in calls:
             used.add(call["name"])
@@ -74,11 +79,6 @@ def answer(question: str, k: int, messages: list[dict]) -> AskResponse:
             results.append({"toolResult": {"toolUseId": call["toolUseId"],
                                            "content": [{"text": found}]}})  # fmt: skip
         convo.append({"role": "user", "content": results})
-    else:
-        return AskResponse(
-            answer=f"The radar couldn't finish this question within {MAX_CALLS} model calls.",
-            answered=False, route=route_of(used), citations=citations,
-        )  # fmt: skip
     text = "".join(b["text"] for b in reply if "text" in b).strip()
     if not text or REFUSAL in text:
         return AskResponse(answer=NOT_FOUND, answered=False, route=route_of(used), citations=[])

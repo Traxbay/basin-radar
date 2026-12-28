@@ -91,6 +91,8 @@ def test_the_agent_stops_after_max_calls_and_refuses_what_it_cannot_find(monkeyp
     looping = ScriptedAgent([use("lookup_well", well="Nowhere 1-1H")] * agent.MAX_CALLS)
     body = ask(monkeypatch, looping, "Which well is the oldest?")
     assert not body["answered"] and len(looping.calls) == agent.MAX_CALLS
+    stored = history.load(main.engine, body["session"])  # the last call's tools never ran
+    assert [m["role"] for m in stored].count("tool") == agent.MAX_CALLS - 1
 
     body = ask(monkeypatch, ScriptedAgent([[{"text": main.REFUSAL}]]), "Oil price next year?")
     assert (body["answered"], body["route"], body["answer"]) == (False, "NONE", main.NOT_FOUND)
