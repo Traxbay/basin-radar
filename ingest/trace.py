@@ -8,6 +8,7 @@ Read them back (docs/runbook-bad-answer.md):
     python -m ingest.trace [--cloud] [--bad]          the 20 latest traces (--bad: thumbs-down
                                                       or failed only)
     python -m ingest.trace [--cloud] <id> [--full]    one trace, step by step
+    python -m ingest.trace [--cloud] --gold           thumbs-down answers as eval test cases
 --cloud reads the live site's traces (NEON_DATABASE_URL in .env). Totals: GET /stats.
 """
 
@@ -164,6 +165,26 @@ def show(t: dict, full: bool = False) -> str:
     return "\n".join(lines)
 
 
+def test_cases(conn) -> list[dict]:
+    """Each thumbs-down answer as an eval test case: an eval/gold.jsonl line, or, for a
+    follow-up, an eval/conversations.jsonl line with the earlier turns that led to it. Routes
+    and answerable are what happened, not what should have: check them before adding a line."""
+    cases = []
+    for t in conn.execute(text("SELECT * FROM traces WHERE feedback = -1 ORDER BY created_at")):
+        earlier = conn.execute(
+            text("""SELECT question, route, answered FROM traces WHERE session_id = :s
+                    AND created_at < :at AND error IS NULL ORDER BY created_at"""),
+            {"s": t.session_id, "at": t.created_at},
+        ).all() if t.session_id else []  # fmt: skip
+        turn = {"q": t.question, "route": t.route, "answerable": True}
+        if earlier:
+            turns = [{"q": e.question, "route": e.route, "answerable": e.answered} for e in earlier]
+            cases.append({"about": f"thumbs down, trace {t.id}", "turns": [*turns, turn]})
+        else:
+            cases.append({"style": "feedback", **turn, "sources": []})
+    return cases
+
+
 if __name__ == "__main__":
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)  # `| head` ends quietly, not in a traceback
     args = sys.argv[1:]
@@ -176,7 +197,12 @@ if __name__ == "__main__":
     ids = [a for a in args if not a.startswith("--")]
     bad = "WHERE feedback = -1 OR error IS NOT NULL" if "--bad" in args else ""
     with engine_from_env().connect() as c:
-        if ids:
+        if "--gold" in args:
+            hint = "check route, answerable and sources, then add each line to eval/gold.jsonl"
+            print(f"# {hint} (one question) or eval/conversations.jsonl (turns)", file=sys.stderr)
+            for case in test_cases(c):
+                print(json.dumps(case))
+        elif ids:
             t = c.execute(text("SELECT * FROM traces WHERE id = :id"), {"id": ids[0]}).mappings()
             row = t.first()
             print(show(dict(row), full="--full" in args) if row else f"no trace {ids[0]}")

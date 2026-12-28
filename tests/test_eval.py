@@ -1,0 +1,41 @@
+from eval.run_eval import found, score, summarize
+
+
+def test_expected_values_match_whole_numbers_and_names():
+    assert found("5", "Coteau Hydrocarbons spud 5 wells in 2020.")
+    assert not found("5", "No wells were spud in 2015 or 2025.")
+    assert not found("4", "That operator has 43 wells in total.")
+    assert found("16610", "Its total depth is 16,610 feet [1].")
+    assert found("5332226|5332227", "McKenzie produced 5,332,226.82 mcf in 2024 [1].")
+    assert found("fifty thousand|50000", "A bond of $50,000 is required [1].")
+    assert found("Aamodt 3-31H", "The deepest well is aamodt 3-31H [1].")
+
+
+def test_score_checks_only_what_the_question_states():
+    cite = {"kind": "document", "title": "NDCC 38-08", "snippet": "38-08-06.4. Flaring of gas."}
+    got = {"status": 200, "secs": 2.0, "route": "HYBRID", "answered": True,
+           "answer": "Gas may be flared for one year [1].", "citations": [cite]}  # fmt: skip
+    want = {"q": "...", "route": "DOCS|HYBRID", "answerable": True, "expect": ["one year"],
+            "sources": ["38-08-06.4"]}  # fmt: skip
+    assert score(want, got)["checks"] == {
+        "answered": True, "route": True, "expect": True, "sources": True}  # fmt: skip
+    # a different section cited, and the gold set's route
+    other = {**got, "citations": [{**cite, "snippet": "38-08-06.5. Something else."}]}
+    gold = {"q": "...", "route": "DOCS", "answerable": True, "sources": ["38-08-06.4"]}
+    assert score(gold, other)["checks"] == {"answered": True, "route": False, "sources": False}
+    refusal = {"status": 200, "secs": 1.0, "route": "DOCS", "answered": False, "citations": []}
+    assert score({"q": "...", "answerable": False}, refusal)["checks"] == {"answered": True}
+
+
+def test_summary_counts_answers_conversations_and_errors():
+    def item(answerable, secs=1.0, status=200, **checks):
+        return {"answerable": answerable, "got": {"status": status, "secs": secs},
+                "checks": {"answered": status == 200, **checks}}  # fmt: skip
+
+    answers = [item(True, route=True), item(True, 3.0, route=False), item(False, route=True)]
+    convs = [{"turns": [item(True), item(True, expect=False)]}, {"turns": [item(True)]},
+             {"turns": [item(True, status=502)]}]  # fmt: skip
+    m = summarize(answers, convs)
+    assert m["route"] == [2, 3] and m["answered"] == [2, 2] and m["refused"] == [1, 1]
+    assert m["conversations"] == [1, 3] and m["turns"] == [2, 4] and m["errors"] == 1
+    assert m["median_s"] == 1.0
