@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from api import main
+from api import main, router
 from api.router import clean_sql, data_question, invented_filters, run_readonly
 from ingest.db import readonly_engine
 
@@ -121,3 +121,17 @@ def test_ask_answers_from_the_database_live():
     if body["route"] != "SQL" or not body["answered"]:
         pytest.fail(f"expected a database answer, got {body}")
     assert any(c["kind"] == "database" for c in body["citations"])
+
+
+def test_sql_filters_may_name_what_the_conversation_named(monkeypatch):
+    """A follow-up's "that operator" was named in an earlier answer (found by the Week 3 eval).
+    A name only the question this step was given has doesn't count: the agent words that."""
+    sql = ("SELECT count(*) AS wells FROM wells w JOIN operators o ON o.id = w.operator_id "
+           "WHERE o.canonical_name ILIKE '%williston%'")  # fmt: skip
+    monkeypatch.setattr(router, "generate", lambda prompt, **kw: sql)
+    asked = {"role": "user", "content": "Which operator has the most wells in Dunn County?"}
+    named = {"role": "assistant", "content": "Williston Basin Exploration LP has the most [1]."}
+    follow_up = {"role": "user", "content": "How many wells does that operator have in total?"}
+    reworded = "How many wells does Williston Basin Exploration LP have?"
+    assert router.query_database(reworded, history=[asked, named, follow_up])[0] == sql
+    assert router.query_database(reworded, history=[asked, follow_up]) is None
