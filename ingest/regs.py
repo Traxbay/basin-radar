@@ -7,12 +7,13 @@ Chunking and embedding live here too; workers/enrich.py applies them when storin
 import json
 import os
 import re
+import time
 from pathlib import Path
 
 import httpx
 from pypdf import PdfReader
 
-from ingest import ai
+from ingest import ai, trace
 
 REGS_DIR = Path("data/raw/regs")
 CHUNK_WORDS = 500  # ~650 tokens; nomic-embed-text handles 2048, Titan V2 8192
@@ -104,17 +105,21 @@ def embed(texts: list[str], prefix: str = "search_document: ") -> list[list[floa
 
     nomic-embed-text wants 'search_document: ' / 'search_query: ' prefixes; Titan doesn't.
     """
+    t0 = time.perf_counter()
     if ai.PROVIDER == "bedrock":
-        out = [embed_bedrock(t) for t in texts]  # Titan V2 embeds one text per call
+        pairs = [embed_bedrock(t) for t in texts]  # Titan V2 embeds one text per call
+        out, tokens = [v for v, _ in pairs], sum(n for _, n in pairs)
         model = ai.BEDROCK_EMBED_MODEL
     else:
-        out, model = embed_ollama(texts, prefix)
+        out, model, tokens = embed_ollama(texts, prefix)
     if any(len(e) != ai.EMBED_DIM for e in out):
         raise RuntimeError(f"{model} returned vectors that are not {ai.EMBED_DIM}-dimensional")
+    trace.model("embed", model, t0, texts, f"{len(out)} vectors of {ai.EMBED_DIM}", tokens)
     return out
 
 
-def embed_bedrock(text: str) -> list[float]:
+def embed_bedrock(text: str) -> tuple[list[float], int]:
+    """One Titan embedding and the tokens it was billed for."""
     from botocore.exceptions import BotoCoreError, ClientError
 
     body = {"inputText": text, "dimensions": ai.EMBED_DIM, "normalize": True}
@@ -122,20 +127,24 @@ def embed_bedrock(text: str) -> list[float]:
         r = ai.bedrock().invoke_model(modelId=ai.BEDROCK_EMBED_MODEL, body=json.dumps(body))
     except (BotoCoreError, ClientError) as e:
         raise RuntimeError(f"Bedrock embedding failed: {e}") from None
-    return json.loads(r["body"].read())["embedding"]
+    body = json.loads(r["body"].read())
+    return body["embedding"], body.get("inputTextTokenCount", 0)
 
 
-def embed_ollama(texts: list[str], prefix: str) -> tuple[list[list[float]], str]:
+def embed_ollama(texts: list[str], prefix: str) -> tuple[list[list[float]], str, int]:
     url = f"{ai.OLLAMA_URL}/api/embed"
     model = os.environ.get("EMBED_MODEL", "nomic-embed-text")
     out: list[list[float]] = []
+    tokens = 0
     for i in range(0, len(texts), EMBED_BATCH):
         batch = [prefix + t for t in texts[i : i + EMBED_BATCH]]
         r = httpx.post(url, json={"model": model, "input": batch}, timeout=300)
         if r.is_error:
             raise RuntimeError(f"Ollama embed failed: HTTP {r.status_code}: {r.text[:300]}")
-        out += r.json()["embeddings"]
-    return out, model
+        data = r.json()
+        out += data["embeddings"]
+        tokens += data.get("prompt_eval_count", 0)
+    return out, model, tokens
 
 
 if __name__ == "__main__":

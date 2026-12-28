@@ -106,6 +106,8 @@
   .tag { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
   .meta button { background: none; border: 0; color: var(--faint); cursor: pointer; padding: 2px 4px; border-radius: 6px; font-size: 0.78rem; }
   .meta button:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
+  .meta button[aria-pressed="true"] { color: var(--text); background: var(--accent-soft); }
+  .meta .trace { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; user-select: all; }
   details.sources { margin-top: 10px; }
   details.sources > summary { cursor: pointer; color: var(--muted); font-size: 0.82rem; list-style: none; display: inline-flex; gap: 6px; align-items: center; }
   details.sources > summary::-webkit-details-marker { display: none; }
@@ -355,6 +357,9 @@ function answerHtml(data, t, secs) {
       ${data.answered && ROUTES[data.route] ? `<span class="tag">${ROUTES[data.route]}</span>` : ""}
       <span>${secs.toFixed(1)} s</span>
       <button type="button" data-copy>Copy</button>
+      ${data.trace_id ? `<span class="trace" title="Trace id: every model and tool call behind this answer">trace ${esc(data.trace_id)}</span>
+      <button type="button" data-rate="1" data-trace="${esc(data.trace_id)}" aria-label="Good answer" aria-pressed="false">👍</button>
+      <button type="button" data-rate="-1" data-trace="${esc(data.trace_id)}" aria-label="Bad answer" aria-pressed="false">👎</button>` : ""}
     </div>
     ${data.citations.length ? `<details class="sources"><summary>${data.citations.length} source${data.citations.length > 1 ? "s" : ""}</summary><ol class="srcs">${srcs}</ol></details>` : ""}
   </div>`;
@@ -436,6 +441,10 @@ log.addEventListener("click", (e) => {
   }
   const copy = e.target.closest("[data-copy]");
   if (copy) navigator.clipboard?.writeText(copy.closest(".msg").dataset.answer).then(() => { copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy", 1500); });
+  const rate = e.target.closest("[data-rate]");  // saved on the answer's trace; a second click changes it
+  if (rate) fetch("/feedback", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ trace_id: rate.dataset.trace, rating: Number(rate.dataset.rate) }) })
+    .then((r) => { if (!r.ok) throw new Error(); rate.parentElement.querySelectorAll("[data-rate]").forEach((b) => b.setAttribute("aria-pressed", String(b === rate))); })
+    .catch(() => { const was = rate.textContent; rate.textContent = "Not saved"; setTimeout(() => rate.textContent = was, 1500); });
   const retry = e.target.closest("[data-retry]");
   if (retry) { const m = retry.closest(".msg"); const qq = m.dataset.question; m.previousElementSibling.remove(); m.remove(); ask(qq); }
 });

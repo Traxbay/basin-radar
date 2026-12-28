@@ -51,6 +51,27 @@ MIGRATIONS = [
         )
         """,
     ),
+    (
+        "002_traces",
+        """
+        -- one row per /ask: every model and tool call behind the answer (ingest/trace.py).
+        -- Holds people's questions: not granted to radar_ro.
+        CREATE TABLE IF NOT EXISTS traces (
+            id         TEXT PRIMARY KEY,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+            session_id TEXT,
+            question   TEXT NOT NULL,
+            route      TEXT,                -- NULL: failed before it was routed
+            answered   BOOLEAN,
+            answer     TEXT,
+            error      TEXT,                -- NULL unless the request failed
+            latency_ms INTEGER NOT NULL,
+            cost_usd   DOUBLE PRECISION NOT NULL,  -- model calls only, estimated from tokens
+            steps      JSONB NOT NULL,
+            feedback   SMALLINT CHECK (feedback IN (-1, 1))  -- thumbs down / up on the page
+        )
+        """,
+    ),
 ]
 MIGRATION_LOCK = 4_207_119  # any fixed number: the advisory-lock key that serializes migrate()
 

@@ -11,7 +11,7 @@ from api import history, main, router
 def test_ask_with_a_session_sends_earlier_turns_and_saves_tool_calls(monkeypatch):
     calls = []  # (prompt, history) of every LLM call
 
-    def fake_generate(prompt, max_tokens=512, history=()):
+    def fake_generate(prompt, max_tokens=512, history=(), step=None):
         calls.append((prompt, list(history)))
         return "Coteau spud 2 wells [1]."
 
@@ -64,7 +64,9 @@ def test_idle_conversations_expire():
 
 def test_compact_keeps_the_last_turns_and_summarizes_the_rest(monkeypatch):
     prompts = []
-    monkeypatch.setattr(history, "generate", lambda p, n: prompts.append(p) or "Coteau, 2019.")
+    monkeypatch.setattr(
+        history, "generate", lambda p, n, step: prompts.append(p) or "Coteau, 2019."
+    )
     messages = []
     for i in range(10):  # 4 messages a turn
         messages.append({"role": "user", "content": f"question {i}"})

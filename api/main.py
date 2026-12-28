@@ -1,6 +1,7 @@
 # api/main.py
 import logging
 import re
+import time
 from contextlib import asynccontextmanager
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -24,6 +25,7 @@ from api.router import (
     jsonable,
     query_database,
 )
+from ingest import trace
 from ingest.db import engine_from_env, migrate, pending_migrations
 from ingest.regs import embed
 
@@ -78,6 +80,13 @@ class AskResponse(BaseModel):
     answered: bool  # False = neither the database nor the documents contain the answer
     route: Literal["SQL", "DOCS", "HYBRID"]
     citations: list[Citation]
+    # every model and tool call behind this answer: python -m ingest.trace <id>
+    trace_id: str | None = None
+
+
+class Feedback(BaseModel):
+    trace_id: str = Field(pattern=r"^[0-9a-f]{16}$")
+    rating: Literal[-1, 1]  # thumbs down, thumbs up
 
 
 REFUSAL = "INSUFFICIENT_CONTEXT"
@@ -381,24 +390,79 @@ def metrics():
 def ask(req: AskRequest):
     if not req.question.strip():
         raise HTTPException(400, "question must not be empty")
-    prior = history.load(engine, req.session_id) if req.session_id else []
-    messages = [*prior, {"role": "user", "content": req.question}]
-    try:
-        response = answer_question(req.question, req.k, messages)
-        if req.session_id:
-            messages.append({"role": "assistant", "content": response.answer})
-            history.save(engine, req.session_id, history.compact(messages))
-    except (RuntimeError, httpx.HTTPError) as e:
-        raise HTTPException(502, f"model service unavailable: {e}") from None
+    with trace.Trace(engine, req.question, req.session_id) as t:  # saved even if this fails
+        prior = history.load(engine, req.session_id) if req.session_id else []
+        messages = [*prior, {"role": "user", "content": req.question}]
+        try:
+            response = t.response = answer_question(req.question, req.k, messages)
+            if req.session_id:
+                messages.append({"role": "assistant", "content": response.answer})
+                history.save(engine, req.session_id, history.compact(messages))
+        except (RuntimeError, httpx.HTTPError) as e:
+            raise HTTPException(502, f"model service unavailable: {e}") from None
+    if t.saved:  # only an id that exists: the page shows it and rates it
+        response.trace_id = t.id
     return response
+
+
+@app.post("/feedback", status_code=204)
+def feedback(f: Feedback):
+    """Thumbs up or down from the page, saved on the answer's trace."""
+    with engine.begin() as c:
+        updated = c.execute(
+            text("UPDATE traces SET feedback = :rating WHERE id = :id"),
+            {"rating": f.rating, "id": f.trace_id},
+        ).rowcount
+    if not updated:
+        raise HTTPException(404, "no such trace")
+
+
+@app.get("/stats")
+def stats():
+    """Latency, model cost and feedback per route over the traces kept (30 days).
+
+    Totals only: questions and answers stay in the traces table.
+    """
+    with engine.connect() as c:
+        rows = c.execute(
+            text("""
+            SELECT CASE WHEN GROUPING(route) = 1 THEN 'all' ELSE coalesce(route, 'none') END
+                       AS route,
+                   count(*) AS requests,
+                   count(*) FILTER (WHERE answered) AS answered,
+                   count(*) FILTER (WHERE error IS NOT NULL) AS errors,
+                   percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_ms)
+                       FILTER (WHERE error IS NULL) AS p50_ms,
+                   percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms)
+                       FILTER (WHERE error IS NULL) AS p95_ms,
+                   1000 * avg(cost_usd) FILTER (WHERE error IS NULL) AS cost_per_1000_usd,
+                   count(*) FILTER (WHERE feedback = 1) AS thumbs_up,
+                   count(*) FILTER (WHERE feedback = -1) AS thumbs_down
+            FROM traces
+            GROUP BY ROLLUP (route)
+            ORDER BY GROUPING(route), route NULLS LAST
+        """)
+        ).mappings()
+        out = [dict(r) for r in rows]
+    for r in out:  # whole milliseconds and tenths of a cent are precise enough to quote
+        for key in ("p50_ms", "p95_ms"):
+            r[key] = None if r[key] is None else round(r[key])
+        if r["cost_per_1000_usd"] is not None:
+            r["cost_per_1000_usd"] = round(r["cost_per_1000_usd"], 3)
+    return {"window_days": trace.EXPIRE_AFTER.days, "routes": out}
 
 
 def search_documents(question: str, k: int, mode: str = "hybrid") -> list:
     vec = str(embed([question], prefix="search_query: ")[0])
+    t0 = time.perf_counter()
     with engine.connect() as c:
         if mode == "dense":  # the pre-Phase-4 search, kept for eval comparisons
-            return retrieval.dense(c, vec, k)
-        return retrieval.hybrid(c, question, vec, k)
+            rows = retrieval.dense(c, vec, k)
+        else:
+            rows = retrieval.hybrid(c, question, vec, k)
+    found = [{"title": r["title"], "score": r["score"], "text": r["content"][:200]} for r in rows]
+    trace.tool("search_documents", t0, {"query": question, "k": k, "mode": mode}, found)
+    return rows
 
 
 def answer_question(question: str, k: int, messages: list[dict] | None = None) -> AskResponse:
@@ -413,16 +477,20 @@ def answer_question(question: str, k: int, messages: list[dict] | None = None) -
         data_question(question) == question
     )
     if flaring_only:
+        t0 = time.perf_counter()
         if answer := answer_flaring_duration(question):
+            trace.tool("flaring_duration_rule", t0, {"question": question}, answer.answer)
             return answer
 
     identifier = well_lookup_identifier(question)
     if identifier:
+        t0 = time.perf_counter()
         found = answer_well_lookup(identifier)
         cite = found.citations[0] if found.citations else None
         table = format_table(cite.columns, cite.rows) if cite else "no match"
         by, value = identifier
         history.record_tool(messages, "lookup_well", {"by": by, "value": value}, table)
+        trace.tool("lookup_well", t0, {"by": by, "value": value}, table)
         return found
 
     # A well name can distract the router into treating a legal time-limit question as
@@ -511,6 +579,7 @@ def answer_question(question: str, k: int, messages: list[dict] | None = None) -
         "and nothing else.\n\n"
         f"CONTEXT:\n{context}\n\nQUESTION: {question}\nANSWER:",
         history=messages,
+        step="answer",
     )
     if REFUSAL in answer and db_table:
         # The model refused despite rows. Sometimes that's the 8B model being skittish, sometimes
