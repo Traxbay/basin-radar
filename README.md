@@ -118,8 +118,9 @@ are answered deterministically, without the model choosing.
 **Agent trial (Week 4).** A request with `"agent": true` is answered by `api/agent.py` instead:
 Qwen3 on Bedrock picks among three tools (`query_database`, `search_regulations`,
 `lookup_well`) through the Converse API's tool use, writing each tool input in its own words,
-for at most 4 model calls. The fixed answers above still come first, and the SQL guards stay
-inside `query_database`. The page never sets the flag; `python -m eval.run_eval --url ...
+for at most 4 model calls. It sees earlier turns as questions and answers only, is asked again
+if its first reply looks nothing up, and refuses rather than give an answer with no sources.
+The fixed answers above still come first, and the SQL guards stay inside `query_database`. The page never sets the flag; `python -m eval.run_eval --url ...
 --agent` measures it, and `/stats` reports its answers as route `AGENT`. Its results, and the
 decision to keep the pipeline for now: [docs/agent-memo.md](docs/agent-memo.md).
 
