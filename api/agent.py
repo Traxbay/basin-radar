@@ -16,6 +16,10 @@ from api.router import SYSTEM_PROMPT, bedrock_messages, format_table, jsonable, 
 from ingest import ai, trace
 
 MAX_CALLS = 4  # model calls per question: up to 3 rounds of tool calls, then the answer
+LOOK_IT_UP = (
+    "Look this up with the tools before you answer, even if an earlier turn already said it, and "
+    f"answer only from what they return. If no tool could have it, reply with exactly {REFUSAL}."
+)
 
 SYSTEM = f"""{SYSTEM_PROMPT}
 
@@ -58,13 +62,23 @@ def answer(question: str, k: int, messages: list[dict]) -> AskResponse:
     their results, are appended to it, as the pipeline appends its own."""
     if found := main.shortcut(question, messages):
         return found
-    convo = bedrock_messages(messages)  # earlier turns as text, this question last
+    # Earlier turns as questions and answers only. Shown earlier tool calls as text, the agent
+    # answered from their results without looking anything up, and once wrote a call out as
+    # text instead of making it (the Week 4 eval, docs/agent-memo.md).
+    said = [m for m in messages if m["role"] != "tool" and not m.get("tool_calls")]
+    convo = bedrock_messages(said)  # this question last
     citations: list[Citation] = []
     used: set[str] = set()
     for calls_made in range(1, MAX_CALLS + 1):
         reply = converse(convo)
-        convo.append({"role": "assistant", "content": reply})
         calls = [b["toolUse"] for b in reply if "toolUse" in b]
+        if not calls and calls_made == 1:
+            # An answer it didn't look up has no sources: ask again, with a reminder.
+            # ponytail: Converse's toolChoice "any" saves this call on models that support it
+            last = convo[-1]  # this question; replaced, so the trace keeps what was first sent
+            convo[-1] = {**last, "content": [*last["content"], {"text": LOOK_IT_UP}]}
+            continue
+        convo.append({"role": "assistant", "content": reply})
         if not calls:
             break
         if calls_made == MAX_CALLS:  # no model call left to read what the tools would return
@@ -80,7 +94,7 @@ def answer(question: str, k: int, messages: list[dict]) -> AskResponse:
                                            "content": [{"text": found}]}})  # fmt: skip
         convo.append({"role": "user", "content": results})
     text = "".join(b["text"] for b in reply if "text" in b).strip()
-    if not text or REFUSAL in text:
+    if not text or REFUSAL in text or not citations:  # nothing it found backs an answer
         return AskResponse(answer=NOT_FOUND, answered=False, route=route_of(used), citations=[])
     return AskResponse(
         answer=main.tidy_citations(text), answered=True, route=route_of(used), citations=citations

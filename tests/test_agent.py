@@ -54,7 +54,10 @@ def test_a_follow_up_searches_in_the_agents_own_words(monkeypatch):
     ])  # fmt: skip
     searched = []
     monkeypatch.setattr(retrieval, "hybrid", lambda c, q, v, k: searched.append(q) or [BOND])
+    searched_before = [{"function": {"name": "search_regulations", "arguments": {"query": "bond"}}}]
     earlier = [{"role": "user", "content": "What bond must a company post before drilling?"},
+               {"role": "assistant", "content": "", "tool_calls": searched_before},
+               {"role": "tool", "tool_name": "search_regulations", "content": "(NDAC) bonds..."},
                {"role": "assistant", "content": "Fifty thousand dollars a well [1]."}]  # fmt: skip
     body = ask(monkeypatch, bedrock, "Is there an exception for shallow wells?", earlier)
 
@@ -63,6 +66,8 @@ def test_a_follow_up_searches_in_the_agents_own_words(monkeypatch):
     assert body["citations"][0]["snippet"] == BOND["content"][:300]
     first, second = bedrock.calls  # the earlier turn, then the whole passage the tool found
     assert first[0]["content"][0]["text"] == earlier[0]["content"]
+    assert [m["role"] for m in first] == ["user", "assistant", "user"]  # no earlier tool calls
+    assert "search_regulations" not in str(first)
     assert second[-2] == {"role": "assistant", "content": search}
     assert second[-1]["content"][0]["toolResult"]["content"][0]["text"] == (
         f"[1] (NDAC 43-02-03) {BOND['content']}")  # fmt: skip
@@ -70,7 +75,7 @@ def test_a_follow_up_searches_in_the_agents_own_words(monkeypatch):
     assert t["route"] == "AGENT" and body["cost_usd"] == round(t["cost_usd"], 6) > 0
     assert [s["step"] for s in t["steps"]] == ["agent", "embed", "search_documents", "agent"]
     stored = history.load(main.engine, body["session"])
-    assert [m["role"] for m in stored[2:]] == ["user", "assistant", "tool", "assistant"]
+    assert [m["role"] for m in stored[4:]] == ["user", "assistant", "tool", "assistant"]
 
 
 def test_that_operator_is_queried_by_the_name_an_earlier_answer_gave(monkeypatch):
@@ -94,11 +99,28 @@ def test_the_agent_stops_after_max_calls_and_refuses_what_it_cannot_find(monkeyp
     stored = history.load(main.engine, body["session"])  # the last call's tools never ran
     assert [m["role"] for m in stored].count("tool") == agent.MAX_CALLS - 1
 
-    body = ask(monkeypatch, ScriptedAgent([[{"text": main.REFUSAL}]]), "Oil price next year?")
+    body = ask(monkeypatch, ScriptedAgent([[{"text": main.REFUSAL}]] * 2), "Oil price next year?")
     assert (body["answered"], body["route"], body["answer"]) == (False, "NONE", main.NOT_FOUND)
 
     monkeypatch.setattr(ai, "PROVIDER", "ollama")
     assert client.post("/ask", json={"question": "Hi", "agent": True}).status_code == 501
+
+
+def test_an_answer_it_did_not_look_up_gets_a_reminder_and_never_ships_unsourced(monkeypatch):
+    remembered = [{"text": "Coteau Hydrocarbons operates it [1]."}]  # from an earlier answer
+    found = (["operator"], [("Coteau Hydrocarbons LLC",)], "SELECT operator FROM wells", True)
+    monkeypatch.setattr(main, "lookup_well", lambda by: found)
+    bedrock = ScriptedAgent([remembered, use("lookup_well", well="Aamodt 3-31H"),
+                             [{"text": "Coteau Hydrocarbons LLC operates it [1]."}]])  # fmt: skip
+    body = ask(monkeypatch, bedrock, "Who operates it?")
+    assert body["answered"] and body["citations"][0]["rows"] == [["Coteau Hydrocarbons LLC"]]
+    first, again, _ = bedrock.calls
+    assert first[-1]["content"] == [{"text": "Who operates it?"}]  # as sent, in the trace too
+    assert again[-1]["content"][-1] == {"text": agent.LOOK_IT_UP}
+
+    stubborn = ScriptedAgent([remembered, remembered])
+    body = ask(monkeypatch, stubborn, "Who operates it?")
+    assert (body["answered"], body["answer"], len(stubborn.calls)) == (False, main.NOT_FOUND, 2)
 
 
 def test_the_fixed_answers_still_come_first(monkeypatch):
