@@ -129,7 +129,9 @@ def generate(
     it as the current request. The system prompt is added here, on every call.
     step: what the call is for ("route", "sql", "answer", ...), as the trace names it.
     """
-    messages = [*history, {"role": "user", "content": prompt}]
+    # not the sources saved with an answer: only the agent reads them (api/agent.py)
+    said = [{key: v for key, v in m.items() if key != "citations"} for m in history]
+    messages = [*said, {"role": "user", "content": prompt}]
     t0 = time.perf_counter()
     if ai.PROVIDER == "bedrock":
         text = generate_bedrock(messages, max_tokens, step)

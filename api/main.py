@@ -75,6 +75,9 @@ class Citation(BaseModel):
     score: float | None = None  # vector similarity; documents only
     columns: list[str] | None = None  # database results: the full rows, shown as a table
     rows: list[list] | None = None
+    # a passage's whole text, kept with the answer in the chat history for the agent's next
+    # turn (api/agent.py); never sent
+    text: str | None = Field(None, exclude=True)
 
 
 class AskResponse(BaseModel):
@@ -428,7 +431,16 @@ def ask(req: AskRequest):
             response.cost_usd = round(sum(s.get("cost_usd", 0) for s in t.steps), 6)
             t.response = response
             if req.session_id:
-                messages.append({"role": "assistant", "content": response.answer})
+                # the sources this answer cites go with it, so a follow-up can cite them again
+                # (api/agent.py); only the newest answer keeps them, to keep the history small
+                for m in messages:
+                    m.pop("citations", None)
+                numbers = cited(response.answer)
+                sources = [c.model_dump(mode="json") | {"text": c.text}
+                           for c in response.citations if c.n in numbers]  # fmt: skip
+                messages.append(
+                    {"role": "assistant", "content": response.answer, "citations": sources}
+                )
                 history.save(engine, req.session_id, history.compact(messages))
         except (RuntimeError, httpx.HTTPError) as e:
             raise HTTPException(502, f"model service unavailable: {e}") from None
@@ -639,6 +651,14 @@ def answer_question(question: str, k: int, messages: list[dict] | None = None) -
     return AskResponse(
         answer=tidy_citations(answer), answered=True, route=route, citations=citations
     )
+
+
+CITED = re.compile(r"\[(\d+)\]")  # a citation in an answer, as the page links it
+
+
+def cited(answer: str) -> set[int]:
+    """The source numbers an answer cites."""
+    return {int(n) for n in CITED.findall(answer)}
 
 
 def tidy_citations(answer: str) -> str:

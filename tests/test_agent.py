@@ -5,6 +5,7 @@ import uuid
 from fastapi.testclient import TestClient
 
 from api import agent, history, main, retrieval
+from eval import judge
 from ingest import ai
 from tests.test_trace import ScriptedBedrock, saved
 
@@ -76,6 +77,45 @@ def test_a_follow_up_searches_in_the_agents_own_words(monkeypatch):
     assert [s["step"] for s in t["steps"]] == ["agent", "embed", "search_documents", "agent"]
     stored = history.load(main.engine, body["session"])
     assert [m["role"] for m in stored[4:]] == ["user", "assistant", "tool", "assistant"]
+
+
+def test_a_follow_up_can_cite_the_sources_of_the_previous_answer(monkeypatch):
+    site = BOND | {"id": 2, "content": "43-02-03-19. Site construction."}
+    monkeypatch.setattr(retrieval, "hybrid", lambda c, q, v, k: [site, BOND])
+    bedrock = ScriptedAgent([
+        use("search_regulations", query="well bond"),
+        [{"text": "A bond is posted before drilling [2]."}],
+        use("search_regulations", query="bond amount"),  # the follow-up looks something up
+        [{"text": "Fifty thousand dollars [2], set by the commission [4]."}],
+        [{"text": "Yes: wells under two thousand feet [3]."}],  # this one needs no lookup
+    ])  # fmt: skip
+    body = ask(monkeypatch, bedrock, "What bond must a company post before drilling?")
+    assert [c["n"] for c in body["citations"]] == [1, 2] and "text" not in body["citations"][1]
+
+    def follow_up(question: str) -> dict:
+        req = {"question": question, "session_id": body["session"], "agent": True}
+        return client.post("/ask", json=req).json()
+
+    # what it found is numbered after the 2 it carried: one list, numbered from 1 again
+    amount = follow_up("How much is it?")
+    assert amount["answer"] == "Fifty thousand dollars [1], set by the commission [3]."
+    assert [(c["n"], c["snippet"]) for c in amount["citations"]] == [
+        (1, BOND["content"][:300]), (2, site["content"]), (3, BOND["content"][:300])]  # fmt: skip
+
+    shallow = follow_up("Is there an exception for shallow wells?")
+    assert len(bedrock.calls) == 5  # answered in one call: no reminder, no lookup
+    sent = bedrock.calls[-1][-1]["content"]  # what it cited, whole, under the numbers it used
+    passage = f"(NDAC 43-02-03) {BOND['content']}"
+    assert sent[0] == {"text": f"{agent.PREVIOUS}\n\n[1] {passage}\n\n[3] {passage}"}
+    assert sent[1] == {"text": "Is there an exception for shallow wells?"}
+    assert (shallow["answered"], shallow["route"]) == (True, "DOCS")
+    assert shallow["answer"] == "Yes: wells under two thousand feet [1]."
+    assert [(c["n"], c["snippet"]) for c in shallow["citations"]] == [(1, BOND["content"][:300])]
+    with main.engine.connect() as conn:  # the judge sees the passage too
+        assert judge.traced_context(conn, shallow["trace_id"]) == f"[1] {passage}\n\n[3] {passage}"
+    answers = [m for m in history.load(main.engine, body["session"]) if m["role"] == "assistant"
+               and not m.get("tool_calls")]  # fmt: skip
+    assert [bool(m.get("citations")) for m in answers] == [False, False, True]
 
 
 def test_that_operator_is_queried_by_the_name_an_earlier_answer_gave(monkeypatch):
