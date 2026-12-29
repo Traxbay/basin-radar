@@ -139,6 +139,11 @@ Snowflake…); the weeks stay the same.
   - The same PR fixed a follow-up bug in the pipeline: the SQL check now accepts names from
     earlier answers, which fixed Week 3's wrong operator count. The pipeline is up to 9/13
     conversations from 8/13.
+  - 29 Dec, PR #11: the agent now sees earlier turns as questions and answers only, and an answer
+    with no sources behind it is refused. In two runs it met the whole bar (9/13 conversations,
+    no answer without sources, 42/42 answered, 3/3 refused). The decision is now to switch the
+    web page to it. Its remaining gap is follow-ups whose answer is already in its previous reply,
+    which it refuses.
 
 ### Week 5: integration and security
 

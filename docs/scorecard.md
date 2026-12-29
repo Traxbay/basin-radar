@@ -1,4 +1,4 @@
-# Basin Radar scorecard, 28 December 2026
+# Basin Radar scorecard, 29 December 2026
 
 Basin Radar answers questions about North Dakota oil and gas wells and the state's oil and gas
 regulations. This page reports how well it answers them on the live site, from 74 test
@@ -18,30 +18,32 @@ questions. `python -m eval.scorecard` prints the table below from the saved runs
   client. Model cost is about $0.53 per 1,000 answers.
 - **Release checks:** every change is tested on the 36 regulation questions before it can
   deploy. A change that loses even one expected passage is blocked.
-- **A new design was tested.** In it, the model chooses its own lookups. It did better on single
-  questions but worse in conversations, so the site keeps the current design for now. See
+- **A new design is ready.** In it, the model chooses its own lookups. After two rounds of
+  testing, it matches the current design in conversations without its false statements, and it
+  does better on single questions. The decision is to switch the web page to it; see
   [agent-memo.md](agent-memo.md).
 
 ## The numbers
 
-| | local: llama3.1:8b (Ollama), 2026-11-19 | hosted: qwen.qwen3-32b-v1:0 (Bedrock), 2026-12-28 | hosted-agent: qwen.qwen3-32b-v1:0 (Bedrock), 2026-12-28 |
+| | local: llama3.1:8b (Ollama), 2026-11-19 | hosted: qwen.qwen3-32b-v1:0 (Bedrock), 2026-12-28 | hosted-agent: qwen.qwen3-32b-v1:0 (Bedrock), 2026-12-29 |
 |---|---|---|---|
 | Route taken as expected (SQL, DOCS or HYBRID) | 44/45 (98%) | 38/45 (84%) | 42/45 (93%) |
 | Answered, of answerable questions | 39/42 (93%) | 41/42 (98%) | 42/42 (100%) |
-| Refused, of unanswerable questions | 3/3 (100%) | 3/3 (100%) | 2/3 (67%) |
+| Refused, of unanswerable questions | 3/3 (100%) | 3/3 (100%) | 3/3 (100%) |
 | Expected section among the passages shown | 34/36 (94%) | 34/36 (94%) | 35/36 (97%) |
-| Conversations with every turn right | – | 9/13 (69%) | 7/13 (54%) |
-| Conversation turns right | – | 25/29 (86%) | 22/29 (76%) |
+| Conversations with every turn right | – | 9/13 (69%) | 9/13 (69%) |
+| Conversation turns right | – | 25/29 (86%) | 25/29 (86%) |
 | Faithful to its sources, of the answers a model wrote | 39/39 (100%) | – | – |
-| Seconds per answer, median / 95th percentile | – | 3.5 / 5.0 | 3.6 / 4.2 |
-| Model cost per 1,000 answers | $0, runs on your hardware | $0.53 | $0.58 |
+| Seconds per answer, median / 95th percentile | – | 3.5 / 5.0 | 3.5 / 4.3 |
+| Model cost per 1,000 answers | $0, runs on your hardware | $0.53 | $0.61 |
 | Faithfulness judged by | by hand, Phase 4 (README) | not judged yet | not judged yet |
 | Ran against | in-process, Phase 4 run (before chat history) | https://befb6gm88e.execute-api.eu-north-1.amazonaws.com | https://befb6gm88e.execute-api.eu-north-1.amazonaws.com |
 
 The local column is the last full run of the local model, from before the radar supported
-follow-up questions, so it has no conversation numbers. The hosted-agent column is the trial of
-the new design, which visitors don't get. The hosted runs' faithfulness is judged by an automatic
-judge that is built but not yet checked against the hand-labelled answers (see Limits).
+follow-up questions, so it has no conversation numbers. The hosted-agent column is the new
+design, which visitors don't get yet; it shows the second of two runs on 29 December. The hosted
+runs' faithfulness is judged by an automatic judge that is built but not yet checked against the
+hand-labelled answers (see Limits).
 
 The hosted column's 7 route misses all sent a question down the slower path that also queries
 the database, when the regulations alone were expected. The answers were still right, but on
@@ -67,9 +69,9 @@ operator's count. Only the radar's previous answer had named the operator, and t
 on database queries only accepted names from earlier questions. It now accepts names from
 earlier answers too, and the answer is 43.
 
-**Next:** the trial design answered both of the false turns above correctly, but it gave several
-follow-ups no sources. [agent-memo.md](agent-memo.md) has the numbers and what it must pass
-before it replaces the current design.
+**Next:** the new design makes neither false statement. Where it can't back an answer with a
+source it says so, which also means it refuses some follow-ups that the current design answers.
+[agent-memo.md](agent-memo.md) has the numbers and the decision.
 
 ## How this was measured
 

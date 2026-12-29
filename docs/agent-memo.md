@@ -1,11 +1,97 @@
 # Agent or pipeline? Week 4 decision
 
-28 December 2026
+## Update, 29 December 2026: switch to the agent
 
-## Decision
+**Decision: switch the web page to the agent.** After the two changes set in the first round
+(below), the agent met every part of the bar in two runs. When it can't back an answer with a
+source, it now says the radar doesn't have the answer. On the same questions the pipeline makes
+two false statements. The pipeline stays as the fallback, and for API calls that don't ask for
+the agent.
+
+The known gap: a follow-up whose answer is already in the agent's previous reply gets refused.
+For example, "When was it spudded?" is refused right after a reply that showed the spud date.
+That's the next fix.
+
+### What changed
+
+1. **Earlier turns:** the agent now sees them as questions and answers only, not the earlier
+   tool calls written out as text.
+2. **Lookups:** if its first reply calls no tool, it's asked again with a reminder to look the
+   answer up. An answer with nothing it found behind it is refused. Bedrock's setting that
+   forces a tool call isn't documented for Qwen3, so this uses a reminder.
+
+### Results
+
+| | Pipeline | Agent, first round | Agent, second round (2 runs) |
+|---|---|---|---|
+| Answered, of 42 answerable single questions | 41 | 42 | 42, 42 |
+| Refused, of 3 unanswerable | 3 | 2 | 3, 3 |
+| Expected passage among those shown, of 36 | 34 | 35 | 35, 35 |
+| Conversations with every turn right, of 13 | 9 | 7 | 9, 9 |
+| Turns right, of 29 | 25 | 22 | 24, 25 |
+| Answers shown with no sources, of 74 | 0 | 8 | 0, 0 |
+| Seconds per answer, median / 95th percentile | 3.5 / 5.0 | 3.6 / 4.2 | 3.6 / 4.6, 3.5 / 4.3 |
+| Model cost per 1,000 answers | $0.53 | $0.58 | $0.61, $0.61 |
+
+The bar was:
+
+- at least 9 of 13 conversations right, with no answer missing its sources;
+- 42/42 answered, 3/3 refused and 35/36 passages shown on single questions;
+- a 95th percentile under 6 s and a cost under $1 per 1,000 answers.
+
+Both runs meet all of it. `eval/results/hosted-agent.json` holds the second run.
+
+### What the changes fixed
+
+- **Answers with no sources went from 8 to 0.** In two conversations the agent now looks the
+  answer up and cites it: "Who operates it?" and "How many of those are active?". In the first
+  round, the second of those came back as the text of a tool call.
+- **The Texas question is now refused properly,** so the page shows it as "not found".
+
+### What they cost
+
+- **Follow-ups whose answer is already on screen get refused.** In 4 conversations (5 turns in
+  the first run, 4 in the second), the agent didn't look anything up even after the reminder,
+  and the new rule refused its answer. In each one, its previous reply already held the answer:
+  - "When was it spudded?" and "What is its total depth?" came after a reply showing the well's
+    record.
+  - "When does that period start?" came after "the clock starts at first production".
+  - "Is there an exception for shallow wells?" came after a reply that named the exception for
+    wells under 2,000 feet.
+  - "Does it apply to recompleted wells too?" came after "completion or recompletion".
+- **The pipeline answered all five,** but two of those answers cited a passage that doesn't
+  support them, and one quoted the wrong rule.
+- **Cost:** $0.61 per 1,000 answers, 17% more than the pipeline. Each refused follow-up adds a
+  second model call.
+
+### Why switch anyway
+
+Both versions now get 4 of 13 conversations wrong. The agent's wrong turns are all refusals. The
+pipeline's include two false statements presented as fact: a forecast made from last year's
+production, and the wrong rule for shallow-well bonds. People use the radar for rules and
+numbers, so "the radar doesn't have this" is the safer way to fail. The agent also does better
+on single questions and avoids the pipeline's slow detours.
+
+### Switching, and next
+
+- **Switch:** the web page sends the agent flag. API calls without it keep the pipeline, and the
+  eval keeps running both.
+- **Next fix:** give the agent the sources behind its previous reply. Then it can cite them when
+  a follow-up's answer is already there, instead of refusing or looking it up again. It's done
+  when those 5 follow-ups are answered with sources and nothing else gets worse.
+
+### Limits
+
+The first round's limits still apply. The checks don't read the answers that pass, the
+faithfulness judge hasn't been run yet, and one person wrote the questions. The agent now has two
+runs; the pipeline still has one.
+
+## 28 December 2026: first round
+
+### Decision
 
 Keep the pipeline for visitors. The agent stays behind its request flag until it passes the bar
-at the end of this memo.
+at the end of this section.
 
 The agent did better on single questions, at the same speed and about the same cost. In
 conversations it often answered without looking anything up: 8 of its 74 answers came with no
@@ -13,7 +99,7 @@ sources, against none for the pipeline. Every fact the radar states is meant to 
 source, so those answers can't ship. The cause is specific and looks fixable, so the agent gets
 another round.
 
-## What was compared
+### What was compared
 
 Both ran on the live site on 28 December, back to back, with the same model (Qwen3 32B on
 Bedrock) and the same 74 test questions: 45 single questions and 13 conversations with 29 turns.
@@ -28,7 +114,7 @@ Both give the same fixed answers for the flaring time limit and named wells, and
 same checks on the SQL the model writes. Both also include this week's fix for follow-ups that
 refer to a name from an earlier answer, which took the pipeline from 8 to 9 conversations right.
 
-## Results
+### Results
 
 | | Pipeline | Agent |
 |---|---|---|
@@ -48,7 +134,7 @@ refer to a name from an earlier answer, which took the pipeline from 8 to 9 conv
 The runs are saved in `eval/results/hosted.json` and `eval/results/hosted-agent.json`, and
 `python -m eval.scorecard` prints them side by side.
 
-## Why the agent can't ship yet
+### Why the agent can't ship yet
 
 - **It answers follow-ups from memory.** In 6 follow-up turns the agent looked nothing up and
   answered from what earlier turns had found. The facts were right, but each answer cites a
@@ -60,7 +146,7 @@ The runs are saved in `eval/results/hosted.json` and `eval/results/hosted-agent.
   looking them up, and once copied the text instead of calling the tool. The pipeline stores
   history this way, which is fine while the pipeline chooses the tools itself.
 
-## Where the agent did better
+### Where the agent did better
 
 - **Single questions.** It answered "Tell me about Order 24665", which the pipeline refuses. For
   "What is form 4 used for?" it showed the expected passage, which the pipeline missed.
@@ -84,7 +170,7 @@ It also lost ground in two places:
 - It declined a question about Texas's flaring rules in its own words, so the page shows that
   reply as an answer, not as "not found".
 
-## Speed and cost
+### Speed and cost
 
 - **Speed:** the medians are the same. The 63 answers where the agent used tools have the same
   3.6 s median and 4.2 s 95th percentile as all of its answers.
@@ -95,12 +181,12 @@ It also lost ground in two places:
 - **Call limit:** the agent never reached its 4-call limit. Its slowest answer took 5.2 s, well
   inside the site's 29 s limit.
 
-## Tool use on Bedrock
+### Tool use on Bedrock
 
 This settles the plan's open question: Qwen3 32B takes native tool calls through Bedrock's
 Converse API, the API the site already uses. No model change is needed.
 
-## Next, and the bar for shipping
+### Next, and the bar for shipping
 
 Two changes to the agent, then both evals again:
 
@@ -118,7 +204,7 @@ Ship the agent to visitors when, on the same 74 questions, it meets all three of
 If it can't meet them, keep the pipeline and fix its two false statements directly: fill in
 follow-up searches from the conversation, and refuse forecasts.
 
-## Limits
+### Limits
 
 - **One run of each.** A difference of one or two questions could flip on a re-run. Six
   follow-ups failing the same way is a pattern, not noise.
