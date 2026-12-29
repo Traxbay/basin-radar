@@ -144,6 +144,9 @@ Snowflake…); the weeks stay the same.
     no answer without sources, 42/42 answered, 3/3 refused). The decision is now to switch the
     web page to it. Its remaining gap is follow-ups whose answer is already in its previous reply,
     which it refuses.
+  - 29 Dec: the web page switched to the agent. It asks for the agent when `/health` reports
+    `"agent": true` (on Bedrock), and the deploy's smoke test now checks the agent as well as
+    the pipeline.
 
 ### Week 5: integration and security
 

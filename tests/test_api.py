@@ -10,7 +10,7 @@ client = TestClient(app)
 
 def test_health():
     assert client.get("/health").status_code == 200
-    assert client.get("/readyz").json() == {"status": "ok"}
+    assert client.get("/readyz").json() == {"status": "ok", "agent": False}  # no Bedrock here
 
 
 def test_readyz_fails_while_a_migration_is_pending(monkeypatch):

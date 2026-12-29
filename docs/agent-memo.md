@@ -75,7 +75,8 @@ on single questions and avoids the pipeline's slow detours.
 ### Switching, and next
 
 - **Switch:** the web page sends the agent flag. API calls without it keep the pipeline, and the
-  eval keeps running both.
+  eval keeps running both. Done on 29 December: the page asks for the agent when `/health`
+  reports it available.
 - **Next fix:** give the agent the sources behind its previous reply. Then it can cite them when
   a follow-up's answer is already there, instead of refusing or looking it up again. It's done
   when those 5 follow-ups are answered with sources and nothing else gets worse.

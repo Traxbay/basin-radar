@@ -97,15 +97,19 @@ jobs:
       - run: aws lambda wait function-updated-v2 --function-name basin-radar-api
       - name: smoke test
         run: |
-          # 503 if the database is unreachable or missing a migration (docs/postmortem-2026-12-19.md)
-          curl -fsS "$URL/readyz"
-          # two questions in one conversation: the chat-history path the web page uses
+          # 503 if the database is unreachable or missing a migration (docs/postmortem-2026-12-19.md);
+          # "agent": true tells the web page to ask the agent (api/agent.py)
+          curl -fsS "$URL/readyz" | tee /dev/stderr | grep -q '"agent":true'
+          # two questions in one conversation: the chat-history path, for the agent the web page
+          # uses ($2 = true) and the pipeline that API calls get by default
           ask() {
             curl -fsS -X POST "$URL/ask" -H 'content-type: application/json' \
-              -d "{\"question\":\"$1\",\"session_id\":\"ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"}"
+              -d "{\"question\":\"$1\",\"session_id\":\"ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$2\",\"agent\":$2}"
           }
-          ask "How many wells are in the database?" | grep -q '"answered":true'
-          r=$(ask "How many of them are in McKenzie County?")
-          echo "$r" | grep -q '"answered":true'
-          # and traced: the id comes back only once its trace is saved (ingest/trace.py)
-          echo "$r" | grep -q '"trace_id":"[0-9a-f]'
+          for agent in true false; do
+            ask "How many wells are in the database?" $agent | grep -q '"answered":true'
+            r=$(ask "How many of them are in McKenzie County?" $agent)
+            echo "$r" | grep -q '"answered":true'
+            # and traced: the id comes back only once its trace is saved (ingest/trace.py)
+            echo "$r" | grep -q '"trace_id":"[0-9a-f]'
+          done
