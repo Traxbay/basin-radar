@@ -147,6 +147,10 @@ Snowflake…); the weeks stay the same.
   - 29 Dec: the web page switched to the agent. It asks for the agent when `/health` reports
     `"agent": true` (on Bedrock), and the deploy's smoke test now checks the agent as well as
     the pipeline.
+  - 29 Dec, PR #14: each follow-up now comes with the sources the previous answer cites, and the
+    agent may cite them without a lookup. In one live run every turn of all 13 conversations was
+    right (from 9/13), single questions held, and cost was $0.60 per 1,000 answers. Week 4 is
+    done; the judge's numbers are still to come.
 
 ### Week 5: integration and security
 
