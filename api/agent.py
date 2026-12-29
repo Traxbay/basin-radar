@@ -1,17 +1,26 @@
-"""Week 4 trial: the model chooses the tools, instead of the fixed pipeline in api/main.py.
+"""The agent: the model chooses the tools, instead of the fixed pipeline in api/main.py.
 
-/ask runs this when a request sets "agent": true (the page never does), so the two can be
-measured side by side on the live site with the same eval. Qwen3 on Bedrock gets three tools
-through the Converse API's tool use: query_database (today's SQL step, with its guards),
-search_regulations (hybrid search) and lookup_well. The fixed answers (the flaring time limit,
-named wells) still come first, and the read-only role and the invented-filter check stay inside
-query_database.
+/ask runs this when a request sets "agent": true, as the web page does since 29 December
+(docs/agent-memo.md); the eval measures both side by side on the live site. Qwen3 on Bedrock
+gets three tools through the Converse API's tool use: query_database (today's SQL step, with its
+guards), search_regulations (hybrid search) and lookup_well. The fixed answers (the flaring time
+limit, named wells) still come first, and the read-only role and the invented-filter check stay
+inside query_database.
 """
 
 import time
 
 from api import history, main
-from api.main import ANSWER_RULES, API_NUMBER, NOT_FOUND, REFUSAL, AskResponse, Citation
+from api.main import (
+    ANSWER_RULES,
+    API_NUMBER,
+    CITED,
+    NOT_FOUND,
+    REFUSAL,
+    AskResponse,
+    Citation,
+    cited,
+)
 from api.router import SYSTEM_PROMPT, bedrock_messages, format_table, jsonable, query_database
 from ingest import ai, trace
 
@@ -20,18 +29,20 @@ LOOK_IT_UP = (
     "Look this up with the tools before you answer, even if an earlier turn already said it, and "
     f"answer only from what they return. If no tool could have it, reply with exactly {REFUSAL}."
 )
+PREVIOUS = "The sources your previous answer cites, under the numbers it cites them by:"
 
 SYSTEM = f"""{SYSTEM_PROMPT}
 
-Look up every fact with the tools, even one an earlier turn mentioned, and answer from what they
-return. Write each tool input so it stands on its own: replace "that operator", "it" or "there"
-with the name, section number, county or year the conversation gave it. Use query_database for
-numbers and facts about wells, operators, permits and production, search_regulations for rules,
-requirements, deadlines and definitions, lookup_well for one well named in the question, and
-both kinds when a question needs both. The data is historical: it cannot forecast. Make at most
-{MAX_CALLS - 1} rounds of tool calls, then answer.
+Answer only from numbered sources: what the tools return and, with a follow-up question, the
+sources your previous answer cites. Look up with the tools every fact those don't state, even
+one an earlier turn mentioned. Write each tool input so it stands on its own: replace "that
+operator", "it" or "there" with the name, section number, county or year the conversation gave
+it. Use query_database for numbers and facts about wells, operators, permits and production,
+search_regulations for rules, requirements, deadlines and definitions, lookup_well for one well
+named in the question, and both kinds when a question needs both. The data is historical: it
+cannot forecast. Make at most {MAX_CALLS - 1} rounds of tool calls, then answer.
 
-The tool results are the numbered context. {ANSWER_RULES}"""
+The numbered sources are the numbered context. {ANSWER_RULES}"""
 
 
 def tool(name: str, description: str, field: str, about: str) -> dict:
@@ -67,13 +78,21 @@ def answer(question: str, k: int, messages: list[dict]) -> AskResponse:
     # text instead of making it (the Week 4 eval, docs/agent-memo.md).
     said = [m for m in messages if m["role"] != "tool" and not m.get("tool_calls")]
     convo = bedrock_messages(said)  # this question last
-    citations: list[Citation] = []
+    # What the previous answer cites, saved with it (api/main.py ask), whole: without it, a
+    # follow-up whose answer that reply already gave was refused (docs/agent-memo.md).
+    previous = next((m for m in reversed(said) if m["role"] == "assistant"), {})
+    citations = [Citation(**c) for c in previous.get("citations") or []]
+    carried = {c.n for c in citations}
+    if citations:
+        shown = "\n\n".join(source_text(c) for c in citations)
+        convo[-1]["content"].insert(0, {"text": f"{PREVIOUS}\n\n{shown}"})
     used: set[str] = set()
     for calls_made in range(1, MAX_CALLS + 1):
         reply = converse(convo)
         calls = [b["toolUse"] for b in reply if "toolUse" in b]
-        if not calls and calls_made == 1:
-            # An answer it didn't look up has no sources: ask again, with a reminder.
+        if not calls and calls_made == 1 and not cited(text_of(reply)) & carried:
+            # An answer it neither looked up nor based on the previous answer's sources has no
+            # sources: ask again, with a reminder.
             # ponytail: Converse's toolChoice "any" saves this call on models that support it
             last = convo[-1]  # this question; replaced, so the trace keeps what was first sent
             convo[-1] = {**last, "content": [*last["content"], {"text": LOOK_IT_UP}]}
@@ -84,7 +103,8 @@ def answer(question: str, k: int, messages: list[dict]) -> AskResponse:
         if calls_made == MAX_CALLS:  # no model call left to read what the tools would return
             return AskResponse(
                 answer=f"The radar couldn't finish this question within {MAX_CALLS} model calls.",
-                answered=False, route=route_of(used), citations=citations,
+                answered=False, route=route_of(used),
+                citations=[c for c in citations if c.n not in carried],
             )  # fmt: skip
         results = []
         for call in calls:
@@ -93,12 +113,34 @@ def answer(question: str, k: int, messages: list[dict]) -> AskResponse:
             results.append({"toolResult": {"toolUseId": call["toolUseId"],
                                            "content": [{"text": found}]}})  # fmt: skip
         convo.append({"role": "user", "content": results})
-    text = "".join(b["text"] for b in reply if "text" in b).strip()
+    text = main.tidy_citations(text_of(reply))
+    # a source of the previous answer stays only if this one cites it; what the tools found stays
+    citations = [c for c in citations if c.n not in carried or c.n in cited(text)]
     if not text or REFUSAL in text or not citations:  # nothing it found backs an answer
         return AskResponse(answer=NOT_FOUND, answered=False, route=route_of(used), citations=[])
+    text, citations = renumber(text, citations)
     return AskResponse(
-        answer=main.tidy_citations(text), answered=True, route=route_of(used), citations=citations
+        answer=text, answered=True, route=route_of(used, citations), citations=citations
     )
+
+
+def text_of(reply: list[dict]) -> str:
+    return "".join(b["text"] for b in reply if "text" in b).strip()
+
+
+def source_text(c: Citation) -> str:
+    """A saved source, as the tools showed it to the model."""
+    if c.kind == "document":
+        return f"[{c.n}] ({c.title}) {c.text or c.snippet}"
+    table = format_table(c.columns or [], c.rows or [])
+    return f"[{c.n}] {c.title}, from this query:\n{c.snippet}\n{table}"
+
+
+def renumber(text: str, citations: list[Citation]) -> tuple[str, list[Citation]]:
+    """Number the sources 1, 2, ... in order, and the answer's citations to match."""
+    new = {c.n: i for i, c in enumerate(citations, 1)}
+    text = CITED.sub(lambda m: f"[{new.get(int(m[1]), m[1])}]", text)
+    return text, [c.model_copy(update={"n": new[c.n]}) for c in citations]
 
 
 def converse(convo: list[dict]) -> list[dict]:
@@ -130,7 +172,7 @@ def converse(convo: list[dict]) -> list[dict]:
 def run_tool(name: str, args: dict, k: int, messages: list[dict], cites: list[Citation]) -> str:
     """Run one tool call and return what the model sees. What it found is numbered on from the
     citations so far, and recorded in the conversation as the pipeline records its tools."""
-    n = len(cites) + 1
+    n = max((c.n for c in cites), default=0) + 1  # the previous answer's may leave gaps
     if name == "search_regulations":
         query = str(args.get("query", ""))
         rows = main.search_documents(query, k)
@@ -140,7 +182,8 @@ def run_tool(name: str, args: dict, k: int, messages: list[dict], cites: list[Ci
             cites.append(
                 Citation(n=n + i, kind="document", document_id=r["document_id"],
                          title=r["title"], source_url=r["source_url"],
-                         score=round(r["score"], 3), snippet=r["content"][:300])
+                         score=round(r["score"], 3), snippet=r["content"][:300],
+                         text=r["content"])
             )  # fmt: skip
         found = [f"[{n + i}] ({r['title']}) {r['content']}" for i, r in enumerate(rows)]
         return "\n\n".join(found) or "No passages found."
@@ -177,8 +220,10 @@ def run_tool(name: str, args: dict, k: int, messages: list[dict], cites: list[Ci
     return f"There is no tool named {name!r}."
 
 
-def route_of(used: set[str]) -> str:
-    """The pipeline's route names for the tools the agent chose."""
-    data = bool(used & {"query_database", "lookup_well"})
-    docs = "search_regulations" in used
+def route_of(used: set[str], citations: list[Citation] = ()) -> str:
+    """The pipeline's route names for what the agent consulted: the tools it chose, and the
+    previous answer's sources it cites."""
+    kinds = {c.kind for c in citations}
+    data = bool(used & {"query_database", "lookup_well"}) or "database" in kinds
+    docs = "search_regulations" in used or "document" in kinds
     return "HYBRID" if data and docs else "SQL" if data else "DOCS" if docs else "NONE"

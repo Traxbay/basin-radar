@@ -33,7 +33,9 @@ def test_ask_with_a_session_sends_earlier_turns_and_saves_tool_calls(monkeypatch
     assert calls[1][1][1]["tool_calls"][0]["function"]["arguments"] == {"sql": "SELECT 2 AS n"}
 
     saved = history.load(main.engine, session)
-    assert len(saved) == 8 and saved[-1] == {"role": "assistant", "content": body["answer"]}
+    first, last = saved[3], saved[-1]  # the answers: only the newest keeps the sources it cites
+    assert len(saved) == 8 and last["content"] == body["answer"] and "citations" not in first
+    assert [(c["n"], c["snippet"]) for c in last["citations"]] == [(1, "SELECT 2 AS n")]
     assert not any(router.SYSTEM_PROMPT in str(m) for m in saved)
 
     # no session: nothing stored, nothing earlier sent

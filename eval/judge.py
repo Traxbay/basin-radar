@@ -24,6 +24,7 @@ from pathlib import Path
 
 from sqlalchemy import text
 
+from api.agent import PREVIOUS
 from api.main import format_table
 from api.router import LLM_MODEL, generate
 from ingest import ai
@@ -105,15 +106,21 @@ def labelled_context(citations: list[dict], conn) -> str:
 
 def traced_context(conn, trace_id: str) -> str | None:
     """What the model that wrote a traced answer saw: the context in its "answer" prompt, or
-    for the agent (api/agent.py), the tool results its last call was sent."""
+    for the agent (api/agent.py), the previous answer's sources and the tool results its last
+    call was sent."""
     steps = conn.execute(text("SELECT steps FROM traces WHERE id = :id"), {"id": trace_id})
     steps = [s for s in (steps.scalar() or []) if s["kind"] == "model"]
     if asked := [s for s in steps if s["step"] == "answer"]:
         prompt = asked[-1]["input"][-1]["content"]
         return prompt.split("CONTEXT:\n", 1)[1].split("\n\nQUESTION:", 1)[0]
     if agent := [s for s in steps if s["step"] == "agent"]:
-        found = [b["toolResult"]["content"][0]["text"] for m in agent[-1]["input"][1:]
-                 for b in m["content"] if "toolResult" in b]  # fmt: skip
+        blocks = [b for m in agent[-1]["input"][1:] for b in m["content"]]
+        found = [
+            b["text"].removeprefix(f"{PREVIOUS}\n\n")
+            for b in blocks
+            if b.get("text", "").startswith(PREVIOUS)
+        ]  # the previous answer's sources
+        found += [b["toolResult"]["content"][0]["text"] for b in blocks if "toolResult" in b]
         return "\n\n".join(found) or None
     return None  # an answer no model wrote, or a trace that has expired
 
