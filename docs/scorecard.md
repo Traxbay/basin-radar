@@ -9,60 +9,67 @@ questions. `python -m eval.scorecard` prints the table below from the saved runs
 - **Single questions work well.** The radar answered 41 of the 42 questions its data can answer
   and refused all 3 it can't. For 34 of the 36 regulation questions, the passage that answers
   the question was among the passages shown with the answer.
-- **Follow-up questions don't work reliably yet.** 8 of 13 conversations were right on every
-  turn. One follow-up got a wrong number, stated as fact. Until this is fixed, ask each question
-  in full ("How many wells does Williston Basin Exploration have?", not "How many does it
-  have?").
-- **Speed and cost:** half the answers took under 3.6 s and 95% under 5.5 s, timed from the
-  client. Model cost is about $0.54 per 1,000 answers.
+- **Follow-up questions are better, but not yet reliable.** 9 of 13 conversations were right on
+  every turn, up from 8 in an earlier run today: a follow-up about "that operator" now gets the
+  right count. Two follow-ups still got a false answer, stated as fact. Until this is fixed, ask
+  each question in full ("How many wells does Williston Basin Exploration have?", not "How many
+  does it have?").
+- **Speed and cost:** half the answers took under 3.5 s and 95% under 5.0 s, timed from the
+  client. Model cost is about $0.53 per 1,000 answers.
 - **Release checks:** every change is tested on the 36 regulation questions before it can
   deploy. A change that loses even one expected passage is blocked.
+- **A new design was tested.** In it, the model chooses its own lookups. It did better on single
+  questions but worse in conversations, so the site keeps the current design for now. See
+  [agent-memo.md](agent-memo.md).
 
 ## The numbers
 
-| | local: llama3.1:8b (Ollama), 2026-11-19 | hosted: qwen.qwen3-32b-v1:0 (Bedrock), 2026-12-28 |
-|---|---|---|
-| Route taken as expected (SQL, DOCS or HYBRID) | 44/45 (98%) | 39/45 (87%) |
-| Answered, of answerable questions | 39/42 (93%) | 41/42 (98%) |
-| Refused, of unanswerable questions | 3/3 (100%) | 3/3 (100%) |
-| Expected section among the passages shown | 34/36 (94%) | 34/36 (94%) |
-| Conversations with every turn right | – | 8/13 (62%) |
-| Conversation turns right | – | 24/29 (83%) |
-| Faithful to its sources, of the answers a model wrote | 39/39 (100%) | – |
-| Seconds per answer, median / 95th percentile | – | 3.6 / 5.5 |
-| Model cost per 1,000 answers | $0, runs on your hardware | $0.54, from /stats (last 30 days of traffic) |
-| Faithfulness judged by | by hand, Phase 4 (README) | not judged yet |
-| Ran against | in-process, Phase 4 run (before chat history) | https://befb6gm88e.execute-api.eu-north-1.amazonaws.com |
+| | local: llama3.1:8b (Ollama), 2026-11-19 | hosted: qwen.qwen3-32b-v1:0 (Bedrock), 2026-12-28 | hosted-agent: qwen.qwen3-32b-v1:0 (Bedrock), 2026-12-28 |
+|---|---|---|---|
+| Route taken as expected (SQL, DOCS or HYBRID) | 44/45 (98%) | 38/45 (84%) | 42/45 (93%) |
+| Answered, of answerable questions | 39/42 (93%) | 41/42 (98%) | 42/42 (100%) |
+| Refused, of unanswerable questions | 3/3 (100%) | 3/3 (100%) | 2/3 (67%) |
+| Expected section among the passages shown | 34/36 (94%) | 34/36 (94%) | 35/36 (97%) |
+| Conversations with every turn right | – | 9/13 (69%) | 7/13 (54%) |
+| Conversation turns right | – | 25/29 (86%) | 22/29 (76%) |
+| Faithful to its sources, of the answers a model wrote | 39/39 (100%) | – | – |
+| Seconds per answer, median / 95th percentile | – | 3.5 / 5.0 | 3.6 / 4.2 |
+| Model cost per 1,000 answers | $0, runs on your hardware | $0.53 | $0.58 |
+| Faithfulness judged by | by hand, Phase 4 (README) | not judged yet | not judged yet |
+| Ran against | in-process, Phase 4 run (before chat history) | https://befb6gm88e.execute-api.eu-north-1.amazonaws.com | https://befb6gm88e.execute-api.eu-north-1.amazonaws.com |
 
 The local column is the last full run of the local model, from before the radar supported
-follow-up questions, so it has no conversation numbers. The hosted model's faithfulness is
-judged by an automatic judge that is built but not yet checked against the hand-labelled answers
-(see Limits).
+follow-up questions, so it has no conversation numbers. The hosted-agent column is the trial of
+the new design, which visitors don't get. The hosted runs' faithfulness is judged by an automatic
+judge that is built but not yet checked against the hand-labelled answers (see Limits).
 
-The 6 route misses all sent a regulation question down the slower path that also queries the
-database. The answers were still right, but on that path the median answer takes 1.5 s longer
-and costs about two-thirds more.
+The hosted column's 7 route misses all sent a question down the slower path that also queries
+the database, when the regulations alone were expected. The answers were still right, but on
+that path the median answer takes 1.5 s longer and costs about two-thirds more.
 
 ## What goes wrong in follow-ups
 
-All 5 wrong turns were follow-ups. They fall into three kinds:
+All 4 wrong turns were follow-ups. They fall into two kinds:
 
 1. **The follow-up searches the regulations with only its own words.** After a question about
    well bonds, "Is there an exception for shallow wells?" found the rule on reserve pits for
    shallow wells and answered from it. The bond rule's exception, for wells under two thousand
    feet, was in the radar's previous answer. In two more conversations the answer was right but
    cited a passage that doesn't support it, because the search missed the passage that does.
-2. **The follow-up loses who "that operator" is.** After "Which operator has the most wells in
-   Dunn County?" (Williston Basin Exploration), "How many wells does that operator have in
-   total?" got 62. The database query counted a different operator's wells, and the answer
-   attributed them to Williston Basin, which has 43. This is the most serious failure: a wrong
-   number, presented as fact.
-3. **A forecast answered from history.** "What will its gas production be next year?" got
-   McKenzie County's 2025 production, worded as next year's. The radar has no forecasts and
-   should say so.
+2. **A forecast answered from history.** "What will its gas production be next year?" got
+   McKenzie County's 2025 production, presented as "projected" for next year. The radar has no
+   forecasts and should say so. This is now the most serious failure: a wrong number, presented
+   as fact.
 
-**Next:** the next release lets the model write its own search and database queries with the
-whole conversation in view. These 13 conversations are the test it has to pass.
+**Fixed since the earlier run:** after "Which operator has the most wells in Dunn County?"
+(Williston Basin Exploration), "How many wells does that operator have in total?" got 62, another
+operator's count. Only the radar's previous answer had named the operator, and the radar's check
+on database queries only accepted names from earlier questions. It now accepts names from
+earlier answers too, and the answer is 43.
+
+**Next:** the trial design answered both of the false turns above correctly, but it gave several
+follow-ups no sources. [agent-memo.md](agent-memo.md) has the numbers and what it must pass
+before it replaces the current design.
 
 ## How this was measured
 
@@ -77,6 +84,8 @@ whole conversation in view. These 13 conversations are the test it has to pass.
   generated one.
 - Every answer is traced, so each one can be reviewed step by step from the trace id saved with
   it in `eval/results/hosted.json`.
+- Each answer comes back with its estimated model cost, from its tokens at AWS's list prices.
+  The cost row is the average of those.
 
 ## Limits
 
@@ -90,5 +99,5 @@ whole conversation in view. These 13 conversations are the test it has to pass.
 - The release check runs the local search models, not the live site's Titan embeddings. It
   catches changes to the search code and to how documents are read and split, not a change of
   embedding model.
-- Cost and latency come from 128 answers over 30 days, almost all of them test traffic. A 95th
-  percentile from that few answers is rough.
+- Speed and cost come from these 74 answers, all of them test questions. A 95th percentile from
+  74 answers is rough.
