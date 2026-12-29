@@ -6,22 +6,24 @@ questions. `python -m eval.scorecard` prints the table below from the saved runs
 
 ## Summary
 
-- **Single questions work well.** The radar answered 41 of the 42 questions its data can answer
-  and refused all 3 it can't. For 34 of the 36 regulation questions, the passage that answers
-  the question was among the passages shown with the answer.
-- **Follow-up questions are better, but not yet reliable.** 9 of 13 conversations were right on
-  every turn, up from 8 in an earlier run today: a follow-up about "that operator" now gets the
-  right count. Two follow-ups still got a false answer, stated as fact. Until this is fixed, ask
-  each question in full ("How many wells does Williston Basin Exploration have?", not "How many
-  does it have?").
-- **Speed and cost:** half the answers took under 3.5 s and 95% under 5.0 s, timed from the
-  client. Model cost is about $0.53 per 1,000 answers.
+These are the numbers for the web page, which switched to a new design on 29 December. In it,
+the model chooses its own lookups (the hosted-agent column below).
+
+- **Single questions work well.** The radar answered all 42 questions its data can answer and
+  refused all 3 it can't. For 35 of the 36 regulation questions, the passage that answers the
+  question was among the passages shown with the answer.
+- **Follow-up questions are safe, but not yet complete.** 9 of 13 conversations were right on
+  every turn. No follow-up got a false answer, and every answer showed its sources. But a
+  follow-up whose answer was already in the radar's previous reply is often refused: "When was
+  it spudded?" right after a reply that showed the spud date. Until this is fixed, ask each
+  question in full ("When was Halvorson 5-20H spudded?", not "When was it spudded?").
+- **Speed and cost:** half the answers took under 3.5 s and 95% under 4.3 s, timed from the
+  client. Model cost is about $0.61 per 1,000 answers.
 - **Release checks:** every change is tested on the 36 regulation questions before it can
   deploy. A change that loses even one expected passage is blocked.
-- **A new design is ready.** In it, the model chooses its own lookups. After two rounds of
-  testing, it matches the current design in conversations without its false statements, and it
-  does better on single questions. The decision is to switch the web page to it; see
-  [agent-memo.md](agent-memo.md).
+- **The earlier design is still there for API calls** that don't ask for the new one (the hosted
+  column). It answers more follow-ups, but it got two of them wrong and stated them as fact. Why
+  the web page switched: [agent-memo.md](agent-memo.md).
 
 ## The numbers
 
@@ -40,8 +42,8 @@ questions. `python -m eval.scorecard` prints the table below from the saved runs
 | Ran against | in-process, Phase 4 run (before chat history) | https://befb6gm88e.execute-api.eu-north-1.amazonaws.com | https://befb6gm88e.execute-api.eu-north-1.amazonaws.com |
 
 The local column is the last full run of the local model, from before the radar supported
-follow-up questions, so it has no conversation numbers. The hosted-agent column is the new
-design, which visitors don't get yet; it shows the second of two runs on 29 December. The hosted
+follow-up questions, so it has no conversation numbers. The hosted-agent column is what the
+web page uses since 29 December, from the second of two runs that day. The hosted
 runs' faithfulness is judged by an automatic judge that is built but not yet checked against the
 hand-labelled answers (see Limits).
 
@@ -50,6 +52,24 @@ the database, when the regulations alone were expected. The answers were still r
 that path the median answer takes 1.5 s longer and costs about two-thirds more.
 
 ## What goes wrong in follow-ups
+
+### On the web page
+
+All 4 wrong turns in the second run were follow-ups that the radar refused, although its
+previous reply already held the answer:
+
+- "When was it spudded?" came after a reply showing the well's record, spud date included.
+- "When does that period start?" came after a reply saying the flaring period starts at first
+  production.
+- "Is there an exception for shallow wells?" came after a reply naming the exception for wells
+  under 2,000 feet.
+- "Does it apply to recompleted wells too?" came after a reply quoting "completion or
+  recompletion".
+
+The radar doesn't look these up again, and it won't answer without a source, so it refuses. The
+next release gives it the sources of its previous reply, so it can cite them.
+
+### In the earlier design, which API calls get
 
 All 4 wrong turns were follow-ups. They fall into two kinds:
 
@@ -69,10 +89,6 @@ operator's count. Only the radar's previous answer had named the operator, and t
 on database queries only accepted names from earlier questions. It now accepts names from
 earlier answers too, and the answer is 43.
 
-**Next:** the new design makes neither false statement. Where it can't back an answer with a
-source it says so, which also means it refuses some follow-ups that the current design answers.
-[agent-memo.md](agent-memo.md) has the numbers and the decision.
-
 ## How this was measured
 
 - 45 single questions, each asked in a new conversation. 36 are about regulations, each with
@@ -85,7 +101,7 @@ source it says so, which also means it refuses some follow-ups that the current 
 - Two turns about how long a well may flare got the radar's fixed, reviewed answer, not a
   generated one.
 - Every answer is traced, so each one can be reviewed step by step from the trace id saved with
-  it in `eval/results/hosted.json`.
+  it in `eval/results/`.
 - Each answer comes back with its estimated model cost, from its tokens at AWS's list prices.
   The cost row is the average of those.
 

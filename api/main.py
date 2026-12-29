@@ -61,7 +61,7 @@ class AskRequest(BaseModel):
     k: int = Field(5, ge=1, le=20)  # bounded: every chunk goes into the LLM prompt
     # the client's conversation id; earlier turns of it go to the model. None = one-off question
     session_id: str | None = Field(None, min_length=8, max_length=64, pattern=r"^[\w-]+$")
-    # Week 4 trial: the model picks the tools (api/agent.py). The page never sets it.
+    # the model picks the tools (api/agent.py); the web page asks for it when /health says so
     agent: bool = False
 
 
@@ -389,7 +389,7 @@ def health():
         raise HTTPException(503, "database unavailable") from None
     if missing:
         raise HTTPException(503, f"database schema is behind: {', '.join(missing)} not applied")
-    return {"status": "ok"}
+    return {"status": "ok", "agent": ai.PROVIDER == "bedrock"}  # the agent needs Bedrock
 
 
 @app.get("/metrics")

@@ -43,6 +43,6 @@ def invoke(event: dict) -> dict:
 
 def test_handler_serves_health_and_validation_errors():
     ok = invoke(http_api_event("GET", "/health"))
-    assert ok["statusCode"] == 200 and json.loads(ok["body"]) == {"status": "ok"}
+    assert ok["statusCode"] == 200 and json.loads(ok["body"])["status"] == "ok"
     bad = invoke(http_api_event("POST", "/ask", {"question": "   "}))
     assert bad["statusCode"] == 400

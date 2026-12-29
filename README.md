@@ -109,20 +109,23 @@ in [docs/plan.md](docs/plan.md).
 
 ## How a question is answered
 
-`/ask` routes each question: **SQL** (counts, totals, rankings from wells, permits and
+By default `/ask` routes each question: **SQL** (counts, totals, rankings from wells, permits and
 production), **DOCS** (regulation text) or **HYBRID** (both). Model-written SQL runs as a
 SELECT-only role in read-only transactions with a 5 s timeout, and is shown as the answer's
 source. Exact well lookups (API number or a name like "Aamodt 3-31H") and the flaring time limit
 are answered deterministically, without the model choosing.
 
-**Agent trial (Week 4).** A request with `"agent": true` is answered by `api/agent.py` instead:
-Qwen3 on Bedrock picks among three tools (`query_database`, `search_regulations`,
-`lookup_well`) through the Converse API's tool use, writing each tool input in its own words,
-for at most 4 model calls. It sees earlier turns as questions and answers only, is asked again
-if its first reply looks nothing up, and refuses rather than give an answer with no sources.
-The fixed answers above still come first, and the SQL guards stay inside `query_database`. The page never sets the flag; `python -m eval.run_eval --url ...
---agent` measures it, and `/stats` reports its answers as route `AGENT`. Its results, and the
-decision to switch the web page to it: [docs/agent-memo.md](docs/agent-memo.md).
+**Agent (Week 4), which the web page uses.** A request with `"agent": true` is answered by
+`api/agent.py` instead: Qwen3 on Bedrock picks among three tools (`query_database`,
+`search_regulations`, `lookup_well`) through the Converse API's tool use, writing each tool
+input in its own words, for at most 4 model calls. It sees earlier turns as questions and
+answers only, is asked again if its first reply looks nothing up, and refuses rather than give
+an answer with no sources. The fixed answers above still come first, and the SQL guards stay
+inside `query_database`. The web page sets the flag when `/health` reports `"agent": true`,
+which it does on Bedrock; API calls without the flag get the routing above. `python -m
+eval.run_eval --url ... --agent` measures the agent, and `/stats` reports its answers as route
+`AGENT`. Its results, and why the web page switched to it on 29 December:
+[docs/agent-memo.md](docs/agent-memo.md).
 
 Send a `session_id` with `/ask` (the web page starts one per page load or "New chat") and every model call sees
 that conversation's earlier turns, including the SQL it ran and the documents it found, so
