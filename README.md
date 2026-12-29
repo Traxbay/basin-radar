@@ -122,7 +122,7 @@ for at most 4 model calls. It sees earlier turns as questions and answers only, 
 if its first reply looks nothing up, and refuses rather than give an answer with no sources.
 The fixed answers above still come first, and the SQL guards stay inside `query_database`. The page never sets the flag; `python -m eval.run_eval --url ...
 --agent` measures it, and `/stats` reports its answers as route `AGENT`. Its results, and the
-decision to keep the pipeline for now: [docs/agent-memo.md](docs/agent-memo.md).
+decision to switch the web page to it: [docs/agent-memo.md](docs/agent-memo.md).
 
 Send a `session_id` with `/ask` (the web page starts one per page load or "New chat") and every model call sees
 that conversation's earlier turns, including the SQL it ran and the documents it found, so
