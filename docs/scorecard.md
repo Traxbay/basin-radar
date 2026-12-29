@@ -12,18 +12,17 @@ the model chooses its own lookups (the hosted-agent column below).
 - **Single questions work well.** The radar answered all 42 questions its data can answer and
   refused all 3 it can't. For 35 of the 36 regulation questions, the passage that answers the
   question was among the passages shown with the answer.
-- **Follow-up questions are safe, but not yet complete.** 9 of 13 conversations were right on
-  every turn. No follow-up got a false answer, and every answer showed its sources. But a
-  follow-up whose answer was already in the radar's previous reply is often refused: "When was
-  it spudded?" right after a reply that showed the spud date. Until this is fixed, ask each
-  question in full ("When was Halvorson 5-20H spudded?", not "When was it spudded?").
-- **Speed and cost:** half the answers took under 3.5 s and 95% under 4.3 s, timed from the
-  client. Model cost is about $0.61 per 1,000 answers.
+- **Follow-up questions work.** All 13 conversations were right on every turn, 29 turns in
+  all: every follow-up had the expected value and showed its sources. A follow-up whose
+  answer the radar's previous reply already gave ("When was it spudded?") now cites that reply's
+  sources; before 29 December it was refused.
+- **Speed and cost:** half the answers took under 3.5 s and 95% under 4.4 s, timed from the
+  client. Model cost is about $0.60 per 1,000 answers.
 - **Release checks:** every change is tested on the 36 regulation questions before it can
   deploy. A change that loses even one expected passage is blocked.
 - **The earlier design is still there for API calls** that don't ask for the new one (the hosted
-  column). It answers more follow-ups, but it got two of them wrong and stated them as fact. Why
-  the web page switched: [agent-memo.md](agent-memo.md).
+  column). It got 9 of 13 conversations right, and two of its wrong follow-ups were false
+  statements presented as fact. Why the web page switched: [agent-memo.md](agent-memo.md).
 
 ## The numbers
 
@@ -33,19 +32,19 @@ the model chooses its own lookups (the hosted-agent column below).
 | Answered, of answerable questions | 39/42 (93%) | 41/42 (98%) | 42/42 (100%) |
 | Refused, of unanswerable questions | 3/3 (100%) | 3/3 (100%) | 3/3 (100%) |
 | Expected section among the passages shown | 34/36 (94%) | 34/36 (94%) | 35/36 (97%) |
-| Conversations with every turn right | – | 9/13 (69%) | 9/13 (69%) |
-| Conversation turns right | – | 25/29 (86%) | 25/29 (86%) |
+| Conversations with every turn right | – | 9/13 (69%) | 13/13 (100%) |
+| Conversation turns right | – | 25/29 (86%) | 29/29 (100%) |
 | Faithful to its sources, of the answers a model wrote | 39/39 (100%) | – | – |
-| Seconds per answer, median / 95th percentile | – | 3.5 / 5.0 | 3.5 / 4.3 |
-| Model cost per 1,000 answers | $0, runs on your hardware | $0.53 | $0.61 |
+| Seconds per answer, median / 95th percentile | – | 3.5 / 5.0 | 3.5 / 4.4 |
+| Model cost per 1,000 answers | $0, runs on your hardware | $0.53 | $0.60 |
 | Faithfulness judged by | by hand, Phase 4 (README) | not judged yet | not judged yet |
 | Ran against | in-process, Phase 4 run (before chat history) | https://befb6gm88e.execute-api.eu-north-1.amazonaws.com | https://befb6gm88e.execute-api.eu-north-1.amazonaws.com |
 
 The local column is the last full run of the local model, from before the radar supported
-follow-up questions, so it has no conversation numbers. The hosted-agent column is what the
-web page uses since 29 December, from the second of two runs that day. The hosted
-runs' faithfulness is judged by an automatic judge that is built but not yet checked against the
-hand-labelled answers (see Limits).
+follow-up questions, so it has no conversation numbers. The hosted-agent column is what the web
+page uses, from one run after the 29 December fix that lets it cite its previous answer's
+sources. The hosted runs' faithfulness is judged by an automatic judge that is built but not yet
+checked against the hand-labelled answers (see Limits).
 
 The hosted column's 7 route misses all sent a question down the slower path that also queries
 the database, when the regulations alone were expected. The answers were still right, but on
@@ -55,8 +54,8 @@ that path the median answer takes 1.5 s longer and costs about two-thirds more.
 
 ### On the web page
 
-All 4 wrong turns in the second run were follow-ups that the radar refused, although its
-previous reply already held the answer:
+No turn was wrong in this run. Before the 29 December fix, 4 follow-ups were refused, although
+the radar's previous reply already held the answer:
 
 - "When was it spudded?" came after a reply showing the well's record, spud date included.
 - "When does that period start?" came after a reply saying the flaring period starts at first
@@ -66,8 +65,8 @@ previous reply already held the answer:
 - "Does it apply to recompleted wells too?" came after a reply quoting "completion or
   recompletion".
 
-The radar doesn't look these up again, and it won't answer without a source, so it refuses. The
-next release gives it the sources of its previous reply, so it can cite them.
+The radar didn't look these up again, and it won't answer without a source, so it refused. It
+now gets the sources its previous reply cites, and cites them.
 
 ### In the earlier design, which API calls get
 
@@ -119,3 +118,7 @@ earlier answers too, and the answer is 43.
   embedding model.
 - Speed and cost come from these 74 answers, all of them test questions. A 95th percentile from
   74 answers is rough.
+- The web page's numbers come from one run. Two runs of its previous version differed by one
+  turn.
+- The conversations are 2 or 3 turns long. The radar keeps only the previous answer's sources,
+  so it looks up again anything from further back; none of the 13 tests that.

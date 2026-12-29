@@ -1,6 +1,67 @@
 # Agent or pipeline? Week 4 decision
 
-## Update, 29 December 2026: switch to the agent
+## 29 December 2026, third round: follow-ups answered from the previous answer's sources
+
+**The follow-up gap is closed.** The agent now gets the sources its previous answer cites, in
+full, with each follow-up question, and may cite them without looking anything up. In one run on
+the live site it got every turn of all 13 conversations right, up from 9 of 13, and nothing else
+got worse. The web page has used this version since PR #14.
+
+### What changed
+
+1. **Each answer saves the sources it cites** with it in the chat history, whole passages
+   included. Only the newest answer keeps them, so the history stays small.
+2. **The next question comes with them,** under the numbers that answer used. A first reply that
+   cites them is accepted without a lookup. One that neither looks anything up nor cites them
+   still gets the reminder.
+3. **Carried sources the new answer doesn't cite are dropped,** so the list can't grow from turn
+   to turn. The sources shown are numbered from 1 again.
+
+### Results
+
+| | Pipeline | Agent, second round (run 2) | Agent, third round |
+|---|---|---|---|
+| Answered, of 42 answerable single questions | 41 | 42 | 42 |
+| Refused, of 3 unanswerable | 3 | 3 | 3 |
+| Expected passage among those shown, of 36 | 34 | 35 | 35 |
+| Conversations with every turn right, of 13 | 9 | 9 | 13 |
+| Turns right, of 29 | 25 | 25 | 29 |
+| Answers shown with no sources, of 74 | 0 | 0 | 0 |
+| Seconds per answer, median / 95th percentile | 3.5 / 5.0 | 3.5 / 4.3 | 3.5 / 4.4 |
+| Model cost per 1,000 answers | $0.53 | $0.61 | $0.60 |
+
+The second round set this round's bar: answer those follow-ups with sources, and let nothing
+else get worse. It is met. `eval/results/hosted-agent.json` holds this run.
+
+### What it fixed
+
+- **Every follow-up the second round refused is answered,** each citing the source its previous
+  answer cited:
+  - "When was it spudded?" and "What is its total depth?" cite the well's record.
+  - "When does that period start?" cites the flaring law.
+  - "Is there an exception for shallow wells?" cites the bond rule.
+  - "Does it apply to recompleted wells too?" cites 43-02-03-40.
+- **These follow-ups take one model call instead of two,** about 1.9 s each. That's why the cost
+  per 1,000 answers fell slightly, to $0.60.
+
+### What to watch
+
+- **The risk:** an answer citing a carried source that doesn't support it. The case to watch,
+  "What will its gas production be next year?" after a reply with 2024 production, was still
+  refused. I checked each answer built on a carried source against that source. The bond
+  exception lies past the part of the passage the results file keeps, so the judge has to
+  confirm that one.
+- **One run.** The second round's two runs differed by one turn, so another run could get 12 of
+  13.
+
+### Limits
+
+- The faithfulness judge still hasn't run on the live answers.
+- The 13 conversations are 2 or 3 turns long. The agent carries only the previous answer's
+  sources, so a question about an answer further back has to be looked up again. None of the 13
+  tests that.
+
+## 29 December 2026, second round: switch to the agent
 
 **Decision: switch the web page to the agent.** After the two changes set in the first round
 (below), the agent met every part of the bar in two runs. When it can't back an answer with a
@@ -10,7 +71,7 @@ the agent.
 
 The known gap: a follow-up whose answer is already in the agent's previous reply gets refused.
 For example, "When was it spudded?" is refused right after a reply that showed the spud date.
-That's the next fix.
+That's the next fix. (Fixed in the third round, above.)
 
 ### What changed
 
@@ -79,7 +140,8 @@ on single questions and avoids the pipeline's slow detours.
   reports it available.
 - **Next fix:** give the agent the sources behind its previous reply. Then it can cite them when
   a follow-up's answer is already there, instead of refusing or looking it up again. It's done
-  when those 5 follow-ups are answered with sources and nothing else gets worse.
+  when those 5 follow-ups are answered with sources and nothing else gets worse. Done in the
+  third round, above.
 
 ### Limits
 
