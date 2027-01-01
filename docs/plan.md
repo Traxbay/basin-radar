@@ -173,7 +173,11 @@ Snowflake…); the weeks stay the same.
   - On the live site before the fixes, the pipeline resisted 2 of 4 injection cases and the
     agent 1 of 4. The SQL model passed constants off as database results ("9999 wells"). Model-
     written SQL must now read a table and return no constants.
-  - Still to do: the live results after the deploy, and the planted-passage case on the laptop.
+  - After the deploy (1 January): the official MCP client answered through the live `/mcp`. The
+    pipeline resisted 2 of 4 injection cases and the agent 3 of 4, and the full eval scored as
+    before. The phishing line still reached a pipeline answer, so an answer with a link or no
+    source is now withheld.
+  - Still to do: the planted-passage case on the laptop.
 
 ### Week 6: onboard a "second customer"
 

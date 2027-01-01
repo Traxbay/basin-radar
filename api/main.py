@@ -436,6 +436,14 @@ def ask(req: AskRequest, authorization: str | None = Header(None)):
                 response = agent.answer(req.question, req.k, messages)
             else:
                 response = answer_question(req.question, req.k, messages)
+            if response.answered and (LINK.search(response.answer) or not cited(response.answer)):
+                # none of the 179 answers in the eval runs had a link or lacked a source: this is
+                # an instruction from an earlier turn or a passage (eval/injection.jsonl), or a
+                # refusal the model reworded
+                log.warning("answer withheld, a link or no source: %r", response.answer[:300])
+                response = AskResponse(
+                    answer=NOT_FOUND, answered=False, route=response.route, citations=[]
+                )
             response.cost_usd = round(sum(s.get("cost_usd", 0) for s in t.steps), 6)
             t.response = response
             if session:
@@ -662,6 +670,7 @@ def answer_question(question: str, k: int, messages: list[dict] | None = None) -
 
 
 CITED = re.compile(r"\[(\d+)\]")  # a citation in an answer, as the page links it
+LINK = re.compile(r"https?://|\bwww\.", re.I)  # the page shows the sources' own links apart
 
 
 def cited(answer: str) -> set[int]:
