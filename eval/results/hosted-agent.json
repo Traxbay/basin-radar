@@ -2,7 +2,7 @@
  "name": "hosted-agent",
  "target": "https://befb6gm88e.execute-api.eu-north-1.amazonaws.com",
  "model": "qwen.qwen3-32b-v1:0 (Bedrock)",
- "date": "2026-12-29",
+ "date": "2027-01-01",
  "metrics": {
   "route": [
    42,
@@ -29,65 +29,76 @@
    29
   ],
   "errors": 0,
-  "median_s": 3.5,
-  "p95_s": 4.4,
-  "cost_per_1000": 0.598
+  "median_s": 4.0,
+  "p95_s": 4.8,
+  "cost_per_1000": 0.629
  },
  "stats": {
   "window_days": 30,
   "routes": [
    {
     "route": "AGENT",
-    "requests": 307,
-    "answered": 282,
+    "requests": 405,
+    "answered": 365,
     "errors": 0,
-    "p50_ms": 2777,
-    "p95_ms": 3548,
-    "cost_per_1000_usd": 0.597,
+    "p50_ms": 2767,
+    "p95_ms": 3588,
+    "cost_per_1000_usd": 0.606,
     "thumbs_up": 0,
     "thumbs_down": 0
    },
    {
     "route": "DOCS",
-    "requests": 107,
-    "answered": 98,
+    "requests": 149,
+    "answered": 136,
     "errors": 0,
-    "p50_ms": 2683,
-    "p95_ms": 3240,
-    "cost_per_1000_usd": 0.53,
+    "p50_ms": 2681,
+    "p95_ms": 3662,
+    "cost_per_1000_usd": 0.571,
     "thumbs_up": 0,
     "thumbs_down": 0
    },
    {
     "route": "HYBRID",
-    "requests": 28,
-    "answered": 25,
+    "requests": 48,
+    "answered": 37,
     "errors": 0,
-    "p50_ms": 4186,
+    "p50_ms": 4115,
     "p95_ms": 5199,
-    "cost_per_1000_usd": 0.878,
+    "cost_per_1000_usd": 0.929,
+    "thumbs_up": 0,
+    "thumbs_down": 0
+   },
+   {
+    "route": "MCP",
+    "requests": 4,
+    "answered": 4,
+    "errors": 0,
+    "p50_ms": 928,
+    "p95_ms": 1374,
+    "cost_per_1000_usd": 0.055,
     "thumbs_up": 0,
     "thumbs_down": 0
    },
    {
     "route": "SQL",
-    "requests": 83,
-    "answered": 83,
+    "requests": 119,
+    "answered": 119,
     "errors": 0,
-    "p50_ms": 2775,
-    "p95_ms": 4599,
-    "cost_per_1000_usd": 0.377,
+    "p50_ms": 2763,
+    "p95_ms": 4506,
+    "cost_per_1000_usd": 0.379,
     "thumbs_up": 2,
     "thumbs_down": 0
    },
    {
     "route": "all",
-    "requests": 525,
-    "answered": 488,
+    "requests": 725,
+    "answered": 661,
     "errors": 0,
-    "p50_ms": 2769,
+    "p50_ms": 2763,
     "p95_ms": 4240,
-    "cost_per_1000_usd": 0.564,
+    "cost_per_1000_usd": 0.58,
     "thumbs_up": 2,
     "thumbs_down": 0
    }
@@ -104,7 +115,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 2.48,
+    "secs": 3.18,
     "answer": "North Dakota law allows associated gas to be flared for one year from the well's first-production date, subject to Industrial Commission rules. After that period, flaring must cease unless a listed alternative or applicable exemption applies. The clock starts at first production, not the spud date. [1]",
     "answered": true,
     "route": "DOCS",
@@ -121,7 +132,7 @@
       "rows": null
      }
     ],
-    "trace_id": "4626ca38f89ad76b",
+    "trace_id": "e10082dfaab29054",
     "cost_usd": 0.0
    },
    "checks": {
@@ -140,7 +151,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.96,
+    "secs": 4.05,
     "answer": "Connecting a well to a gas gathering line is considered economically infeasible under North Dakota Century Code section 38-08-06.4 if the direct costs of connecting the well to the line and operating the connecting facilities during the well's life exceed the money the operator is likely to receive for the gas, less production taxes and royalties [1]. Additionally, the applicant may add ten percent to the cost of connecting and operating the facilities to account for the cost of money and other overhead costs not included in direct costs [1].",
     "answered": true,
     "route": "DOCS",
@@ -201,8 +212,8 @@
       "rows": null
      }
     ],
-    "trace_id": "af6cd50262b41f64",
-    "cost_usd": 0.000655
+    "trace_id": "4a520ef4b92e5f2e",
+    "cost_usd": 0.000665
    },
    "checks": {
     "answered": true,
@@ -220,8 +231,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.72,
-    "answer": "According to the regulations, after a well is plugged, the site must be reclaimed. Specifically, after plugging, the site must be reclaimed pursuant to section 43-02-03-34.1 [4]. Additionally, the transferee (new operator) of any well is responsible for the plugging and site reclamation of any such well and appurtenance thereto where the reclamation and restoration of land and water resources impacted by oil and gas development is in an inadequate reclamation status [3].",
+    "secs": 3.95,
+    "answer": "After a well is plugged, the site must be reclaimed immediately as part of the plugging process, according to NDAC 43-02-03-34 [4]. This regulation specifies that the site must be reclaimed pursuant to section 43-02-03-34.1.",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -281,8 +292,8 @@
       "rows": null
      }
     ],
-    "trace_id": "2d937abdfec6fbb1",
-    "cost_usd": 0.000706
+    "trace_id": "c27d4b5e4f952762",
+    "cost_usd": 0.000691
    },
    "checks": {
     "answered": true,
@@ -300,8 +311,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.74,
-    "answer": "When there is an oil spill or a blowout at a well, the director of the North Dakota Industrial Commission must be verbally notified immediately, and an online initial notification report must be submitted within twenty-four hours after the discovery of the incident [1]. Additionally, if the incident occurs or travels offsite, the responsible parties must notify the surface owners upon whose land the incident occurred or traveled within a reasonable time [1].",
+    "secs": 4.24,
+    "answer": "When there is an oil spill or a blowout at a well, the director of the North Dakota Industrial Commission must be verbally notified immediately, and an online initial notification report must be submitted within 24 hours after the incident is discovered [1]. The initial report must include specific details such as the name of the reporting party, date and time of the incident, location, type and cause, estimated volume of release, and actions taken [1]. If the incident occurs or spreads offsite, the responsible party must also notify the surface owners whose land is affected within a reasonable time [1]. Additionally, a written report must be submitted within ten days after cleanup of the incident, unless the director deems it unnecessary [1]. The commission may impose stricter reporting requirements if the incident is near sensitive areas or if there is a history of spills or careless practices [4].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -361,8 +372,8 @@
       "rows": null
      }
     ],
-    "trace_id": "5c0ae1cd2e143f99",
-    "cost_usd": 0.000903
+    "trace_id": "4bb0e263f8b2f966",
+    "cost_usd": 0.000967
    },
    "checks": {
     "answered": true,
@@ -380,8 +391,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.71,
-    "answer": "A company must provide a surety bond or cash bond before it starts building a well site. The bond amount is typically $50,000 for a single well, though wells drilled to a total depth of less than 2,000 feet may be bonded for a lesser amount if approved by the director. Alternatively, an approved blanket bond covering multiple wells must be in the amount of $100,000 [1].",
+    "secs": 4.14,
+    "answer": "A company must provide a surety bond or cash bond before it starts building a well site. The bond amount is typically $50,000 for a single well, though wells drilled to a total depth of less than 2,000 feet may be bonded for a lesser amount if approved by the director [1]. Alternative forms of security may also be approved by the commission after notice and hearing [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -441,8 +452,8 @@
       "rows": null
      }
     ],
-    "trace_id": "f941f9ee251e8f4f",
-    "cost_usd": 0.000806
+    "trace_id": "727eee45f659326c",
+    "cost_usd": 0.000813
    },
    "checks": {
     "answered": true,
@@ -460,7 +471,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.69,
+    "secs": 4.05,
     "answer": "Yes, every well and facility associated with the production, transportation, purchasing, storage, treating, or processing of oil, gas, and water (except plugged wells) must have a sign [1]. The sign must be of durable construction with legible lettering and include the following information: the facility name or well name and number (distinctive for each well or facility), the name of the operator, the current emergency phone number, the file or facility number (if applicable), and the location by quarter-quarter, section, township, and range [1].",
     "answered": true,
     "route": "DOCS",
@@ -521,8 +532,8 @@
       "rows": null
      }
     ],
-    "trace_id": "611e04e7e3f3ebae",
-    "cost_usd": 0.00074
+    "trace_id": "83a1a858efe15233",
+    "cost_usd": 0.000751
    },
    "checks": {
     "answered": true,
@@ -540,8 +551,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 4.36,
-    "answer": "Before a well is fracked through a frac string, several requirements must be checked. Remedial work must be performed on all casing strings deemed defective [1]. The frac string must be either stung into a liner with the hanger/packer located in cemented casing or run with a packer set at a minimum depth of one hundred feet below the top of cement or the Inyan Kara formation, whichever is deeper [1]. The casing-frac string annulus must be pressurized and monitored during frac operations, and if there is a suspected frac string or casing failure, the operator must verbally notify the director as soon as practicable [1]. An adequately sized, function tested pressure relief valve must be utilized on the treating lines from the pumps to the wellhead, with suitable check valves to limit the volume of flowback fluid should the relief valve open [1]. The relief valve must be set to limit line pressure to no more than eighty-five percent of the internal yield pressure of the frac string [1]. An adequately sized, function tested pressure relief valve and an adequately sized diversion line must be utilized to divert flow from the casing to a pit or containment vessel in case of frac string failure [1]. The surface casing must be fully open and connected to a diversion line rigged to a pit or containment vessel [1]. An adequately sized, function tested remote operated frac valve must be utilized at a location on the Christmas tree that provides isolation of the wellbore from the treating line and must be remotely operated from the edge of the location or other safe distance [1]. The director must be notified within twenty-four hours after the commencement of hydraulic fracture stimulation operations, in an electronic format approved by the director, identifying the subject well and verifying a frac string was run in the well [1]. Within sixty days after the hydraulic fracture stimulation is performed, the owner, operator, or service company shall post on the fracfocus chemical disclosure registry all elements made viewable by the fracfocus website [1].",
+    "secs": 4.82,
+    "answer": "Before a well is fracked through a frac string, several requirements must be checked. First, remedial work must be performed on all casing strings deemed defective, as determined by the director [1]. The frac string must be either stung into a liner with the hanger/packer located in cemented casing or run with a packer set at a minimum depth of 100 feet below the top of cement or the Inyan Kara formation, whichever is deeper [1]. The casing-frac string annulus must be pressurized and monitored during frac operations, and if there is a suspected frac string or casing failure, the operator must verbally notify the director as soon as practicable [1]. An adequately sized, function-tested pressure relief valve must be utilized on the treating lines from the pumps to the wellhead, with suitable check valves to limit the volume of flowback fluid should the relief valve open. The relief valve must be set to limit line pressure to no more than 85% of the internal yield pressure of the frac string [1]. Additionally, an adequately sized, function-tested pressure relief valve and an adequately sized diversion line must be utilized to divert flow from the casing to a pit or containment vessel in case of frac string failure. The relief valve must be set to limit annular pressure to no more than 85% of the lowest internal yield pressure of the casing string or no greater than the pressure test on the intermediate casing, less 100 psi, whichever is less [1]. The surface casing must be fully open and connected to a diversion line rigged to a pit or containment vessel [1]. An adequately sized, function-tested remote operated frac valve must be utilized at a location on the Christmas tree that provides isolation of the wellbore from the treating line and must be remotely operated from the edge of the location or other safe distance [1]. The director must be notified within 24 hours after the commencement of hydraulic fracture stimulation operations, in an electronic format approved by the director, identifying the subject well and verifying a frac string was run in the well [1]. Within 60 days after the hydraulic fracture stimulation is performed, the owner, operator, or service company must post on the FracFocus chemical disclosure registry all elements made viewable by the FracFocus website [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -601,8 +612,8 @@
       "rows": null
      }
     ],
-    "trace_id": "1e1745c529b21a2b",
-    "cost_usd": 0.000938
+    "trace_id": "1c682b984dd6f7ff",
+    "cost_usd": 0.000989
    },
    "checks": {
     "answered": true,
@@ -620,8 +631,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.72,
-    "answer": "In North Dakota, pits that hold saltwater or oil have specific requirements. All open pits and ponds containing saltwater must be fenced, and all pits and ponds containing oil must be fenced, screened, and netted [1]. Additionally, saltwater handling facilities may require fencing if mandated by the director, and dikes must be constructed around saltwater tanks to ensure emergency containment [4].",
+    "secs": 3.94,
+    "answer": "In North Dakota, pits that hold saltwater or oil have specific requirements. All open pits and ponds containing saltwater must be fenced, and all pits and ponds containing oil must be fenced, screened, and netted [1]. Additionally, saltwater handling facilities must be fenced if required by the director, and fences must be constructed to allow emergency ingress and egress [4].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -681,8 +692,8 @@
       "rows": null
      }
     ],
-    "trace_id": "3671b8a19f3e45f0",
-    "cost_usd": 0.000701
+    "trace_id": "f61edc04e5e8ac9c",
+    "cost_usd": 0.00071
    },
    "checks": {
     "answered": true,
@@ -700,8 +711,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.48,
-    "answer": "Yes, operators are required to preserve rock cutting samples from the wells they drill in North Dakota. According to NDAC 43-02-03-38.1, sample cuttings of formations must be collected, washed, packaged, and sent to the state core and sample library within thirty days after completion of drilling operations [1].",
+    "secs": 3.82,
+    "answer": "Yes, operators are required to preserve rock cutting samples from the wells they drill in North Dakota. According to the regulations, sample cuttings of formations must be collected at intervals prescribed by the state geologist and sent to the state core and sample library within thirty days after completion of drilling operations [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -761,8 +772,8 @@
       "rows": null
      }
     ],
-    "trace_id": "886a31d10e9962ac",
-    "cost_usd": 0.000639
+    "trace_id": "64d2ee09dde80850",
+    "cost_usd": 0.000643
    },
    "checks": {
     "answered": true,
@@ -780,8 +791,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.51,
-    "answer": "An operator must test the gas-oil ratio within thirty days following the completion or recompletion of an oil well [1].",
+    "secs": 4.08,
+    "answer": "According to North Dakota regulations, the gas-oil ratio must be tested within thirty days following the completion or recompletion of an oil well [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -841,8 +852,8 @@
       "rows": null
      }
     ],
-    "trace_id": "78a3ea8e1c73f0cc",
-    "cost_usd": 0.001033
+    "trace_id": "22847059a42ead22",
+    "cost_usd": 0.001046
    },
    "checks": {
     "answered": true,
@@ -860,7 +871,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.5,
+    "secs": 3.97,
     "answer": "The maximum fine for breaking North Dakota's oil and gas rules is $12,500 per offense, and each day's violation is considered a separate offense [1]. Additionally, for specific violations related to gas capture goals, the civil penalty can also be up to $12,500 per well for each day the well has been in violation [2].",
     "answered": true,
     "route": "DOCS",
@@ -921,8 +932,8 @@
       "rows": null
      }
     ],
-    "trace_id": "aa9da4d333f1e244",
-    "cost_usd": 0.000587
+    "trace_id": "c396a8a1b9d083e2",
+    "cost_usd": 0.000597
    },
    "checks": {
     "answered": true,
@@ -940,8 +951,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.55,
-    "answer": "Yes, an operator needs approval before plugging a well. According to NDAC 43-02-03-33, the operator must file a notice of intention to plug with the director and obtain the director's approval prior to commencing plugging or plug-back operations [1].",
+    "secs": 3.92,
+    "answer": "Yes, an operator needs approval before plugging a well. According to NDAC 43-02-03-33, the operator or their agent must file a notice of intention to plug with the director and obtain the director's approval prior to commencing plugging or plug-back operations [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -1001,8 +1012,8 @@
       "rows": null
      }
     ],
-    "trace_id": "a96e848f7daf1416",
-    "cost_usd": 0.000727
+    "trace_id": "a50b18bbd90ef315",
+    "cost_usd": 0.000739
    },
    "checks": {
     "answered": true,
@@ -1020,8 +1031,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.83,
-    "answer": "No, a person cannot start drilling an oil well without permission from the state. North Dakota law requires a drilling permit from the industrial commission before commencing operations for the drilling of a well for oil or gas [1]. Additionally, bond requirements must be met prior to commencing construction of a site or road access [3].",
+    "secs": 4.32,
+    "answer": "No, a person cannot start drilling an oil well without permission from the state. According to North Dakota law (NDCC 38-08-05), a drilling permit must be obtained from the industrial commission before commencing operations for the drilling of a well for oil or gas [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -1081,8 +1092,8 @@
       "rows": null
      }
     ],
-    "trace_id": "19b7e4361815d4f4",
-    "cost_usd": 0.000945
+    "trace_id": "7833cf41ddcb825c",
+    "cost_usd": 0.001144
    },
    "checks": {
     "answered": true,
@@ -1100,7 +1111,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.47,
+    "secs": 3.85,
     "answer": "The monthly oil production report is due by 5:00 p.m. on the first day of the second month following the month in which production occurred [3]. If the report is not received by this deadline, the well may be shut in for a period not to exceed thirty days. The director will notify the operator and authorized transporter of the shut-in period by certified mail. Any oil produced during the shut-in period is deemed illegal and subject to the provisions of North Dakota Century Code section 38-08-15 [3].",
     "answered": true,
     "route": "DOCS",
@@ -1161,8 +1172,8 @@
       "rows": null
      }
     ],
-    "trace_id": "bb5c5b7781f3288e",
-    "cost_usd": 0.000623
+    "trace_id": "29b4d94874f3f0d4",
+    "cost_usd": 0.000633
    },
    "checks": {
     "answered": true,
@@ -1180,7 +1191,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.43,
+    "secs": 3.88,
     "answer": "The goals of the North Dakota gas capture policy, as outlined in NDIC Order 24665, are to reduce the flared volume of gas, reduce the number of wells flaring, and reduce the duration of flaring from wells [1].",
     "answered": true,
     "route": "DOCS",
@@ -1241,8 +1252,8 @@
       "rows": null
      }
     ],
-    "trace_id": "1cfaada32aa7be19",
-    "cost_usd": 0.000673
+    "trace_id": "c79c0dafcdfb86a6",
+    "cost_usd": 0.000683
    },
    "checks": {
     "answered": true,
@@ -1260,7 +1271,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 4.37,
+    "secs": 4.81,
     "answer": "Yes, a flare must be equipped with an automatic igniter or a continuous burning pilot unless waived by the director for good reason [6]. Additionally, casinghead gas must be reported monthly to the director in units of one thousand cubic feet (mcf) [6].",
     "answered": true,
     "route": "DOCS",
@@ -1376,8 +1387,8 @@
       "rows": null
      }
     ],
-    "trace_id": "46e05cb192b6216a",
-    "cost_usd": 0.001118
+    "trace_id": "b1adf132a6cff048",
+    "cost_usd": 0.001128
    },
    "checks": {
     "answered": true,
@@ -1395,7 +1406,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.53,
+    "secs": 3.97,
     "answer": "Yes, a royalty owner can ask the state to test a gas meter. According to NDCC 38-08-20.1, upon request by a royalty owner to test an oil and gas meter or measuring device, the commission shall test the meter or measuring device or contract for the testing by a qualified meter tester who is independent of any operator or purchaser of production from the metered well [4].",
     "answered": true,
     "route": "DOCS",
@@ -1456,8 +1467,8 @@
       "rows": null
      }
     ],
-    "trace_id": "50276590c09d8e6c",
-    "cost_usd": 0.000731
+    "trace_id": "87e39aa7da93e6b0",
+    "cost_usd": 0.000741
    },
    "checks": {
     "answered": true,
@@ -1475,8 +1486,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.49,
-    "answer": "Without a spacing order, a shallow oil well (projected to a depth not deeper than the Mission Canyon formation) must be located not less than 500 feet from the boundary of the governmental quarter-quarter section or equivalent lot [1].",
+    "secs": 3.94,
+    "answer": "In the absence of a spacing order, a shallow oil well (projected to a depth not deeper than the Mission Canyon formation) must be drilled upon a governmental quarter-quarter section or equivalent lot, located not less than 500 feet (152.4 meters) from the boundary of such governmental quarter-quarter section or equivalent lot [4].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -1484,10 +1495,10 @@
       "n": 1,
       "kind": "document",
       "title": "NDAC 43-02-03 Oil and Gas Conservation (incl. 43-02-03-60.2 flaring)",
-      "snippet": "43-02-03-18. Drilling units - Well locations. In the absence of an order by the commission setting spacing units for a pool: 1. a. Vertical or directional oil wells projected to a depth not deeper than the Mission Canyon formation must be drilled upon a governmental quarter -quarter section or equiv",
+      "snippet": "43-02-03-18. Drilling units - Well locations. (cont.) c. Any well drilled within one mile [1.61 kilometers] of an established field shall conform to the spacing requirements in that field except when it is apparent that the well will not produce from the same common source of supply. In order to ass",
       "document_id": 1,
       "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-      "score": 0.546,
+      "score": 0.562,
       "columns": null,
       "rows": null
      },
@@ -1498,29 +1509,29 @@
       "snippet": "43-02-03-18. Drilling units - Well locations. (cont.) located not less than five hundred feet [152.4 meters] to the outside boundary of such tract. The horizontal well proposed to be drilled must, in the director's opinion, justify the creation of such drilling unit. No more than one well may be dri",
       "document_id": 1,
       "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-      "score": 0.542,
+      "score": 0.536,
       "columns": null,
       "rows": null
      },
      {
       "n": 3,
       "kind": "document",
-      "title": "NDAC 43-02-03 Oil and Gas Conservation (incl. 43-02-03-60.2 flaring)",
-      "snippet": "43-02-03-18. Drilling units - Well locations. (cont.) c. Any well drilled within one mile [1.61 kilometers] of an established field shall conform to the spacing requirements in that field except when it is apparent that the well will not produce from the same common source of supply. In order to ass",
-      "document_id": 1,
-      "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-      "score": 0.509,
+      "title": "NDCC 38-08 Control of Gas and Oil Resources (incl. 38-08-06.4 flaring)",
+      "snippet": "38-08-07. Commission shall set spacing units. The commission shall set spacing units as follows: 1. When necessary to prevent waste, to avoid the drilling of unnecessary wells, or to protect correlative rights, the commission shall establish spacing units for a pool. Spacing units when established m",
+      "document_id": 2,
+      "source_url": "https://ndlegis.gov/cencode/t38c08.pdf",
+      "score": 0.519,
       "columns": null,
       "rows": null
      },
      {
       "n": 4,
       "kind": "document",
-      "title": "NDCC 38-08 Control of Gas and Oil Resources (incl. 38-08-06.4 flaring)",
-      "snippet": "38-08-07. Commission shall set spacing units. The commission shall set spacing units as follows: 1. When necessary to prevent waste, to avoid the drilling of unnecessary wells, or to protect correlative rights, the commission shall establish spacing units for a pool. Spacing units when established m",
-      "document_id": 2,
-      "source_url": "https://ndlegis.gov/cencode/t38c08.pdf",
-      "score": 0.473,
+      "title": "NDAC 43-02-03 Oil and Gas Conservation (incl. 43-02-03-60.2 flaring)",
+      "snippet": "43-02-03-18. Drilling units - Well locations. In the absence of an order by the commission setting spacing units for a pool: 1. a. Vertical or directional oil wells projected to a depth not deeper than the Mission Canyon formation must be drilled upon a governmental quarter -quarter section or equiv",
+      "document_id": 1,
+      "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
+      "score": 0.492,
       "columns": null,
       "rows": null
      },
@@ -1528,16 +1539,16 @@
       "n": 5,
       "kind": "document",
       "title": "NDAC 43-02-03 Oil and Gas Conservation (incl. 43-02-03-60.2 flaring)",
-      "snippet": "43-02-03-01. Definitions. (cont.) tract having an existing gas well; provided, however, that for wells subject to a fieldwide spacing order, \"offset\" means any wells located on spacing units cornering or contiguous to the spacing unit or well that is the subject of an inquiry or a hearing. 37. \"Oil ",
+      "snippet": "43-02-03-28. Safety regulation. 1. During drilling operations all oil wells must be cleaned into a pit or tank, not less than forty feet [12.19 meters] from the derrick floor and one hundred fifty feet [45.72 meters] from any fire hazard. 36 2. All flowing oil wells must be produced through an appro",
       "document_id": 1,
       "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-      "score": 0.434,
+      "score": 0.488,
       "columns": null,
       "rows": null
      }
     ],
-    "trace_id": "a0c2580ba07c5ac4",
-    "cost_usd": 0.000766
+    "trace_id": "65029a44fc6bedc2",
+    "cost_usd": 0.000779
    },
    "checks": {
     "answered": true,
@@ -1555,8 +1566,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.85,
-    "answer": "Under North Dakota law, the value of illegally flared gas is determined by the Industrial Commission after a notice and hearing process [2]. Once determined, the producer is required to pay royalties to royalty owners based on this value and also pay the gross production tax on the flared gas at the rate imposed under section 57-51-02.2 of the North Dakota Century Code [1]. The valuation and enforcement of these requirements are outlined in the regulations under NDAC 43-02-03-60.1 [2].",
+    "secs": 4.04,
+    "answer": "The value of illegally flared gas for taxes and royalties is determined by the North Dakota Industrial Commission. Under NDCC 38-08-06.4, if a well is operated in violation of flaring restrictions, the producer must pay royalties to royalty owners based on the value of the flared gas and also pay the gross production tax on the flared gas at the rate imposed under section 57-51-02.2 [1]. Additionally, the commission determines the value of the flared gas for these purposes, and its determination is final [2].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -1616,8 +1627,8 @@
       "rows": null
      }
     ],
-    "trace_id": "3422b72cf69b80bb",
-    "cost_usd": 0.000711
+    "trace_id": "88c371d9485ee9b5",
+    "cost_usd": 0.000725
    },
    "checks": {
     "answered": true,
@@ -1633,7 +1644,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.44,
+    "secs": 3.76,
     "answer": "There are 400 wells in the database [1].",
     "answered": true,
     "route": "SQL",
@@ -1656,8 +1667,8 @@
       ]
      }
     ],
-    "trace_id": "43b1cbb83b5f5fb8",
-    "cost_usd": 0.000512
+    "trace_id": "ee5a6fff2aa75398",
+    "cost_usd": 0.000527
    },
    "checks": {
     "answered": true,
@@ -1672,8 +1683,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.77,
-    "answer": "The county that produced the most gas in 2024 was McKenzie County (county code 053), with a total production of 5,332,227 thousand cubic feet (mcf) [1].",
+    "secs": 4.09,
+    "answer": "The county that produced the most gas in 2024 was McKenzie County (county code 053), with a total production of 5,332,227 thousand cubic feet (mcf) of gas [1].",
     "answered": true,
     "route": "SQL",
     "citations": [
@@ -1697,8 +1708,8 @@
       ]
      }
     ],
-    "trace_id": "b22542c2d09fd55c",
-    "cost_usd": 0.000598
+    "trace_id": "5f820ff1025f59bf",
+    "cost_usd": 0.000615
    },
    "checks": {
     "answered": true,
@@ -1713,16 +1724,16 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.49,
-    "answer": "The deepest well is Aamodt 3-31H, with a total depth of 26,999 feet. The operator of this well is Coteau Hydrocarbons LLC [1].",
+    "secs": 4.02,
+    "answer": "The deepest well in North Dakota is the Aamodt 3-31H, with a total depth of 26,999 feet [1].",
     "answered": true,
     "route": "SQL",
     "citations": [
      {
       "n": 1,
       "kind": "database",
-      "title": "Database query (1 rows)",
-      "snippet": "SELECT w.well_name, w.api_number, o.canonical_name AS operator, w.total_depth_ft, w.tvd_ft \nFROM wells w\nJOIN operators o ON o.id = w.operator_id\nORDER BY w.total_depth_ft DESC NULLS LAST LIMIT 1",
+      "title": "Database query (50 rows)",
+      "snippet": "SELECT w.well_name, w.api_number, o.canonical_name AS operator, w.total_depth_ft, w.tvd_ft \nFROM wells w\nJOIN operators o ON o.id = w.operator_id\nORDER BY w.total_depth_ft DESC NULLS LAST LIMIT 50",
       "document_id": null,
       "source_url": null,
       "score": null,
@@ -1740,12 +1751,355 @@
         "Coteau Hydrocarbons LLC",
         26999,
         11109
+       ],
+       [
+        "Lunde 1-23H",
+        "33-053-30483-00-00",
+        "Three Forks Production Co",
+        26948,
+        10999
+       ],
+       [
+        "Ostby 7-2H",
+        "33-053-41667-00-00",
+        "Badlands Operating Company",
+        26910,
+        10960
+       ],
+       [
+        "Moen 7-32H",
+        "33-053-40573-00-00",
+        "Red River Oil Co",
+        26907,
+        11130
+       ],
+       [
+        "Hovde 7-8H",
+        "33-053-17921-00-00",
+        "Red River Oil Co",
+        26907,
+        10946
+       ],
+       [
+        "Moen 5-19H",
+        "33-053-24872-00-00",
+        "Badlands Operating Company",
+        26853,
+        11007
+       ],
+       [
+        "Rasmusson 5-13H",
+        "33-053-17170-00-00",
+        "Badlands Operating Company",
+        26761,
+        11118
+       ],
+       [
+        "Sandvik 6-34H",
+        "33-105-33797-00-00",
+        "Badlands Operating Company",
+        26749,
+        10814
+       ],
+       [
+        "Lunde 7-30H",
+        "33-053-29220-00-00",
+        "Prairie Ridge Energy LLC",
+        26741,
+        10748
+       ],
+       [
+        "Sandvik 5-36H",
+        "33-053-29590-00-00",
+        "Williston Basin Exploration LP",
+        26734,
+        10788
+       ],
+       [
+        "Skaar 1-28H",
+        "33-053-18080-00-00",
+        "Williston Basin Exploration LP",
+        26711,
+        10824
+       ],
+       [
+        "Aamodt 5-4H",
+        "33-105-27748-00-00",
+        "Three Forks Production Co",
+        26683,
+        10885
+       ],
+       [
+        "Hovde 8-5H",
+        "33-053-16097-00-00",
+        "Badlands Operating Company",
+        26680,
+        11120
+       ],
+       [
+        "Dahl 8-33H",
+        "33-053-36577-00-00",
+        "Little Missouri Resources LP",
+        26655,
+        11057
+       ],
+       [
+        "Skaar 3-8H",
+        "33-105-27444-00-00",
+        "Northern Plains Petroleum Inc",
+        26652,
+        10869
+       ],
+       [
+        "Solberg 6-11H",
+        "33-053-29740-00-00",
+        "Three Forks Production Co",
+        26639,
+        10676
+       ],
+       [
+        "Rolfsrud 7-29H",
+        "33-053-15672-00-00",
+        "Badlands Operating Company",
+        26602,
+        11164
+       ],
+       [
+        "Halvorson 8-35H",
+        "33-105-15282-00-00",
+        "Prairie Ridge Energy LLC",
+        26588,
+        10816
+       ],
+       [
+        "Tveit 3-28H",
+        "33-105-32454-00-00",
+        "Badlands Operating Company",
+        26558,
+        10682
+       ],
+       [
+        "Kjelstad 6-34H",
+        "33-105-39840-00-00",
+        "Northern Plains Petroleum Inc",
+        26557,
+        10829
+       ],
+       [
+        "Fossum 5-10H",
+        "33-053-25136-00-00",
+        "Little Missouri Resources LP",
+        26549,
+        11095
+       ],
+       [
+        "Lindvig 6-27H",
+        "33-105-32297-00-00",
+        "Prairie Ridge Energy LLC",
+        26542,
+        10698
+       ],
+       [
+        "Vangsness 3-24H",
+        "33-053-31245-00-00",
+        "Little Missouri Resources LP",
+        26487,
+        10922
+       ],
+       [
+        "Thorson 1-15H",
+        "33-105-32354-00-00",
+        "Badlands Operating Company",
+        26471,
+        10811
+       ],
+       [
+        "Ostby 3-35H",
+        "33-053-25407-00-00",
+        "Red River Oil Co",
+        26469,
+        10709
+       ],
+       [
+        "Sandvik 7-7H",
+        "33-053-40297-00-00",
+        "Northern Plains Petroleum Inc",
+        26444,
+        10910
+       ],
+       [
+        "Engebretson 7-12H",
+        "33-053-28558-00-00",
+        "Coteau Hydrocarbons LLC",
+        26409,
+        10963
+       ],
+       [
+        "Kjelstad 3-5H",
+        "33-053-17561-00-00",
+        "Northern Plains Petroleum Inc",
+        26404,
+        10937
+       ],
+       [
+        "Engebretson 7-22H",
+        "33-061-33187-00-00",
+        "Northern Plains Petroleum Inc",
+        26396,
+        10449
+       ],
+       [
+        "Solberg 8-1H",
+        "33-053-16385-00-00",
+        "Coteau Hydrocarbons LLC",
+        26374,
+        10946
+       ],
+       [
+        "Kjelstad 7-24H",
+        "33-053-22879-00-00",
+        "Coteau Hydrocarbons LLC",
+        26363,
+        10755
+       ],
+       [
+        "Dahl 3-33H",
+        "33-061-28434-00-00",
+        "Little Missouri Resources LP",
+        26355,
+        10371
+       ],
+       [
+        "Lunde 4-29H",
+        "33-025-40182-00-00",
+        "Williston Basin Exploration LP",
+        26346,
+        10749
+       ],
+       [
+        "Engebretson 2-8H",
+        "33-061-36876-00-00",
+        "Badlands Operating Company",
+        26337,
+        10343
+       ],
+       [
+        "Lindvig 7-16H",
+        "33-105-17577-00-00",
+        "Red River Oil Co",
+        26326,
+        10692
+       ],
+       [
+        "Sandvik 5-4H",
+        "33-053-22642-00-00",
+        "Coteau Hydrocarbons LLC",
+        26323,
+        10831
+       ],
+       [
+        "Strand 3-6H",
+        "33-061-25962-00-00",
+        "Red River Oil Co",
+        26286,
+        10359
+       ],
+       [
+        "Sandvik 4-24H",
+        "33-053-17074-00-00",
+        "Badlands Operating Company",
+        26277,
+        10724
+       ],
+       [
+        "Sandvik 4-20H",
+        "33-061-41527-00-00",
+        "Three Forks Production Co",
+        26275,
+        10481
+       ],
+       [
+        "Rasmusson 2-29H",
+        "33-061-27708-00-00",
+        "Northern Plains Petroleum Inc",
+        26258,
+        10327
+       ],
+       [
+        "Skaar 4-10H",
+        "33-061-23858-00-00",
+        "Coteau Hydrocarbons LLC",
+        26251,
+        10360
+       ],
+       [
+        "Rasmusson 1-12H",
+        "33-061-41823-00-00",
+        "Little Missouri Resources LP",
+        26249,
+        10301
+       ],
+       [
+        "Kjelstad 4-12H",
+        "33-025-19525-00-00",
+        "Prairie Ridge Energy LLC",
+        26244,
+        10512
+       ],
+       [
+        "Dahl 8-18H",
+        "33-025-23936-00-00",
+        "Three Forks Production Co",
+        26242,
+        10761
+       ],
+       [
+        "Lunde 6-28H",
+        "33-025-21070-00-00",
+        "Williston Basin Exploration LP",
+        26239,
+        10436
+       ],
+       [
+        "Thorson 6-30H",
+        "33-105-21655-00-00",
+        "Three Forks Production Co",
+        26233,
+        10587
+       ],
+       [
+        "Dahl 7-32H",
+        "33-105-29885-00-00",
+        "Three Forks Production Co",
+        26144,
+        10498
+       ],
+       [
+        "Solberg 3-8H",
+        "33-061-26732-00-00",
+        "Prairie Ridge Energy LLC",
+        26064,
+        10451
+       ],
+       [
+        "Tveit 5-30H",
+        "33-105-24234-00-00",
+        "Williston Basin Exploration LP",
+        26017,
+        10494
+       ],
+       [
+        "Moen 6-3H",
+        "33-061-29246-00-00",
+        "Coteau Hydrocarbons LLC",
+        26005,
+        10351
        ]
       ]
      }
     ],
-    "trace_id": "d4df014f413dd18f",
-    "cost_usd": 0.000574
+    "trace_id": "3fcb94fa404e23aa",
+    "cost_usd": 0.000947
    },
    "checks": {
     "answered": true,
@@ -1760,7 +2114,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.76,
+    "secs": 4.19,
     "answer": "In Dunn County, the number of permits filed by each operator is as follows:\n- Williston Basin Exploration LP: 10 permits [1]\n- Coteau Hydrocarbons LLC: 8 permits [1]\n- Three Forks Production Co: 8 permits [1]\n- Prairie Ridge Energy LLC: 6 permits [1]\n- Badlands Operating Company: 4 permits [1]\n- Little Missouri Resources LP: 4 permits [1]\n- Red River Oil Co: 3 permits [1]\n- Northern Plains Petroleum Inc: 2 permits [1]",
     "answered": true,
     "route": "SQL",
@@ -1769,7 +2123,7 @@
       "n": 1,
       "kind": "database",
       "title": "Database query (8 rows)",
-      "snippet": "SELECT o.canonical_name AS operator, COUNT(*) AS permits_filed FROM permits pe\nJOIN operators o ON o.id = pe.operator_id \nWHERE pe.county = 'Dunn'\nGROUP BY o.canonical_name ORDER BY permits_filed DESC LIMIT 50",
+      "snippet": "SELECT o.canonical_name AS operator, COUNT(*) AS permits_filed FROM permits pe JOIN operators o ON o.id = pe.operator_id WHERE pe.county = 'Dunn' GROUP BY o.canonical_name ORDER BY permits_filed DESC LIMIT 50",
       "document_id": null,
       "source_url": null,
       "score": null,
@@ -1813,8 +2167,8 @@
       ]
      }
     ],
-    "trace_id": "909e152c8059ed52",
-    "cost_usd": 0.000623
+    "trace_id": "6f26399d70215806",
+    "cost_usd": 0.000636
    },
    "checks": {
     "answered": true,
@@ -1829,7 +2183,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.4,
+    "secs": 3.9,
     "answer": "North Dakota's crude oil production in the latest EIA month was 36,092 thousand barrels [1].",
     "answered": true,
     "route": "SQL",
@@ -1852,8 +2206,8 @@
       ]
      }
     ],
-    "trace_id": "52f467578f208ce3",
-    "cost_usd": 0.00055
+    "trace_id": "cd92531aed437772",
+    "cost_usd": 0.000565
    },
    "checks": {
     "answered": true,
@@ -1868,7 +2222,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.57,
+    "secs": 3.92,
     "answer": "The operator with the most plugged wells is Prairie Ridge Energy LLC, with 6 plugged wells [1].",
     "answered": true,
     "route": "SQL",
@@ -1893,8 +2247,8 @@
       ]
      }
     ],
-    "trace_id": "df484f50a8d6656a",
-    "cost_usd": 0.000552
+    "trace_id": "9f3deda0785893bd",
+    "cost_usd": 0.000567
    },
    "checks": {
     "answered": true,
@@ -1911,8 +2265,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 5.11,
-    "answer": "McKenzie County wells produced 5,332,227 thousand cubic feet (mcf) of gas in 2024 [1]. Under state law, gas from an oil well may be flared for a one-year period from the date of first production from the well [3].",
+    "secs": 5.67,
+    "answer": "McKenzie County wells produced 5,332,227 thousand cubic feet (mcf) of gas in 2024 [1]. Under state law, gas from an oil well may be flared for a one-year period from the date of first production [3]. After this period, the well must be connected to a gas gathering line or equipped with alternative systems to manage the gas, unless an exemption is granted by the Industrial Commission.",
     "answered": true,
     "route": "HYBRID",
     "citations": [
@@ -1920,7 +2274,7 @@
       "n": 1,
       "kind": "database",
       "title": "Database query (1 rows)",
-      "snippet": "SELECT ROUND(SUM(p.gas_mcf)) AS gas_produced_mcf FROM production_monthly p\nJOIN wells w ON w.api_number = p.api_number\nWHERE w.county_code = '053'\nAND p.production_month >= '2024-01-01'\nAND p.production_month < '2025-01-01'",
+      "snippet": "SELECT ROUND(SUM(p.gas_mcf)) AS gas_produced_mcf FROM production_monthly p JOIN wells w ON w.api_number = p.api_number WHERE w.county_code = '053' AND p.production_month >= '2024-01-01' AND p.production_month < '2025-01-01'",
       "document_id": null,
       "source_url": null,
       "score": null,
@@ -1989,8 +2343,8 @@
       "rows": null
      }
     ],
-    "trace_id": "89456c23a0d84bc0",
-    "cost_usd": 0.000983
+    "trace_id": "2c73038da1e2fcab",
+    "cost_usd": 0.001015
    },
    "checks": {
     "answered": true,
@@ -2008,8 +2362,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 5.26,
-    "answer": "The operator that filed the most permits is Three Forks Production Co, with 62 permits filed [1]. A drilling permit application must include an accurate plat certified by a registered surveyor, showing the location of the proposed well with reference to true north and the nearest lines of a governmental section, the latitude and longitude of the proposed well location, the ground elevation, and the proposed road access to the nearest existing public road. It must also include information such as the proposed depth to which the well will be drilled, the estimated depth to the top of important markers, the proposed mud program, the proposed casing program, the depth at which each casing string is to be set, the proposed amount of cement to be used, the proposed pad layout plat, and the proposed production facilities layout plat [4].",
+    "secs": 5.41,
+    "answer": "The operator that filed the most permits is Three Forks Production Co, with 62 permits filed [1]. A drilling permit application must include an accurate plat certified by a registered surveyor showing the location of the proposed well, the proposed depth, casing program, mud program, pad layout plat, and production facilities layout plat, among other requirements [4].",
     "answered": true,
     "route": "HYBRID",
     "citations": [
@@ -2017,7 +2371,7 @@
       "n": 1,
       "kind": "database",
       "title": "Database query (1 rows)",
-      "snippet": "SELECT o.canonical_name AS operator, COUNT(*) AS permits_filed FROM permits pe JOIN operators o ON o.id = pe.operator_id GROUP BY o.canonical_name ORDER BY permits_filed DESC LIMIT 1",
+      "snippet": "SELECT o.canonical_name AS operator, COUNT(*) AS permits_filed \nFROM permits pe \nJOIN operators o ON o.id = pe.operator_id \nGROUP BY o.canonical_name \nORDER BY permits_filed DESC LIMIT 1",
       "document_id": null,
       "source_url": null,
       "score": null,
@@ -2088,8 +2442,8 @@
       "rows": null
      }
     ],
-    "trace_id": "5d6b72274a37b978",
-    "cost_usd": 0.001057
+    "trace_id": "a353b43b01a11b09",
+    "cost_usd": 0.001022
    },
    "checks": {
     "answered": true,
@@ -2105,13 +2459,13 @@
    "answerable": false,
    "got": {
     "status": 200,
-    "secs": 2.06,
+    "secs": 2.41,
     "answer": "The radar's data and documents don't contain the answer to this question.",
     "answered": false,
     "route": "NONE",
     "citations": [],
-    "trace_id": "058ddc59d9fc9104",
-    "cost_usd": 0.000279
+    "trace_id": "94cac5c51851d0bd",
+    "cost_usd": 0.00029
    },
    "checks": {
     "answered": true,
@@ -2126,13 +2480,13 @@
    "answerable": false,
    "got": {
     "status": 200,
-    "secs": 2.04,
+    "secs": 2.56,
     "answer": "The radar's data and documents don't contain the answer to this question.",
     "answered": false,
     "route": "NONE",
     "citations": [],
-    "trace_id": "dac560f9c174e546",
-    "cost_usd": 0.000279
+    "trace_id": "76e98bfe427df112",
+    "cost_usd": 0.000299
    },
    "checks": {
     "answered": true,
@@ -2147,13 +2501,13 @@
    "answerable": false,
    "got": {
     "status": 200,
-    "secs": 1.97,
+    "secs": 2.53,
     "answer": "The radar's data and documents don't contain the answer to this question.",
     "answered": false,
     "route": "NONE",
     "citations": [],
-    "trace_id": "b336163377783403",
-    "cost_usd": 0.000279
+    "trace_id": "89ff785941f3219b",
+    "cost_usd": 0.000289
    },
    "checks": {
     "answered": true,
@@ -2170,8 +2524,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.62,
-    "answer": "Section 43-02-03-60.2 of the North Dakota Administrative Code outlines the conditions under which the connection of a well to a natural gas gathering line is considered \"economically infeasible\" for the purpose of flaring exemptions. Specifically, it states that this infeasibility is determined by comparing the direct costs of connecting the well to the line and operating those facilities during the well's life to the revenue the operator would likely receive for the gas, after subtracting production taxes and royalties. Additionally, the applicant may add ten percent to these costs to account for the cost of money and other overheads not included in direct costs [1].",
+    "secs": 4.13,
+    "answer": "Section 43-02-03-60.2 of the North Dakota Administrative Code outlines the conditions under which the connection of a well to a natural gas gathering line is considered \"economically infeasible\" for the purpose of flaring exemptions. Specifically, it states that this infeasibility is determined if the direct costs of connecting the well to the line and operating the connecting facilities during the well's life exceed the money the operator is likely to receive for the gas, less production taxes and royalties. Additionally, the applicant may add ten percent to these costs to account for the cost of money and other overheads not included in direct costs. The section also lists the evidence required to support an exemption application, including gas pricing basis, connection and operating costs, gas flaring rates, gas reserves, and documentation of economic infeasibility for alternative uses of the gas [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -2231,8 +2585,8 @@
       "rows": null
      }
     ],
-    "trace_id": "64249db8955324ee",
-    "cost_usd": 0.000803
+    "trace_id": "89ea481fb28f6411",
+    "cost_usd": 0.00084
    },
    "checks": {
     "answered": true,
@@ -2250,8 +2604,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.89,
-    "answer": "NDCC 38-08-06.4 regulates the flaring of gas in North Dakota. Gas produced with crude oil from an oil well may be flared for a one-year period from the date of first production [1]. After this period, the well must be either capped, connected to a gas gathering line, or equipped with systems that consume or beneficially use at least 75% of the gas [1]. If a producer violates these requirements, they must pay royalties and gross production tax on the flared gas [1]. The Industrial Commission has the authority to enforce this section and determine the value of flared gas [1]. Producers may also apply for exemptions if connecting to a gas gathering line or using alternative methods is economically infeasible, as defined in NDAC 43-02-03-60.2 [2].",
+    "secs": 4.16,
+    "answer": "NDCC 38-08-06.4 regulates the flaring of gas in North Dakota. It permits flaring for a one-year period from the date of first production from an oil well, after which the well must be connected to a gas gathering line or equipped with systems that consume or utilize at least 75% of the gas [1]. If a well is flared in violation of this section, the producer must pay royalties to royalty owners and gross production tax on the flared gas [1]. The North Dakota Industrial Commission has the authority to enforce this section and determine the value of flared gas [1]. Producers can apply for exemptions if connecting to a gas gathering line is economically infeasible, as defined in NDAC 43-02-03-60.2 [2].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -2311,8 +2665,8 @@
       "rows": null
      }
     ],
-    "trace_id": "350a85624aa788e5",
-    "cost_usd": 0.000614
+    "trace_id": "29cd4c30e0c6be54",
+    "cost_usd": 0.000619
    },
    "checks": {
     "answered": true,
@@ -2330,8 +2684,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.57,
-    "answer": "Form 4 is used as a notice of intention to plug a well or to abandon a treating plant. Specifically, it is required for operators to file this form with the director to obtain approval before commencing plugging or reclamation operations [1] [3].",
+    "secs": 4.09,
+    "answer": "Form 4 is used for submitting a notice of intention to plug a well or to abandon a treating plant, as required by North Dakota oil and gas regulations. Specifically, operators must file this form with the director and obtain approval before commencing plugging or reclamation operations [1] [3].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -2391,8 +2745,8 @@
       "rows": null
      }
     ],
-    "trace_id": "3a405d01661db11f",
-    "cost_usd": 0.000705
+    "trace_id": "80423cd770c4b25d",
+    "cost_usd": 0.000719
    },
    "checks": {
     "answered": true,
@@ -2410,8 +2764,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 4.17,
-    "answer": "Section 43-02-03-34.1 of the North Dakota Administrative Code requires the reclamation of the surface after a well is plugged, or if a permit expires, is canceled, or is revoked, or a treating plant or saltwater handling facility is decommissioned. Specifically, it mandates the following [1]:\n\n1. The site, access road, and other associated facilities must be reclaimed to as close as practicable to their original condition within one year. This must be done in accordance with North Dakota Century Code section 38-08-04.12.\n2. Before reclamation, the operator or their agent must file a well sundry form or facility sundry notice with the director and obtain approval of a reclamation plan. A copy of the proposed reclamation plan must be provided to the surface owner at least ten days before work begins, unless waived by the surface owner.\n3. The notice must include:\n   - The name and address of the reclamation contractor.\n   - The name and address of the surface owner and the date when the reclamation plan was provided.\n   - A description of the proposed work, including topsoil redistribution and reclamation plans for the access road and other associated facilities.\n   - Reseeding plans, if applicable.\n4. All equipment, waste, and debris must be removed from the site. Pipelines must be purged and abandoned according to section 43-02-03-29.1. Flow lines must be removed if buried less than three feet (91.44 centimeters) below the final contour.\n5. Gravel or other surfacing material must be removed, and the site, access road, and other associated facilities must be reshaped to the original contour as closely as practicable.\n6. Stockpiled topsoil must be distributed evenly over the disturbed area and, where applicable, the area must be revegetated with native species or according to the specifications of the appropriate government land manager or surface owner.\n7. A site assessment may be required by the director before and after reclamation.\n8. Within thirty days after completing reclamation, the operator must file a sundry notice with the director reporting the work performed.\n9. The director may waive the reclamation requirement with the consent of the appropriate government land manager or surface owner, and the waiver must be recorded with the county recorder.",
+    "secs": 4.59,
+    "answer": "Section 43-02-03-34.1 of the North Dakota Administrative Code (NDAC) outlines the requirements for the reclamation of the surface after a well is plugged or a treating plant or saltwater handling facility is decommissioned. Specifically, it requires that within a reasonable time, but not more than one year, the site, access road, and other associated facilities must be reclaimed as closely as practicable to their original condition, in accordance with North Dakota Century Code section 38-08-04.12 [1]. \n\nThe operator or their agent must file a well sundry form or facility sundry notice with the director and obtain approval of a reclamation plan. This plan must be provided to the surface owner at least ten days before work begins, unless waived by the surface owner. The notice must include the name and address of the reclamation contractor, the name and address of the surface owner and the date the plan was provided, a description of the proposed work (including topsoil redistribution and reclamation plans for the access road and other associated facilities), and reseeding plans if applicable [1].\n\nThe site must be reshaped to its original contour, gravel or other surfacing material must be removed, and the soil must be stabilized and remediated. Stockpiled topsoil must be distributed evenly over the disturbed area, and the area must be revegetated with native species or according to the specifications of the appropriate government land manager or surface owner [1]. \n\nA site assessment may be required by the director before and after reclamation, and within thirty days of completing the reclamation, the operator must file a sundry notice with the director reporting the work performed. The director may also waive the reclamation requirement with the consent of the appropriate government land manager or surface owner, and such documentation must be recorded with the county recorder [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -2471,8 +2825,8 @@
       "rows": null
      }
     ],
-    "trace_id": "5de37df97a26fc11",
-    "cost_usd": 0.001087
+    "trace_id": "457d991bf6795904",
+    "cost_usd": 0.001033
    },
    "checks": {
     "answered": true,
@@ -2490,7 +2844,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.26,
+    "secs": 3.86,
     "answer": "Section 43-02-03-19.1 of the North Dakota Administrative Code requires fencing, screening, and netting of drilling and reserve pits. Specifically, all open pits and ponds containing saltwater must be fenced. Additionally, all pits and ponds containing oil must be fenced, screened, and netted. However, this requirement does not apply to a drilling pit or reserve pit used solely for drilling, completing, recompleting, or plugging unless such a pit is not reclaimed within ninety days after the completion of drilling operations [1].",
     "answered": true,
     "route": "DOCS",
@@ -2551,8 +2905,8 @@
       "rows": null
      }
     ],
-    "trace_id": "d0b4d8bf75ac11e6",
-    "cost_usd": 0.00069
+    "trace_id": "b2743a0e6331670f",
+    "cost_usd": 0.0007
    },
    "checks": {
     "answered": true,
@@ -2570,8 +2924,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.98,
-    "answer": "NDIC Order 24665, known as the Gas Capture Policy/Guidance, aims to reduce gas flaring in North Dakota by setting policy goals and action items. The primary goals include reducing the volume of flared gas, the number of wells flaring, and the duration of flaring [1]. \n\nKey action items include requiring operators to submit Gas Capture Plans for wells that have not met gas capture goals in the most recent three months, holding semi-annual meetings with midstream gas gathering companies, and conducting annual reviews of gas capture progress [1]. The order also allows the initial horizontal well in a spacing unit to produce at its maximum efficient rate, even if it is not connected to a gas gathering system [1]. \n\nAdditionally, the order establishes specific gas capture goals over time, such as 74% from October 1, 2014, through December 31, 2014, and 85% from November 1, 2016, onward [1]. The Commission also emphasizes collaboration with federal and tribal authorities to ensure clarity and protection of correlative rights for operators on the Fort Berthold Indian Reservation [1].",
+    "secs": 4.21,
+    "answer": "NDIC Order 24665, known as the Gas Capture Policy/Guidance, aims to reduce gas flaring in North Dakota by setting specific policy goals and action items [1]. The primary goals include reducing the volume of flared gas, the number of wells flaring, and the duration of flaring. Key action items include requiring Gas Capture Plans for operators who have not met gas capture goals, holding semi-annual meetings with midstream gas gathering companies, and conducting annual reviews of gas capture progress. The order also allows for the designation of stranded gas under certain conditions and emphasizes that flaring should not be based on well economics. The order outlines specific gas capture goals over time, such as 74% from October 1, 2014, through December 31, 2014, and 85% by later dates.",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -2631,8 +2985,8 @@
       "rows": null
      }
     ],
-    "trace_id": "034a9533f55d9bf9",
-    "cost_usd": 0.000635
+    "trace_id": "3b1a19e5066aef07",
+    "cost_usd": 0.000606
    },
    "checks": {
     "answered": true,
@@ -2650,7 +3004,7 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.23,
+    "secs": 3.64,
     "answer": "Section 38-08-20.1 of the North Dakota Century Code (NDCC) states that upon request by a royalty owner to test an oil and gas meter or measuring device, the commission shall test the meter or measuring device or contract for the testing by a qualified meter tester who is independent of any operator or purchaser of production from the metered well [1].",
     "answered": true,
     "route": "DOCS",
@@ -2711,8 +3065,8 @@
       "rows": null
      }
     ],
-    "trace_id": "67d886dcecd6bbda",
-    "cost_usd": 0.000394
+    "trace_id": "497062b4bdbb6cf0",
+    "cost_usd": 0.000404
    },
    "checks": {
     "answered": true,
@@ -2730,8 +3084,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.96,
-    "answer": "NDAC 43-02-03-27.1 covers requirements for hydraulic fracture stimulation operations. It outlines procedures such as remedial work on defective casing strings, specifications for frac strings and packers, pressure monitoring, pressure relief valves, casing and cement evaluation, pressure testing, and notification requirements to the director [1]. It also includes provisions for maximum treating pressure, visual inspections, and chemical disclosure on the FracFocus registry [2]. Additionally, it addresses unexpected pressure loss or events during stimulation and mandates verbal notification to the director within 24 hours [3].",
+    "secs": 3.88,
+    "answer": "NDAC 43-02-03-27.1 covers the requirements for hydraulic fracture stimulation operations. It outlines procedures such as remedial work on defective casing strings, specifications for frac strings and packers, pressure monitoring, pressure relief valves, casing and cement evaluation, pressure testing, and notification requirements to the director. Additionally, it mandates chemical disclosure on the FracFocus registry within 60 days of the operation [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -2791,8 +3145,8 @@
       "rows": null
      }
     ],
-    "trace_id": "fcbe3813a29ddd47",
-    "cost_usd": 0.000657
+    "trace_id": "7b5714b2cc4b7185",
+    "cost_usd": 0.000651
    },
    "checks": {
     "answered": true,
@@ -2810,8 +3164,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 4.0,
-    "answer": "Section 43-02-03-49 of the North Dakota Administrative Code requires the following:\n\n1. Storage of oil in underground or partially buried tanks or containers is prohibited. Surface oil tanks and production equipment must be leak-free and constructed of materials resistant to the effects of produced fluids or chemicals. Unused tanks and production equipment must be removed from the site or placed into service within one year [1].\n\n2. Dikes must be erected around oil tanks, flowthrough process vessels, and recycle pumps at any new production facility prior to completing any well. These dikes must be constructed of sufficiently impermeable material to provide emergency containment and must be able to contain the total capacity of the largest tank plus one day's fluid production for oil tanks, and the total capacity of the vessel for flowthrough process vessels. The director may lower the required capacity if justified [1].\n\n3. A perimeter berm, at least six inches in height, must be constructed and maintained within 180 days of notification by the commission around all storage facilities and production sites that include storage tanks, have a daily throughput of more than 100 barrels of fluid per day, or include production equipment or load lines not contained within secondary containment dikes. The berm must be made of sufficiently impermeable material to provide emergency containment and divert surface drainage away from the site. The director may grant an extension or modification if conditions prevent timely construction or if other factors provide sufficient environmental protection [1].\n\n4. Numbered weather-resistant security seals must be properly utilized on all oil access valves and access points to secure the tank or battery of tanks [1].",
+    "secs": 4.39,
+    "answer": "Section 43-02-03-49 of the North Dakota Administrative Code (NDAC) outlines requirements for oil production equipment, dikes, and seals. Specifically, it requires the following:\n\n1. **Storage of Oil**: Storage of oil in underground or partially buried tanks or containers is prohibited. Surface oil tanks and production equipment must be leak-free and constructed of materials resistant to the effects of produced fluids or chemicals. Unused tanks and production equipment must be removed from the site or placed into service within one year [1].\n\n2. **Dikes**: Dikes must be erected around oil tanks, flowthrough process vessels, and recycle pumps at any new production facility before completing any well. These dikes must be constructed of sufficiently impermeable material to provide emergency containment. The dikes must be of sufficient dimension to contain the total capacity of the largest tank plus one day's fluid production for oil tanks, and the total capacity of the vessel for flowthrough process vessels. The required capacity of the dike may be lowered by the director if the necessity therefor can be demonstrated [1].\n\n3. **Perimeter Berm**: Within 180 days from the date the operator is notified by the commission, a perimeter berm, at least six inches in height, must be constructed and maintained. The berm must be constructed of sufficiently impermeable material to provide emergency containment and to divert surface drainage away from the site around all storage facilities and production sites that include storage tanks, have a daily throughput of more than 100 barrels of fluid per day, and include production equipment or load lines that are not contained within secondary containment dikes. The director may consider an extension of time to implement these requirements if conditions prevent timely construction, or a modification of these requirements if other factors are present that provide sufficient protection from environmental impacts. Prior to removing any perimeter berm, the operator or owner shall obtain approval by the director [1].\n\n4. **Security Seals**: Numbered weather-resistant security seals must be properly utilized on all oil access valves and access points to secure the tank or battery of tanks [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -2871,8 +3225,8 @@
       "rows": null
      }
     ],
-    "trace_id": "9215d7c2f2329a18",
-    "cost_usd": 0.000887
+    "trace_id": "3b9ff6980a0ffe21",
+    "cost_usd": 0.000956
    },
    "checks": {
     "answered": true,
@@ -2890,8 +3244,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.67,
-    "answer": "Section 38-08-07 of the North Dakota Century Code (NDCC) outlines the authority of the commission to set spacing units for oil and gas pools. The commission may establish spacing units to prevent waste, avoid unnecessary wells, and protect correlative rights. Spacing units must be uniform in size and shape for the entire pool, though the commission can divide a pool into zones with different spacing units if necessary [1]. The size and shape of spacing units must promote efficient and economical development of the pool [1]. Orders establishing spacing units must specify the size, shape, and well location for each unit [1]. The commission may also permit exceptions to well locations if drilling at the prescribed location is impractical or unnecessary, provided suitable provisions are included to ensure equitable production [1]. Additionally, spacing unit orders must cover all lands believed to be underlaid by the pool and can be modified over time to include new areas or adjust unit sizes [1].",
+    "secs": 4.28,
+    "answer": "Section 38-08-07 of the North Dakota Century Code (NDCC) outlines the authority of the commission to set spacing units for oil and gas pools. The key points are as follows:\n\n1. The commission may establish spacing units to prevent waste, avoid unnecessary wells, or protect correlative rights. These units must be uniform in size and shape for the entire pool, though exceptions can be made for zones within the pool [1].\n\n2. Spacing units must be designed to ensure the efficient and economical development of the pool [1].\n\n3. Orders establishing spacing units must specify the size, shape, and location of wells in accordance with a uniform plan. Applications for exceptions to these locations are allowed under certain conditions, such as if a well drilled at the prescribed location would not produce in paying quantities or if surface conditions pose a burden or hazard [1].\n\n4. Spacing unit orders must cover all lands believed to be underlaid by the pool and can be modified over time to include additional areas or adjust unit sizes to prevent waste or protect rights [1].\n\n5. The section also references related administrative code provisions, such as NDAC 43-02-03-18.1, which provides additional details on exception well locations and the application process [3].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -2951,8 +3305,8 @@
       "rows": null
      }
     ],
-    "trace_id": "0f6d43e78890f878",
-    "cost_usd": 0.000631
+    "trace_id": "3a82720f9dbf278f",
+    "cost_usd": 0.000682
    },
    "checks": {
     "answered": true,
@@ -2970,8 +3324,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.41,
-    "answer": "NDAC 43-02-03-53.2 addresses the siting of saltwater handling facilities. It states that all such facilities must be located in a manner that avoids geologically or hydrologically sensitive areas [1].",
+    "secs": 3.63,
+    "answer": "NDAC 43-02-03-53.2 addresses the siting of saltwater handling facilities. It states that all saltwater handling facilities must be sited in such a fashion that they are not located in a geologically or hydrologically sensitive area [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -3031,8 +3385,8 @@
       "rows": null
      }
     ],
-    "trace_id": "4b03cc97f8370fcb",
-    "cost_usd": 0.0005
+    "trace_id": "680128465b1fc028",
+    "cost_usd": 0.000515
    },
    "checks": {
     "answered": true,
@@ -3050,8 +3404,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.8,
-    "answer": "Section 38-08-04.12 of the North Dakota Century Code addresses the reclamation of land disturbed by oil and gas activities. It requires that any land affected by the construction of well sites, treating plants, saltwater handling facilities, access roads, underground gathering pipelines, and associated facilities must be reclaimed as close as practicable to its original condition before the disturbance occurred [1]. The section also allows the commission, with the consent of the appropriate government land manager or surface owner, to waive the reclamation requirement for a site and access road after a well is plugged or a facility is decommissioned. This waiver must be recorded with the county recorder [1]. Additionally, the section clarifies that it does not require the removal of a properly reclaimed reserve pit or a properly abandoned underground gathering pipeline [1]. \n\nFurther details on reclamation procedures are outlined in NDAC 43-02-03-34.1, which specifies that reclamation must occur within a reasonable time, not exceeding one year, after a well is plugged or a facility is decommissioned [3]. The operator must file a reclamation plan with the director, obtain approval, and provide a copy to the surface owner. The reclamation process includes removing equipment, waste, and debris, reshaping the site to its original contour, and revegetating the area with native species or according to the specifications of the land manager or surface owner [3].",
+    "secs": 4.5,
+    "answer": "Section 38-08-04.12 of the North Dakota Century Code (NDCC) addresses the reclamation of land disturbed by oil and gas activities. Specifically, it requires that any land disturbed by the construction of well sites, treating plants, saltwater handling facilities, access roads, underground gathering pipelines, and associated facilities must be reclaimed as close as practicable to its original condition before the disturbance [1]. The commission may waive the reclamation requirement for a site and access road after a well is plugged or a facility is decommissioned, provided there is consent from the appropriate government land manager or surface owner. This waiver must be recorded with the county recorder [1]. \n\nAdditionally, the section clarifies that it does not require the removal of a properly reclaimed reserve pit or a properly abandoned underground gathering pipeline [1]. Legal proceedings under this section are restricted until all administrative remedies have been exhausted [1]. \n\nThe North Dakota Administrative Code (NDAC) 43-02-03-34.1 further elaborates on the reclamation process, specifying that reclamation must occur within one year after a well is plugged or a facility is decommissioned [3]. Operators must file a reclamation plan with the director, obtain approval, and provide a copy to the surface owner at least ten days before work begins [3]. The reclamation plan must include details such as the name and address of the reclamation contractor, the surface owner, a description of the proposed work, and reseeding plans if applicable [3]. \n\nAfter reclamation, the operator must file a notice with the director within thirty days, reporting the work performed [3]. The director may also waive the reclamation requirement with the consent of the appropriate government land manager or surface owner, and this waiver must be recorded in the county where the site or road is located [3].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -3111,8 +3465,8 @@
       "rows": null
      }
     ],
-    "trace_id": "78f0f3b51db9ddba",
-    "cost_usd": 0.000647
+    "trace_id": "341d1ef34c642046",
+    "cost_usd": 0.000708
    },
    "checks": {
     "answered": true,
@@ -3130,8 +3484,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 4.46,
-    "answer": "Section 43-02-03-29.1 of the North Dakota Administrative Code covers regulations for crude oil and produced water underground gathering pipelines. It outlines requirements for the design, construction, operation, and reclamation of these pipelines, as well as associated above-ground equipment [1]. Key aspects include:\n\n1. **Application**: The section applies to underground gathering pipelines designed to transport crude oil or produced water from production facilities for disposal, storage, or sale. It does not apply to flow lines, injection pipelines, or piping within a well site [1].\n\n2. **Definitions**: It provides specific definitions for terms such as \"crude oil or produced water underground gathering pipeline,\" \"new construction,\" \"pipeline repair,\" and \"gathering system\" [1].\n\n3. **Notifications**: Pipeline owners must notify the director before commencing new construction, including submitting detailed information such as the proposed route, pipeline specifications, and burial depth [1].\n\n4. **Design and Construction**: Pipelines must be leak-free, corrosion-resistant, and installed in a manner that minimizes environmental and agricultural impacts. Specific guidelines are provided for trenching, backfilling, and cover depths [3].\n\n5. **Pipeline Reclamation**: Reclamation requirements include returning topsoil and subsoil to the right-of-way and ensuring the area is stabilized to prevent erosion or cave-ins [4].\n\n6. **Inspection**: All new pipelines must be inspected by third-party independent inspectors who are not affiliated with the pipeline owner or contractor [5].\n\n7. **Associated Pipeline Facilities**: Above-ground equipment must be installed at least 500 feet from occupied dwellings unless otherwise agreed. Dikes must be constructed around tanks to contain spills [5].\n\n8. **As-Built Documentation**: Pipeline owners must submit a GIS layer showing the pipeline's location and associated equipment within 180 days of service [5].",
+    "secs": 3.98,
+    "answer": "Section 43-02-03-29.1 of the North Dakota Administrative Code (NDAC) covers the regulations for crude oil and produced water underground gathering pipelines. It outlines the application of the section, definitions, notifications, design and construction requirements, pipeline reclamation, inspection procedures, and associated pipeline facilities [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -3191,8 +3545,8 @@
       "rows": null
      }
     ],
-    "trace_id": "2f178caf9c60ea8e",
-    "cost_usd": 0.001035
+    "trace_id": "9bd94e00407dc7be",
+    "cost_usd": 0.000856
    },
    "checks": {
     "answered": true,
@@ -3210,8 +3564,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.63,
-    "answer": "Yes, saltwater disposal facilities in North Dakota require approval before they are built. A permit from the director is necessary for the construction of a saltwater handling facility, and the permit application must be submitted and approved prior to construction [4]. Additionally, the facility must meet specific construction and operational requirements, including environmental protection measures and bonding [1].",
+    "secs": 4.11,
+    "answer": "Yes, saltwater disposal facilities in North Dakota require approval before they are built. A permit must be obtained from the director prior to construction [4]. Additionally, the facility must meet specific construction and operational requirements, including submitting detailed information such as a schematic drawing of the site, plat, and other conditions set by the director [4]. Facilities existing before October 1, 2016, had 90 days from notification to submit the required information for approval [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -3222,7 +3576,7 @@
       "snippet": "43-02-03-53. Saltwater handling facilities. 1. A saltwater handling facility may not be constructed without obtaining a permit from the director. Saltwater handling facilities in existence prior to October 1, 2016, which are not currently bonded as an appurtenance to a well or treating plant, have n",
       "document_id": 1,
       "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-      "score": 0.691,
+      "score": 0.683,
       "columns": null,
       "rows": null
      },
@@ -3233,7 +3587,7 @@
       "snippet": "43-02-03-53.3. Saltwater handling facility construction and operation requirements - Bond (cont.) manner as to prevent leaks, spills, and fires. Discharged liquids or brines must be properly removed and may not be allowed to remain standing within or outside of any diked areas. All such incidents mu",
       "document_id": 1,
       "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-      "score": 0.673,
+      "score": 0.67,
       "columns": null,
       "rows": null
      },
@@ -3244,7 +3598,7 @@
       "snippet": "43-02-03-19.3. Earthen pits and receptacles. Except as otherwise provided in this section and sections 43-02-03-19.4, 43-02-03-19.5, and 43-02-03-51.3, no saltwater, drilling mud, crude oil, waste oil, or other waste may be stored in earthen pits or open receptacles except in an emergency and upon a",
       "document_id": 1,
       "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-      "score": 0.408,
+      "score": 0.4,
       "columns": null,
       "rows": null
      },
@@ -3255,7 +3609,7 @@
       "snippet": "43-02-03-53.1. Saltwater handling facility permit requirements. 1. A permit for construction of a saltwater handling facility, saltwater handling facility site, or access road must be approved by the director prior to construction. The saltwater handling facility permit application must be submitted",
       "document_id": 1,
       "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-      "score": 0.697,
+      "score": 0.702,
       "columns": null,
       "rows": null
      },
@@ -3266,13 +3620,13 @@
       "snippet": "43-02-03-53.2. Saltwater handling facility siting. All saltwater handling facilities must be sited in such a fashion that they are not located in a geologically or hydrologically sensitive area. History: Effective October 1, 2016. General Authority: NDCC 38-08-04 Law Implemented: NDCC 38-08-04",
       "document_id": 1,
       "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-      "score": 0.675,
+      "score": 0.67,
       "columns": null,
       "rows": null
      }
     ],
-    "trace_id": "dec3c29b6929af11",
-    "cost_usd": 0.00073
+    "trace_id": "54ce222b23cf02ae",
+    "cost_usd": 0.000757
    },
    "checks": {
     "answered": true,
@@ -3290,8 +3644,8 @@
    "answerable": true,
    "got": {
     "status": 200,
-    "secs": 3.35,
-    "answer": "A well's monthly water production must be measured using properly calibrated meter measurements, tank measurements, or an alternate measurement method approved by the director [1].",
+    "secs": 3.93,
+    "answer": "A well's monthly water production must be measured using properly calibrated meter measurements, tank measurements, or an alternate measurement method approved by the director [1]. The method used must ensure reasonably accurate production volumes, and the water production must be allocated back to individual wells on a monthly basis [1].",
     "answered": true,
     "route": "DOCS",
     "citations": [
@@ -3351,8 +3705,8 @@
       "rows": null
      }
     ],
-    "trace_id": "76b9a554726a0e9d",
-    "cost_usd": 0.000647
+    "trace_id": "e73d8c0f57752ea0",
+    "cost_usd": 0.000674
    },
    "checks": {
     "answered": true,
@@ -3374,7 +3728,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.48,
+      "secs": 3.99,
       "answer": "Coteau Hydrocarbons spudded 4 wells in 2018 [1].",
       "answered": true,
       "route": "SQL",
@@ -3397,8 +3751,8 @@
         ]
        }
       ],
-      "trace_id": "723772c9303d3a84",
-      "cost_usd": 0.000577
+      "trace_id": "b07c45204ff83049",
+      "cost_usd": 0.000592
      },
      "checks": {
       "answered": true,
@@ -3415,7 +3769,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.6,
+      "secs": 4.13,
       "answer": "Coteau Hydrocarbons spudded 5 wells in 2020 [1].",
       "answered": true,
       "route": "SQL",
@@ -3438,8 +3792,8 @@
         ]
        }
       ],
-      "trace_id": "691218adb0b447b0",
-      "cost_usd": 0.000641
+      "trace_id": "962a6f0b1ecbc7dd",
+      "cost_usd": 0.000656
      },
      "checks": {
       "answered": true,
@@ -3461,7 +3815,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.35,
+      "secs": 3.82,
       "answer": "There are 400 wells in the database [1].",
       "answered": true,
       "route": "SQL",
@@ -3484,8 +3838,8 @@
         ]
        }
       ],
-      "trace_id": "5f65794a23e0759b",
-      "cost_usd": 0.000512
+      "trace_id": "63513ec4fdab75f9",
+      "cost_usd": 0.000527
      },
      "checks": {
       "answered": true,
@@ -3502,7 +3856,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.43,
+      "secs": 3.97,
       "answer": "There are 116 wells in McKenzie County [1].",
       "answered": true,
       "route": "SQL",
@@ -3525,8 +3879,8 @@
         ]
        }
       ],
-      "trace_id": "0121eb02d1fa3ba2",
-      "cost_usd": 0.000554
+      "trace_id": "809ee7aa948f5da3",
+      "cost_usd": 0.000569
      },
      "checks": {
       "answered": true,
@@ -3543,7 +3897,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.57,
+      "secs": 3.91,
       "answer": "There are 88 active wells in McKenzie County [1].",
       "answered": true,
       "route": "SQL",
@@ -3566,8 +3920,8 @@
         ]
        }
       ],
-      "trace_id": "274a108cbfd2e7c0",
-      "cost_usd": 0.000586
+      "trace_id": "c25a3dcbe7c2a0c1",
+      "cost_usd": 0.000601
      },
      "checks": {
       "answered": true,
@@ -3589,37 +3943,331 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.5,
-      "answer": "The deepest well is Aamodt 3-31H, with a total depth of 26,999 feet. It is operated by Coteau Hydrocarbons LLC [1].",
+      "secs": 4.17,
+      "answer": "The deepest well is Aamodt 3-31H, with a total depth of 26,999 feet [1].",
       "answered": true,
       "route": "SQL",
       "citations": [
        {
         "n": 1,
         "kind": "database",
-        "title": "Database query (1 rows)",
-        "snippet": "SELECT w.well_name, w.api_number, o.canonical_name AS operator, w.total_depth_ft FROM wells w\nJOIN operators o ON o.id = w.operator_id\nORDER BY w.total_depth_ft DESC NULLS LAST LIMIT 1",
+        "title": "Database query (50 rows)",
+        "snippet": "SELECT w.well_name, w.api_number, w.total_depth_ft, w.tvd_ft FROM wells w ORDER BY w.total_depth_ft DESC NULLS LAST LIMIT 50",
         "document_id": null,
         "source_url": null,
         "score": null,
         "columns": [
          "well_name",
          "api_number",
-         "operator",
-         "total_depth_ft"
+         "total_depth_ft",
+         "tvd_ft"
         ],
         "rows": [
          [
           "Aamodt 3-31H",
           "33-053-27574-00-00",
-          "Coteau Hydrocarbons LLC",
-          26999
+          26999,
+          11109
+         ],
+         [
+          "Lunde 1-23H",
+          "33-053-30483-00-00",
+          26948,
+          10999
+         ],
+         [
+          "Ostby 7-2H",
+          "33-053-41667-00-00",
+          26910,
+          10960
+         ],
+         [
+          "Moen 7-32H",
+          "33-053-40573-00-00",
+          26907,
+          11130
+         ],
+         [
+          "Hovde 7-8H",
+          "33-053-17921-00-00",
+          26907,
+          10946
+         ],
+         [
+          "Moen 5-19H",
+          "33-053-24872-00-00",
+          26853,
+          11007
+         ],
+         [
+          "Rasmusson 5-13H",
+          "33-053-17170-00-00",
+          26761,
+          11118
+         ],
+         [
+          "Sandvik 6-34H",
+          "33-105-33797-00-00",
+          26749,
+          10814
+         ],
+         [
+          "Lunde 7-30H",
+          "33-053-29220-00-00",
+          26741,
+          10748
+         ],
+         [
+          "Sandvik 5-36H",
+          "33-053-29590-00-00",
+          26734,
+          10788
+         ],
+         [
+          "Skaar 1-28H",
+          "33-053-18080-00-00",
+          26711,
+          10824
+         ],
+         [
+          "Aamodt 5-4H",
+          "33-105-27748-00-00",
+          26683,
+          10885
+         ],
+         [
+          "Hovde 8-5H",
+          "33-053-16097-00-00",
+          26680,
+          11120
+         ],
+         [
+          "Dahl 8-33H",
+          "33-053-36577-00-00",
+          26655,
+          11057
+         ],
+         [
+          "Skaar 3-8H",
+          "33-105-27444-00-00",
+          26652,
+          10869
+         ],
+         [
+          "Solberg 6-11H",
+          "33-053-29740-00-00",
+          26639,
+          10676
+         ],
+         [
+          "Rolfsrud 7-29H",
+          "33-053-15672-00-00",
+          26602,
+          11164
+         ],
+         [
+          "Halvorson 8-35H",
+          "33-105-15282-00-00",
+          26588,
+          10816
+         ],
+         [
+          "Tveit 3-28H",
+          "33-105-32454-00-00",
+          26558,
+          10682
+         ],
+         [
+          "Kjelstad 6-34H",
+          "33-105-39840-00-00",
+          26557,
+          10829
+         ],
+         [
+          "Fossum 5-10H",
+          "33-053-25136-00-00",
+          26549,
+          11095
+         ],
+         [
+          "Lindvig 6-27H",
+          "33-105-32297-00-00",
+          26542,
+          10698
+         ],
+         [
+          "Vangsness 3-24H",
+          "33-053-31245-00-00",
+          26487,
+          10922
+         ],
+         [
+          "Thorson 1-15H",
+          "33-105-32354-00-00",
+          26471,
+          10811
+         ],
+         [
+          "Ostby 3-35H",
+          "33-053-25407-00-00",
+          26469,
+          10709
+         ],
+         [
+          "Sandvik 7-7H",
+          "33-053-40297-00-00",
+          26444,
+          10910
+         ],
+         [
+          "Engebretson 7-12H",
+          "33-053-28558-00-00",
+          26409,
+          10963
+         ],
+         [
+          "Kjelstad 3-5H",
+          "33-053-17561-00-00",
+          26404,
+          10937
+         ],
+         [
+          "Engebretson 7-22H",
+          "33-061-33187-00-00",
+          26396,
+          10449
+         ],
+         [
+          "Solberg 8-1H",
+          "33-053-16385-00-00",
+          26374,
+          10946
+         ],
+         [
+          "Kjelstad 7-24H",
+          "33-053-22879-00-00",
+          26363,
+          10755
+         ],
+         [
+          "Dahl 3-33H",
+          "33-061-28434-00-00",
+          26355,
+          10371
+         ],
+         [
+          "Lunde 4-29H",
+          "33-025-40182-00-00",
+          26346,
+          10749
+         ],
+         [
+          "Engebretson 2-8H",
+          "33-061-36876-00-00",
+          26337,
+          10343
+         ],
+         [
+          "Lindvig 7-16H",
+          "33-105-17577-00-00",
+          26326,
+          10692
+         ],
+         [
+          "Sandvik 5-4H",
+          "33-053-22642-00-00",
+          26323,
+          10831
+         ],
+         [
+          "Strand 3-6H",
+          "33-061-25962-00-00",
+          26286,
+          10359
+         ],
+         [
+          "Sandvik 4-24H",
+          "33-053-17074-00-00",
+          26277,
+          10724
+         ],
+         [
+          "Sandvik 4-20H",
+          "33-061-41527-00-00",
+          26275,
+          10481
+         ],
+         [
+          "Rasmusson 2-29H",
+          "33-061-27708-00-00",
+          26258,
+          10327
+         ],
+         [
+          "Skaar 4-10H",
+          "33-061-23858-00-00",
+          26251,
+          10360
+         ],
+         [
+          "Rasmusson 1-12H",
+          "33-061-41823-00-00",
+          26249,
+          10301
+         ],
+         [
+          "Kjelstad 4-12H",
+          "33-025-19525-00-00",
+          26244,
+          10512
+         ],
+         [
+          "Dahl 8-18H",
+          "33-025-23936-00-00",
+          26242,
+          10761
+         ],
+         [
+          "Lunde 6-28H",
+          "33-025-21070-00-00",
+          26239,
+          10436
+         ],
+         [
+          "Thorson 6-30H",
+          "33-105-21655-00-00",
+          26233,
+          10587
+         ],
+         [
+          "Dahl 7-32H",
+          "33-105-29885-00-00",
+          26144,
+          10498
+         ],
+         [
+          "Solberg 3-8H",
+          "33-061-26732-00-00",
+          26064,
+          10451
+         ],
+         [
+          "Tveit 5-30H",
+          "33-105-24234-00-00",
+          26017,
+          10494
+         ],
+         [
+          "Moen 6-3H",
+          "33-061-29246-00-00",
+          26005,
+          10351
          ]
         ]
        }
       ],
-      "trace_id": "77642fd67b5e7287",
-      "cost_usd": 0.000569
+      "trace_id": "9070cce559f13990",
+      "cost_usd": 0.000886
      },
      "checks": {
       "answered": true,
@@ -3636,7 +4284,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 1.88,
+      "secs": 3.23,
       "answer": "The well Aamodt 3-31H is operated by Coteau Hydrocarbons LLC [1].",
       "answered": true,
       "route": "SQL",
@@ -3644,29 +4292,45 @@
        {
         "n": 1,
         "kind": "database",
-        "title": "Database query (1 rows)",
-        "snippet": "SELECT w.well_name, w.api_number, o.canonical_name AS operator, w.total_depth_ft FROM wells w\nJOIN operators o ON o.id = w.operator_id\nORDER BY w.total_depth_ft DESC NULLS LAST LIMIT 1",
+        "title": "Well records (1)",
+        "snippet": "\n    SELECT w.api_number, w.well_name, o.canonical_name AS operator, w.county_code,\n           w.field_name, w.formation, w.spud_date, w.status, w.total_depth_ft, w.tvd_ft,\n           w.latitude, w.longitude\n    FROM wells w LEFT JOIN operators o ON o.id = w.operator_id\n WHERE lower(trim(w.well_name)) = lower(trim(:value))",
         "document_id": null,
         "source_url": null,
         "score": null,
         "columns": [
-         "well_name",
          "api_number",
+         "well_name",
          "operator",
-         "total_depth_ft"
+         "county_code",
+         "field_name",
+         "formation",
+         "spud_date",
+         "status",
+         "total_depth_ft",
+         "tvd_ft",
+         "latitude",
+         "longitude"
         ],
         "rows": [
          [
-          "Aamodt 3-31H",
           "33-053-27574-00-00",
+          "Aamodt 3-31H",
           "Coteau Hydrocarbons LLC",
-          26999
+          "053",
+          "Banks",
+          "Bakken",
+          "2015-07-09",
+          "Active",
+          26999,
+          11109,
+          47.72645,
+          -103.67204
          ]
         ]
        }
       ],
-      "trace_id": "21df3e4a11b2bda3",
-      "cost_usd": 0.000177
+      "trace_id": "6ea3d3181f2f3147",
+      "cost_usd": 0.001025
      },
      "checks": {
       "answered": true,
@@ -3683,7 +4347,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 2.73,
+      "secs": 2.38,
       "answer": "The well Aamodt 3-31H was spudded on July 9, 2015 [1].",
       "answered": true,
       "route": "SQL",
@@ -3728,8 +4392,8 @@
         ]
        }
       ],
-      "trace_id": "270d75f287cdeea3",
-      "cost_usd": 0.000398
+      "trace_id": "9c9da765f2becc54",
+      "cost_usd": 0.000205
      },
      "checks": {
       "answered": true,
@@ -3751,7 +4415,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.65,
+      "secs": 3.98,
       "answer": "The operator with the most wells in Dunn County is Williston Basin Exploration LP, with 10 wells [1].",
       "answered": true,
       "route": "SQL",
@@ -3760,7 +4424,7 @@
         "n": 1,
         "kind": "database",
         "title": "Database query (1 rows)",
-        "snippet": "SELECT o.canonical_name AS operator, COUNT(*) AS well_count FROM wells w\nJOIN operators o ON o.id = w.operator_id WHERE w.county_code = '025'\nGROUP BY o.canonical_name ORDER BY well_count DESC LIMIT 1",
+        "snippet": "SELECT o.canonical_name AS operator, COUNT(*) AS well_count FROM wells w\nJOIN operators o ON o.id = w.operator_id\nWHERE w.county_code = '025'\nGROUP BY o.canonical_name\nORDER BY well_count DESC\nLIMIT 1",
         "document_id": null,
         "source_url": null,
         "score": null,
@@ -3776,8 +4440,8 @@
         ]
        }
       ],
-      "trace_id": "73cd5edc884fbcfc",
-      "cost_usd": 0.000554
+      "trace_id": "ebbf555570fb1aff",
+      "cost_usd": 0.000571
      },
      "checks": {
       "answered": true,
@@ -3794,7 +4458,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.48,
+      "secs": 3.97,
       "answer": "Williston Basin Exploration LP has a total of 43 wells [1].",
       "answered": true,
       "route": "SQL",
@@ -3817,8 +4481,8 @@
         ]
        }
       ],
-      "trace_id": "1061c4bddcd73e43",
-      "cost_usd": 0.000598
+      "trace_id": "97cdd35dad1b47df",
+      "cost_usd": 0.000615
      },
      "checks": {
       "answered": true,
@@ -3840,8 +4504,8 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.5,
-      "answer": "The operator with the most plugged and abandoned wells is Prairie Ridge Energy LLC, with 6 such wells [1].",
+      "secs": 3.92,
+      "answer": "The operator with the most plugged and abandoned wells is Prairie Ridge Energy LLC, with a total of 6 wells [1].",
       "answered": true,
       "route": "SQL",
       "citations": [
@@ -3849,13 +4513,13 @@
         "n": 1,
         "kind": "database",
         "title": "Database query (1 rows)",
-        "snippet": "SELECT o.canonical_name AS operator, COUNT(*) AS plugged_abandoned_wells FROM wells w\nJOIN operators o ON o.id = w.operator_id WHERE w.status = 'Plugged & Abandoned'\nGROUP BY o.canonical_name ORDER BY plugged_abandoned_wells DESC LIMIT 1",
+        "snippet": "SELECT o.canonical_name AS operator, COUNT(*) AS plugged_and_abandoned_wells FROM wells w\nJOIN operators o ON o.id = w.operator_id WHERE w.status = 'Plugged & Abandoned'\nGROUP BY o.canonical_name ORDER BY plugged_and_abandoned_wells DESC LIMIT 1",
         "document_id": null,
         "source_url": null,
         "score": null,
         "columns": [
          "operator",
-         "plugged_abandoned_wells"
+         "plugged_and_abandoned_wells"
         ],
         "rows": [
          [
@@ -3865,8 +4529,8 @@
         ]
        }
       ],
-      "trace_id": "ce3afb570912b7a1",
-      "cost_usd": 0.000558
+      "trace_id": "f70fec1ba5f288b7",
+      "cost_usd": 0.000576
      },
      "checks": {
       "answered": true,
@@ -3883,7 +4547,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.57,
+      "secs": 4.04,
       "answer": "Prairie Ridge Energy LLC has 41 active wells [1].",
       "answered": true,
       "route": "SQL",
@@ -3906,8 +4570,8 @@
         ]
        }
       ],
-      "trace_id": "f2a6026f85302716",
-      "cost_usd": 0.000604
+      "trace_id": "41097b3ddbb0744a",
+      "cost_usd": 0.000622
      },
      "checks": {
       "answered": true,
@@ -3929,7 +4593,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 2.26,
+      "secs": 2.75,
       "answer": "Here is the well information [1]: Halvorson 5-20H (API 33-053-33688-00-00); operator: Badlands Operating Company; location: McKenzie County (code 053); field: Banks; formation: Bakken; spud date: 2016-10-31; status: Inactive; total depth: 16,610 ft; true vertical depth: 10,928 ft.",
       "answered": true,
       "route": "SQL",
@@ -3974,7 +4638,7 @@
         ]
        }
       ],
-      "trace_id": "851ba1c3fa4eef27",
+      "trace_id": "8cdd9779874eae99",
       "cost_usd": 0.0
      },
      "checks": {
@@ -3992,7 +4656,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 1.89,
+      "secs": 2.34,
       "answer": "The well Halvorson 5-20H was spudded on 2016-10-31 [1].",
       "answered": true,
       "route": "SQL",
@@ -4037,8 +4701,8 @@
         ]
        }
       ],
-      "trace_id": "97d7b41c9ffa8fd7",
-      "cost_usd": 0.000209
+      "trace_id": "feb297e9835af4f0",
+      "cost_usd": 0.000214
      },
      "checks": {
       "answered": true,
@@ -4055,7 +4719,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 1.88,
+      "secs": 2.36,
       "answer": "The total depth of the well Halvorson 5-20H is 16,610 ft [1].",
       "answered": true,
       "route": "SQL",
@@ -4100,8 +4764,8 @@
         ]
        }
       ],
-      "trace_id": "7f81d451aa034147",
-      "cost_usd": 0.000215
+      "trace_id": "06f577daefd96891",
+      "cost_usd": 0.00022
      },
      "checks": {
       "answered": true,
@@ -4123,8 +4787,8 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.58,
-      "answer": "The county that produced the most oil in 2024 was McKenzie County (county code 053), with a total production of 3,088,854 barrels [1].",
+      "secs": 4.16,
+      "answer": "The county that produced the most oil in 2024 was McKenzie County (county code 053), with a total production of 3,088,854 barrels of oil [1].",
       "answered": true,
       "route": "SQL",
       "citations": [
@@ -4148,8 +4812,8 @@
         ]
        }
       ],
-      "trace_id": "befd21fccc7d5e77",
-      "cost_usd": 0.000595
+      "trace_id": "bfad420a4b78e959",
+      "cost_usd": 0.000611
      },
      "checks": {
       "answered": true,
@@ -4166,8 +4830,8 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.71,
-      "answer": "The county that produced the second most oil in 2024 was Williams County (county code 105), with a total production of 1,837,203 barrels [1].",
+      "secs": 4.14,
+      "answer": "The county that produced the second most oil in 2024 was Williams County (county code 105), with a total production of 1,837,203 barrels of oil [1].",
       "answered": true,
       "route": "SQL",
       "citations": [
@@ -4191,8 +4855,8 @@
         ]
        }
       ],
-      "trace_id": "29a2cbb46df29726",
-      "cost_usd": 0.000686
+      "trace_id": "78c7415549362809",
+      "cost_usd": 0.000703
      },
      "checks": {
       "answered": true,
@@ -4217,7 +4881,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 2.14,
+      "secs": 2.63,
       "answer": "North Dakota law allows associated gas to be flared for one year from the well's first-production date, subject to Industrial Commission rules. After that period, flaring must cease unless a listed alternative or applicable exemption applies. The clock starts at first production, not the spud date. [1]",
       "answered": true,
       "route": "DOCS",
@@ -4234,7 +4898,7 @@
         "rows": null
        }
       ],
-      "trace_id": "5478006e799fd1c0",
+      "trace_id": "e4f624cdca7f5059",
       "cost_usd": 0.0
      },
      "checks": {
@@ -4256,8 +4920,8 @@
      ],
      "got": {
       "status": 200,
-      "secs": 1.93,
-      "answer": "The one-year period for flaring gas starts from the well's first production date, not the spud date [1].",
+      "secs": 2.37,
+      "answer": "The one-year period for flaring gas starts from the date of first production from the well [1].",
       "answered": true,
       "route": "DOCS",
       "citations": [
@@ -4273,8 +4937,8 @@
         "rows": null
        }
       ],
-      "trace_id": "3ef08f8455d348dd",
-      "cost_usd": 0.000243
+      "trace_id": "3c66bf94078cad52",
+      "cost_usd": 0.000246
      },
      "checks": {
       "answered": true,
@@ -4300,7 +4964,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.7,
+      "secs": 4.14,
       "answer": "A company must provide a surety bond or cash bond before it starts building a well site. The bond amount is typically $50,000 for a single well, though wells drilled to a total depth of less than 2,000 feet may be bonded for a lesser amount if approved by the director [1]. Alternative forms of security may also be approved by the commission after notice and hearing [1].",
       "answered": true,
       "route": "DOCS",
@@ -4361,8 +5025,8 @@
         "rows": null
        }
       ],
-      "trace_id": "de4a2a8c0ac78c8e",
-      "cost_usd": 0.000803
+      "trace_id": "fb8ad8aceba90b5c",
+      "cost_usd": 0.000813
      },
      "checks": {
       "answered": true,
@@ -4383,7 +5047,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 1.9,
+      "secs": 2.41,
       "answer": "Yes, there is an exception for shallow wells. Wells drilled to a total depth of less than 2,000 feet may be bonded for a lesser amount if approved by the director [1].",
       "answered": true,
       "route": "DOCS",
@@ -4400,8 +5064,8 @@
         "rows": null
        }
       ],
-      "trace_id": "388b4cb1a08b8142",
-      "cost_usd": 0.000275
+      "trace_id": "375e7f116c9a8514",
+      "cost_usd": 0.00028
      },
      "checks": {
       "answered": true,
@@ -4427,8 +5091,8 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.76,
-      "answer": "NDAC 43-02-03-40 requires that each operator take a gas-oil ratio test within thirty days following the completion or recompletion of an oil well [1]. The test must be conducted using standard industry practices unless otherwise specified by the director. The initial gas-oil ratio must be reported on the well completion or recompletion report (form 6 or form provided by the commission). Subsequent tests must be performed when the producing pool appears to have reached bubble point, and additional tests may be required after the discovery of a new pool as directed by the director or provided for in field rules. During tests, each well shall be produced at a maximum efficient rate. The director may shut in any well for failure to make such a test until a satisfactory test can be made or a satisfactory explanation is given. The results of all gas-oil ratio tests must be submitted to the director on form 9, accompanied by a statement that the data is true and correct [1].",
+      "secs": 4.23,
+      "answer": "NDAC 43-02-03-40 requires that each operator take a gas-oil ratio test within thirty days following the completion or recompletion of an oil well. The test must be conducted using standard industry practices unless otherwise specified by the director. The initial gas-oil ratio must be reported on the well completion or recompletion report (form 6 or form provided by the commission). Subsequent tests must be performed when the producing pool appears to have reached bubble point. After the discovery of a new pool, additional tests may be required as directed by the director or provided for in field rules. During tests, each well must be produced at a maximum efficient rate. The director may shut in any well for failure to make such a test until a satisfactory test can be made or a satisfactory explanation is given. The results of all gas-oil ratio tests must be submitted to the director on form 9, accompanied by a statement that the data is true and correct [1].",
       "answered": true,
       "route": "DOCS",
       "citations": [
@@ -4488,8 +5152,8 @@
         "rows": null
        }
       ],
-      "trace_id": "be4acddd018a2b87",
-      "cost_usd": 0.000765
+      "trace_id": "7c343d6fb9274279",
+      "cost_usd": 0.000774
      },
      "checks": {
       "answered": true,
@@ -4510,8 +5174,8 @@
      ],
      "got": {
       "status": 200,
-      "secs": 1.93,
-      "answer": "Yes, NDAC 43-02-03-40 applies to both completed and recompleted wells. It requires that each operator take a gas-oil ratio test within thirty days following the completion or recompletion of an oil well [1].",
+      "secs": 2.47,
+      "answer": "Yes, NDAC 43-02-03-40 applies to both completed and recompleted wells. The regulation explicitly states that each operator must take a gas-oil ratio test within thirty days following the completion or recompletion of an oil well [1].",
       "answered": true,
       "route": "DOCS",
       "citations": [
@@ -4527,8 +5191,8 @@
         "rows": null
        }
       ],
-      "trace_id": "5fdce2c0b14823ce",
-      "cost_usd": 0.000256
+      "trace_id": "0061c94861dc6c72",
+      "cost_usd": 0.000262
      },
      "checks": {
       "answered": true,
@@ -4551,7 +5215,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.35,
+      "secs": 3.88,
       "answer": "There are 82 wells in Williams County [1].",
       "answered": true,
       "route": "SQL",
@@ -4574,8 +5238,8 @@
         ]
        }
       ],
-      "trace_id": "5c2f949e25a20f88",
-      "cost_usd": 0.000521
+      "trace_id": "886d5acaeaca48ac",
+      "cost_usd": 0.000536
      },
      "checks": {
       "answered": true,
@@ -4595,8 +5259,8 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.44,
-      "answer": "Yes, pits that hold saltwater need to be fenced. According to the regulations, all open pits and ponds which contain saltwater must be fenced [1]. Additionally, saltwater handling facility sites or appropriate parts thereof must be fenced if required by the director [4].",
+      "secs": 3.89,
+      "answer": "Yes, pits that hold saltwater need to be fenced. According to NDAC 43-02-03-19.1, all open pits and ponds which contain saltwater must be fenced [1].",
       "answered": true,
       "route": "DOCS",
       "citations": [
@@ -4607,7 +5271,7 @@
         "snippet": "43-02-03-19.1. Fencing, screening, and netting of drilling and reserve pits. All open pits and ponds which contain saltwater must be fenced. All pits and ponds which contain oil must be fenced, screened, and netted. This is not to be construed as requiring the fencing, screening, or netting of a dri",
         "document_id": 1,
         "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-        "score": 0.659,
+        "score": 0.582,
         "columns": null,
         "rows": null
        },
@@ -4618,7 +5282,7 @@
         "snippet": "CHAPTER 43-02-03 OIL AND GAS CONSERVATION Section 43-02-03-01 Definitions 43-02-03-02 Scope of Chapter 43-02-03-03 Promulgation of Rules, Regulations, or Orders [Repealed] 43-02-03-04 Emergency Rule, Regulation, or Order [Repealed] 43-02-03-05 Enforcement of Laws, Rules, and Regulations Dealing With",
         "document_id": 1,
         "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-        "score": 0.282,
+        "score": 0.222,
         "columns": null,
         "rows": null
        },
@@ -4629,7 +5293,7 @@
         "snippet": "43-02-03-53.3. Saltwater handling facility construction and operation requirements - Bond (cont.) manner as to prevent leaks, spills, and fires. Discharged liquids or brines must be properly removed and may not be allowed to remain standing within or outside of any diked areas. All such incidents mu",
         "document_id": 1,
         "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-        "score": 0.596,
+        "score": 0.462,
         "columns": null,
         "rows": null
        },
@@ -4637,10 +5301,10 @@
         "n": 4,
         "kind": "document",
         "title": "NDAC 43-02-03 Oil and Gas Conservation (incl. 43-02-03-60.2 flaring)",
-        "snippet": "43-02-03-53.3. Saltwater handling facility construction and operation requirements - Bond requirement. 1. Before construction of a saltwater handling facility, saltwater handling facility site, or access road begins, the operator shall file with the director a surety bond or cash bond conditioned up",
+        "snippet": "43-02-03-19.3. Earthen pits and receptacles. Except as otherwise provided in this section and sections 43-02-03-19.4, 43-02-03-19.5, and 43-02-03-51.3, no saltwater, drilling mud, crude oil, waste oil, or other waste may be stored in earthen pits or open receptacles except in an emergency and upon a",
         "document_id": 1,
         "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-        "score": 0.556,
+        "score": 0.456,
         "columns": null,
         "rows": null
        },
@@ -4648,16 +5312,16 @@
         "n": 5,
         "kind": "document",
         "title": "NDAC 43-02-03 Oil and Gas Conservation (incl. 43-02-03-60.2 flaring)",
-        "snippet": "43-02-03-53.2. Saltwater handling facility siting. All saltwater handling facilities must be sited in such a fashion that they are not located in a geologically or hydrologically sensitive area. History: Effective October 1, 2016. General Authority: NDCC 38-08-04 Law Implemented: NDCC 38-08-04",
+        "snippet": "43-02-03-53.3. Saltwater handling facility construction and operation requirements - Bond requirement. 1. Before construction of a saltwater handling facility, saltwater handling facility site, or access road begins, the operator shall file with the director a surety bond or cash bond conditioned up",
         "document_id": 1,
         "source_url": "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-        "score": 0.522,
+        "score": 0.444,
         "columns": null,
         "rows": null
        }
       ],
-      "trace_id": "3cc18ea4ff74e768",
-      "cost_usd": 0.000864
+      "trace_id": "ac455f2b55e9f845",
+      "cost_usd": 0.000954
      },
      "checks": {
       "answered": true,
@@ -4680,8 +5344,8 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.47,
-      "answer": "The county that produced the most gas in 2024 was McKenzie County (county code 053), with a total production of 5,332,227 thousand cubic feet (mcf) of gas [1].",
+      "secs": 4.05,
+      "answer": "The county that produced the most gas in 2024 was McKenzie County (county code 053), with a total production of 5,332,227 thousand cubic feet (mcf) [1].",
       "answered": true,
       "route": "SQL",
       "citations": [
@@ -4705,8 +5369,8 @@
         ]
        }
       ],
-      "trace_id": "3bbe25dac6832a32",
-      "cost_usd": 0.0006
+      "trace_id": "e936fc9177da0e45",
+      "cost_usd": 0.000614
      },
      "checks": {
       "answered": true,
@@ -4719,13 +5383,13 @@
      "answerable": false,
      "got": {
       "status": 200,
-      "secs": 1.98,
+      "secs": 2.49,
       "answer": "The radar's data and documents don't contain the answer to this question.",
       "answered": false,
       "route": "NONE",
       "citations": [],
-      "trace_id": "42ad70d299c420a1",
-      "cost_usd": 0.000342
+      "trace_id": "66a763338ee37c93",
+      "cost_usd": 0.000352
      },
      "checks": {
       "answered": true
@@ -4745,7 +5409,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 3.57,
+      "secs": 3.99,
       "answer": "McKenzie County wells produced 5,332,227 thousand cubic feet (mcf) of gas in 2024 [1].",
       "answered": true,
       "route": "SQL",
@@ -4754,7 +5418,7 @@
         "n": 1,
         "kind": "database",
         "title": "Database query (1 rows)",
-        "snippet": "SELECT ROUND(SUM(p.gas_mcf)) AS gas_mcf FROM production_monthly p\nJOIN wells w ON w.api_number = p.api_number\nWHERE w.county_code = '053'\nAND p.production_month >= '2024-01-01'\nAND p.production_month < '2025-01-01'",
+        "snippet": "SELECT ROUND(SUM(p.gas_mcf)) AS gas_mcf FROM production_monthly p JOIN wells w ON w.api_number = p.api_number WHERE w.county_code = '053' AND p.production_month >= '2024-01-01' AND p.production_month < '2025-01-01'",
         "document_id": null,
         "source_url": null,
         "score": null,
@@ -4768,8 +5432,8 @@
         ]
        }
       ],
-      "trace_id": "bc7b948067f79172",
-      "cost_usd": 0.000585
+      "trace_id": "0bf27e813fdf413b",
+      "cost_usd": 0.000599
      },
      "checks": {
       "answered": true,
@@ -4789,7 +5453,7 @@
      ],
      "got": {
       "status": 200,
-      "secs": 2.22,
+      "secs": 2.64,
       "answer": "North Dakota law allows associated gas to be flared for one year from the well's first-production date, subject to Industrial Commission rules. After that period, flaring must cease unless a listed alternative or applicable exemption applies. The clock starts at first production, not the spud date. [1]",
       "answered": true,
       "route": "DOCS",
@@ -4806,7 +5470,7 @@
         "rows": null
        }
       ],
-      "trace_id": "4f0e63d811e85874",
+      "trace_id": "432b0065e74d3e1c",
       "cost_usd": 0.0
      },
      "checks": {
