@@ -164,7 +164,16 @@ Snowflake…); the weeks stay the same.
   pass.
 - **Write:** a one-page security and data-flow sheet: what data goes where, which models see it,
   how long it's kept, who can access it.
-- **Status:** not started.
+- **Status:** built:
+  - `/mcp` (`api/mcp.py`): the official MCP client connects to it, lists the three tools and
+    calls them.
+  - API keys with daily quotas (`api/keys.py`).
+  - Five injection cases (`eval/injection.jsonl`).
+  - [docs/security.md](security.md).
+  - On the live site before the fixes, the pipeline resisted 2 of 4 injection cases and the
+    agent 1 of 4. The SQL model passed constants off as database results ("9999 wells"). Model-
+    written SQL must now read a table and return no constants.
+  - Still to do: the live results after the deploy, and the planted-passage case on the laptop.
 
 ### Week 6: onboard a "second customer"
 

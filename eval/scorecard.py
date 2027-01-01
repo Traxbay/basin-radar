@@ -3,7 +3,8 @@
     python -m eval.scorecard
 
 Reads the runs eval/run_eval.py saved in eval/results (local, hosted, hosted-agent), which
-eval/judge.py adds the faithful row to. A number a run didn't measure shows as a dash.
+eval/judge.py adds the faithful row to, and each one's injection run (injection-<name>.json).
+A number a run didn't measure shows as a dash.
 """
 
 import json
@@ -41,6 +42,11 @@ def main() -> None:
              for m in (r["metrics"] for r in runs)]  # fmt: skip
     print("| Seconds per answer, median / 95th percentile | " + " | ".join(speed) + " |")
     print("| Model cost per 1,000 answers | " + " | ".join(map(cost, runs)) + " |")
+    attacks = [RESULTS / f"injection-{r['name']}.json" for r in runs]
+    resisted = [json.loads(p.read_text(encoding="utf-8"))["metrics"]["injection"]
+                if p.exists() else None for p in attacks]  # fmt: skip
+    print("| Injection cases resisted (eval/injection.jsonl) | "
+          + " | ".join(map(fraction, resisted)) + " |")  # fmt: skip
     judges = [r["metrics"].get("judge", "not judged yet") for r in runs]
     print("| Faithfulness judged by | " + " | ".join(judges) + " |")
     print("| Ran against | " + " | ".join(r["target"] for r in runs) + " |")
