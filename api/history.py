@@ -16,16 +16,17 @@ from datetime import timedelta
 from sqlalchemy import Engine, text
 
 from api.router import bedrock_messages, generate
+from ingest.dataset import D
 
 KEEP = 20  # messages kept verbatim after a compaction
 COMPACT_AT = 30  # compact once past this, not every turn: each compaction is an extra LLM call
 EXPIRE_AFTER = timedelta(days=30)  # a conversation idle this long is never loaded, then deleted
 
-SUMMARY_PROMPT = """Summarize this conversation with a North Dakota oil and gas assistant in at
+SUMMARY_PROMPT = f"""Summarize this conversation with a {D['region']} oil and gas assistant in at
 most 120 words. Keep every operator, well, county, formation, date range and number that was
 asked about or answered, so later questions can refer back to them. Output only the summary.
 
-{transcript}"""
+{{transcript}}"""
 
 
 def load(engine: Engine, session_id: str) -> list[dict]:

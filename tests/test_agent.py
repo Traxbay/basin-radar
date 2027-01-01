@@ -165,7 +165,7 @@ def test_an_answer_it_did_not_look_up_gets_a_reminder_and_never_ships_unsourced(
 
 def test_the_fixed_answers_still_come_first(monkeypatch):
     fixed = main.AskResponse(answer="One year [1].", answered=True, route="DOCS", citations=[])
-    monkeypatch.setattr(main, "answer_flaring_duration", lambda q: fixed)
+    monkeypatch.setattr(main, "answer_reviewed", lambda q: fixed)
     untouched = ScriptedAgent([])
     body = ask(monkeypatch, untouched, "How long can a well flare its gas?")
     assert body["answer"] == "One year [1]." and untouched.calls == []

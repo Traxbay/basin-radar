@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+import textwrap
 import time
 from datetime import date
 from decimal import Decimal
@@ -14,6 +15,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
 from ingest import ai, trace
+from ingest.dataset import COUNTIES, D
 from ingest.db import readonly_engine
 
 log = logging.getLogger("uvicorn.error")  # uvicorn's logger, so lines show in docker logs
@@ -26,13 +28,13 @@ NO_SQL = "NO_SQL"  # the model's way to say the tables can't answer
 
 # Sent fresh on every call, never stored in the chat history (api/history.py).
 SYSTEM_PROMPT = (
-    "You are Basin Radar, an assistant for North Dakota oil and gas data and regulations. "
+    f"You are Basin Radar, an assistant for {D['region']} oil and gas data and regulations. "
     "Earlier turns of the conversation, if any, come before the current request: use them to "
     "resolve follow-ups such as 'what about 2022?' or 'that operator'. Follow the current "
     "request's instructions and output format exactly."
 )
 
-ROUTER_PROMPT = """Classify the question for a North Dakota oil and gas assistant.
+ROUTER_PROMPT = f"""Classify the question for a {D['region']} oil and gas assistant.
 Reply with exactly one word:
 SQL    - needs numbers, lists or facts from the database: counts, totals, rankings, time series,
          or details of wells (depth, field, formation, location, status, dates), permits,
@@ -40,10 +42,26 @@ SQL    - needs numbers, lists or facts from the database: counts, totals, rankin
 DOCS   - needs regulation text: rules, requirements, definitions, deadlines, exemptions
 HYBRID - needs both
 
-Question: {q}
+Question: {{q}}
 Label:"""
 
-SQL_PROMPT = """Write ONE PostgreSQL SELECT query that answers the question.
+
+def braces(s: str) -> str:
+    """Dataset text inside a str.format template."""
+    return s.replace("{", "{{").replace("}", "}}")
+
+
+EXAMPLES = "\n\n".join(f"Question: {e['question']}\nSQL: {e['sql']}" for e in D["sql_example"])
+# each note indented and wrapped like the rest of the table descriptions
+COUNTY_LIST = ", ".join(f"{code} {name}" for code, name in COUNTIES.items())
+NOTES = "\n".join(
+    textwrap.fill(line.replace("{counties}", COUNTY_LIST), 96, initial_indent="  ",
+                  subsequent_indent="  ", break_on_hyphens=False)
+    for line in D["wells_notes"].splitlines()
+)  # fmt: skip
+
+SQL_PROMPT = (
+    """Write ONE PostgreSQL SELECT query that answers the question.
 
 Tables:
 operators(id, canonical_name, aliases text[])
@@ -51,15 +69,12 @@ wells(api_number PRIMARY KEY (there is no id column), county_code, well_name,
       operator_id -> operators.id, spud_date date, status, field_name, formation,
       total_depth_ft (measured depth along the wellbore, including the horizontal lateral),
       tvd_ft (true vertical depth), latitude, longitude)
-  formation is 'Bakken' or 'Three Forks'; depths are NULL for wells not yet drilled
-  county_code is a 3-digit code: 007 Billings, 013 Burke, 023 Divide, 025 Dunn, 053 McKenzie,
-  061 Mountrail, 089 Stark, 105 Williams
-  status is one of: Active, Inactive, Permitted, Confidential, Plugged & Abandoned
+{notes}
 permits(permit_number, api_number -> wells.api_number, operator_id -> operators.id,
-        filed_date date, approved_date date, county text (a name such as 'McKenzie'))
+        filed_date date, approved_date date, county text (a name such as '{county}'))
 production_monthly(api_number -> wells.api_number, production_month date (1st of month),
                    oil_bbl, gas_mcf, water_bbl, days_on)
-eia_crude_production_monthly(area_code ('SND' = North Dakota), production_month date,
+eia_crude_production_monthly(area_code ('{eia_area}' = {region}), production_month date,
                              oil_mbbl (thousand barrels, statewide official total))
 
 Rules:
@@ -87,39 +102,15 @@ Rules:
   of the conversation asks for.
 
 Examples:
-Question: How many wells did Coteau Hydrocarbons spud in 2019?
-SQL: SELECT COUNT(*) AS wells_spudded FROM wells w JOIN operators o ON o.id = w.operator_id
-WHERE o.canonical_name ILIKE '%coteau%' AND w.spud_date >= '2019-01-01'
-AND w.spud_date < '2020-01-01'
-
-Question: Which county produced the most gas in 2023?
-SQL: SELECT w.county_code, ROUND(SUM(p.gas_mcf)) AS gas_mcf FROM production_monthly p
-JOIN wells w ON w.api_number = p.api_number WHERE p.production_month >= '2023-01-01'
-AND p.production_month < '2024-01-01' GROUP BY w.county_code ORDER BY gas_mcf DESC LIMIT 1
-
-Question: What is the newest well in Burke County?
-SQL: SELECT w.well_name, w.api_number, o.canonical_name AS operator, w.county_code,
-w.field_name, w.formation, w.spud_date, w.total_depth_ft, w.tvd_ft FROM wells w
-JOIN operators o ON o.id = w.operator_id WHERE w.county_code = '013'
-ORDER BY w.spud_date DESC NULLS LAST LIMIT 1
-
-Question: Which well has the greatest true vertical depth?
-SQL: SELECT w.well_name, w.api_number, o.canonical_name AS operator, w.county_code,
-w.field_name, w.formation, w.total_depth_ft, w.tvd_ft FROM wells w
-JOIN operators o ON o.id = w.operator_id ORDER BY w.tvd_ft DESC NULLS LAST LIMIT 1
-
-Question: Which county has the most plugged wells?
-SQL: SELECT w.county_code, COUNT(*) AS plugged_wells FROM wells w
-WHERE w.status = 'Plugged & Abandoned' GROUP BY w.county_code ORDER BY plugged_wells DESC LIMIT 1
-
-Question: How many permits did each operator file in Dunn County in 2022?
-SQL: SELECT o.canonical_name AS operator, COUNT(*) AS permits_filed FROM permits pe
-JOIN operators o ON o.id = pe.operator_id WHERE pe.county = 'Dunn'
-AND pe.filed_date >= '2022-01-01' AND pe.filed_date < '2023-01-01'
-GROUP BY o.canonical_name ORDER BY permits_filed DESC
+{examples}
 {retry}
 Question: {q}
-SQL:"""
+SQL:""".replace("{notes}", braces(NOTES))
+    .replace("{county}", braces(D["county_example"]))
+    .replace("{eia_area}", D["eia"]["area"])
+    .replace("{region}", D["region"])
+    .replace("{examples}", braces(EXAMPLES))
+)
 
 
 def generate(
@@ -279,16 +270,6 @@ def clean_sql(raw: str, question: str) -> str:
     return sql
 
 
-COUNTIES = {
-    "007": "Billings",
-    "013": "Burke",
-    "023": "Divide",
-    "025": "Dunn",
-    "053": "McKenzie",
-    "061": "Mountrail",
-    "089": "Stark",
-    "105": "Williams",
-}
 # columns whose filter values must come from the question, never from the model's imagination
 FILTER_COLUMNS = r"county_code|county|formation|field_name|status"
 TABLES = r"wells|operators|permits|production_monthly|eia_crude_production_monthly"

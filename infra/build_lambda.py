@@ -15,7 +15,7 @@ import zipfile
 from pathlib import Path
 
 ZIP = Path("dist/lambda.zip")
-SOURCES = ["api", "ingest"]  # the API imports only these two packages of ours
+SOURCES = ["api", "ingest", "datasets"]  # what the API imports and reads of ours
 SKIP = {"__pycache__", "tests"}
 
 

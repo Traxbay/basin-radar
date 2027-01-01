@@ -1,0 +1,41 @@
+# A made-up second customer, for tests/test_dataset.py: its exports are shaped unlike North
+# Dakota's (other column names, county names without codes, 10-digit API numbers, US dates,
+# production in year and month columns). Every row is invented.
+region = "Example State"
+regulations = "Example State oil and gas rules (Title 99)"
+section_number = '99\.\d+'
+well_name = '''[A-Z][a-z]+ Unit \d+'''
+well_name_example = "Alder Unit 1"
+wells_notes = """county_code is a 3-digit code: {counties}
+status is one of: Producing, Shut In, Plugged"""
+county_example = "Birch"
+
+[counties]
+"001" = "Alder"
+"003" = "Birch"
+
+[eia]
+series = "MCRFPXX1"
+area = "SXX"
+
+[data]
+wells = "tests/fixtures/second-customer/wells.csv"
+production = "tests/fixtures/second-customer/production.csv"
+
+[columns]
+"api_well_number" = "api_number"
+"operator_name" = "operator_raw"
+"county_name" = "county"
+"spud" = "spud_date"
+"well_status" = "status"
+"pool" = "field_name"
+"measured_depth" = "total_depth_ft"
+"oil" = "oil_bbl"
+"gas" = "gas_mcf"
+"water" = "water_bbl"
+"days" = "days_on"
+
+[[sql_example]]
+question = "How many wells are producing in Birch County?"
+sql = """SELECT COUNT(*) AS producing_wells FROM wells w
+WHERE w.county_code = '003' AND w.status = 'Producing'"""

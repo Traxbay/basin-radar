@@ -1,4 +1,10 @@
 # ingest/ndic.py
+"""Load a state's exports (wells, monthly production, permits) into the radar's tables.
+
+Column names are matched after lowercasing and spaces to "_": the usual spellings below, and
+the dataset's own [columns] (datasets/<name>.toml) on top. ingest/load.py runs all three.
+"""
+
 import re
 import sys
 from collections.abc import Iterable
@@ -8,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 from sqlalchemy import Connection, Engine, text
 
+from ingest.dataset import D
 from ingest.db import engine_from_env
 
 MATCH_THRESHOLD = 0.8  # name-key similarity to treat two spellings as one operator
@@ -22,6 +29,11 @@ COLUMN_ALIASES = {
     "well": "well_name",
     "well_name": "well_name",
     "county": "county",
+    "county_code": "county_code",
+    "status": "status",
+    "formation": "formation",
+    "latitude": "latitude",
+    "longitude": "longitude",
     "spud_date": "spud_date",
     "field": "field_name",
     "total_depth_(ft)": "total_depth_ft",
@@ -39,14 +51,33 @@ COLUMN_ALIASES = {
 }
 
 
-def normalize(df: pd.DataFrame) -> pd.DataFrame:
+def normalize(df: pd.DataFrame, ds: dict = D) -> pd.DataFrame:
+    """The radar's column names; county codes and names filled in from each other, and
+    production months from separate year and month columns, when an export has only one."""
     df = df.rename(columns={c: c.strip().lower().replace(" ", "_") for c in df.columns})
-    return df.rename(columns={k: v for k, v in COLUMN_ALIASES.items() if k in df.columns})
+    aliases = COLUMN_ALIASES | ds["columns"]
+    df = df.rename(columns={k: v for k, v in aliases.items() if k in df.columns})
+    counties = ds["counties"]
+    if "county" in df and "county_code" not in df:
+        codes = {name.lower(): code for code, name in counties.items()}
+        df["county_code"] = df["county"].str.strip().str.lower().map(codes)
+        unknown = sorted(set(df.loc[df["county_code"].isna() & df["county"].notna(), "county"]))
+        if unknown:  # never guess: add them to the dataset's [counties]
+            raise ValueError(f"counties not in the dataset's [counties]: {unknown[:10]}")
+    if "county_code" in df and "county" not in df:
+        df["county"] = df["county_code"].map(counties)
+    if "production_month" not in df and {"year", "month"} <= set(df):
+        df["production_month"] = df["year"] + "-" + df["month"].str.zfill(2) + "-01"
+    return df
 
 
 def format_api(raw: str) -> str:
-    """Normalize to 33-053-01234-00-00 form. Fail loudly, never guess silently."""
+    """Normalize to 33-053-01234-00-00 form. Fail loudly, never guess silently. A 10-digit
+    number (state, county, well, as many states publish it) gets the -00-00 of the original
+    wellbore."""
     digits = "".join(ch for ch in str(raw) if ch.isdigit())
+    if len(digits) == 10:
+        digits += "0000"
     if len(digits) != 14:
         raise ValueError(f"unexpected API length {len(digits)}: {raw!r}")
     return f"{digits[0:2]}-{digits[2:5]}-{digits[5:10]}-{digits[10:12]}-{digits[12:14]}"
@@ -101,10 +132,16 @@ def resolve_operators(conn: Connection, names: Iterable[str]) -> dict[str, int]:
     return ids
 
 
-def load(path: Path, engine: Engine) -> int:
-    df = normalize(pd.read_csv(path, dtype=str))
+def dates(column: pd.Series) -> pd.Series:
+    """Any date format pandas reads (2024-01-31, 01/31/2024, 2024-01) as dates; blank as NULL."""
+    return pd.to_datetime(column, format="mixed").dt.date
+
+
+def load(path: Path, engine: Engine, ds: dict = D) -> int:
+    df = normalize(pd.read_csv(path, dtype=str), ds)
     df["api_number"] = df["api_number"].map(format_api)
-    df["spud_date"] = pd.to_datetime(df["spud_date"]).dt.date
+    if "spud_date" in df:
+        df["spud_date"] = dates(df["spud_date"])
     # optional in real exports: absent columns load as NULL instead of failing
     extra = ["field_name", "formation", "total_depth_ft", "tvd_ft", "latitude", "longitude"]
     cols = ["api_number", "well_name", "county_code", "operator_raw", "spud_date", "status", *extra]
@@ -121,7 +158,8 @@ def load(path: Path, engine: Engine) -> int:
             INSERT INTO wells
                 (api_number, well_name, county_code, state_code, operator_id, spud_date, status,
                  field_name, formation, total_depth_ft, tvd_ft, latitude, longitude)
-            VALUES (:api_number, :well_name, :county_code, '33', :operator_id, :spud_date,
+            VALUES (:api_number, :well_name, :county_code, left(:api_number, 2), :operator_id,
+                    :spud_date,
                     :status, :field_name, :formation, CAST(:total_depth_ft AS integer),
                     CAST(:tvd_ft AS integer), CAST(:latitude AS numeric),
                     CAST(:longitude AS numeric))
@@ -138,10 +176,12 @@ def load(path: Path, engine: Engine) -> int:
     return len(params)
 
 
-def load_production(path: Path, engine: Engine) -> int:
+def load_production(path: Path, engine: Engine, ds: dict = D) -> int:
     """Upsert monthly production. Wells must be loaded first (foreign key)."""
-    df = normalize(pd.read_csv(path, dtype=str))
+    df = normalize(pd.read_csv(path, dtype=str), ds)
     df["api_number"] = df["api_number"].map(format_api)
+    months = pd.to_datetime(df["production_month"], format="mixed")
+    df["production_month"] = months.dt.to_period("M").dt.to_timestamp().dt.date  # the 1st
     cols = ["api_number", "production_month", "oil_bbl", "gas_mcf", "water_bbl", "days_on"]
     rows = df[cols].drop_duplicates(["api_number", "production_month"])
     rows = rows.astype(object).where(rows.notna(), None)
@@ -163,12 +203,14 @@ def load_production(path: Path, engine: Engine) -> int:
     return len(params)
 
 
-def load_permits(path: Path, engine: Engine) -> int:
+def load_permits(path: Path, engine: Engine, ds: dict = D) -> int:
     """Upsert drilling permits on permit_number. Wells must be loaded first (foreign key)."""
-    df = normalize(pd.read_csv(path, dtype=str))
+    df = normalize(pd.read_csv(path, dtype=str), ds)
     df["api_number"] = df["api_number"].map(format_api)
+    for c in {"filed_date", "approved_date"} & set(df):
+        df[c] = dates(df[c])
     cols = ["permit_number", "api_number", "operator_raw", "filed_date", "approved_date"]
-    rows = df[[*cols, "county", "source_url"]].drop_duplicates("permit_number")
+    rows = df.reindex(columns=[*cols, "county", "source_url"]).drop_duplicates("permit_number")
     rows = rows.astype(object).where(rows.notna(), None)
     with engine.begin() as conn:
         op_ids = resolve_operators(conn, rows["operator_raw"].value_counts().index)

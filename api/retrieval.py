@@ -9,8 +9,10 @@ import re
 
 from sqlalchemy import Connection, text
 
-# a section number as the regulations print it: 38-08-06.4, 43-02-03-60.2
-SECTION_REF = re.compile(r"\b\d{2}-\d{2}-\d{2}(?:-\d+)?(?:\.\d+)?\b")
+from ingest.dataset import D
+
+# a section number as the dataset's regulations print it: 38-08-06.4, 43-02-03-60.2
+SECTION_REF = re.compile(rf"\b{D['section_number']}\b")
 POOL = 40  # candidates per list before fusing
 RRF_K = 60  # standard reciprocal-rank-fusion constant: damps the weight of top ranks
 

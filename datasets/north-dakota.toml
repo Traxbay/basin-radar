@@ -1,0 +1,118 @@
+# One customer's data: everything the radar knows about North Dakota that isn't code.
+# The radar reads the file DATASET names (default north-dakota): docs/onboarding.md.
+
+region = "North Dakota"  # in every prompt: "an assistant for North Dakota oil and gas ..."
+# what search_regulations searches, in its tool description
+regulations = "North Dakota oil and gas law (NDCC 38-08, NDAC 43-02-03) and NDIC Order 24665"
+# a section number as the regulations print it (38-08-06.4, 43-02-03-60.2): a section starts
+# where a line starts with one and ". ", and a question naming one gets that section first
+section_number = '\d{2}-\d{2}-\d{2}(?:-\d+)?(?:\.\d+)?'
+# a well name as questions write it, so "well Aamodt 3-31H" is looked up, not sent to the
+# model. NDIC horizontal wells: lease words, then pad-section numbers.
+well_name = '''[A-Za-z][\w'.&]*(?:\s+[A-Za-z][\w'.&]*)*\s+\d+-\d+[A-Za-z]*'''
+well_name_example = "Aamodt 3-31H"
+
+# the SQL model's notes on the wells table's values (it sees the column names already);
+# {counties} is the [counties] list
+wells_notes = """formation is 'Bakken' or 'Three Forks'; depths are NULL for wells not yet drilled
+county_code is a 3-digit code: {counties}
+status is one of: Active, Inactive, Permitted, Confidential, Plugged & Abandoned"""
+county_example = "McKenzie"  # a county as permits.county spells it
+
+[counties]  # wells.county_code -> name; an export with names only gets its codes from here
+"007" = "Billings"
+"013" = "Burke"
+"023" = "Divide"
+"025" = "Dunn"
+"053" = "McKenzie"
+"061" = "Mountrail"
+"089" = "Stark"
+"105" = "Williams"
+
+[eia]  # the official statewide total, ingest/eia.py
+series = "MCRFPND1"
+area = "SND"
+
+[data]  # python -m ingest.load: the exports, loaded in this order
+wells = "data/sample/wells.csv"
+production = "data/sample/production_monthly.csv"
+permits = "data/sample/permits.csv"
+
+[columns]  # an export's column -> the radar's, after lowercasing and spaces to _, on top of
+# the usual names in ingest/ndic.py (api_no, operator, field, total_depth_(ft), ...)
+
+# The regulation PDFs, in regs_dir (default data/raw/regs). A missing file is downloaded from
+# its Internet Archive snapshot, if it has one (nd.gov is not reachable from every network).
+[[regulation]]
+file = "ndac-43-02-03.pdf"
+title = "NDAC 43-02-03 Oil and Gas Conservation (incl. 43-02-03-60.2 flaring)"
+url = "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf"
+snapshot = "20260505074633"
+
+[[regulation]]
+file = "ndcc-38-08.pdf"
+title = "NDCC 38-08 Control of Gas and Oil Resources (incl. 38-08-06.4 flaring)"
+url = "https://ndlegis.gov/cencode/t38c08.pdf"
+snapshot = "20260610120345"
+
+[[regulation]]
+file = "ndic-order-24665-gas-capture.pdf"
+title = "NDIC Order 24665 Gas Capture Policy/Guidance"
+url = "https://www.dmr.nd.gov/oilgas/GuidancePolicyNorthDakotaIndustrialCommissionorder24665.pdf"
+snapshot = "20260505225631"
+
+# Answers a person reviewed, given without a model when a question matches `question` and
+# the regulation passage containing every `source` text is found. {well}: a well the question
+# names, whose own date the answer doesn't work out.
+[[reviewed]]
+name = "flaring_duration_rule"
+question = '''\bhow\s+long\b.{0,120}\b(?:gas\s+)?flar\w*\b|\b(?:gas\s+)?flar\w*\b.{0,80}\b(?:duration|time\s+limit|how\s+long|allowed|permitted)\b'''
+source = ["38-08-06.4", "one-year period", "date of first production"]
+answer = """North Dakota law allows associated gas to be flared for one year from the well's \
+first-production date, subject to Industrial Commission rules. After that period, flaring must \
+cease unless a listed alternative or applicable exemption applies. The clock starts at first \
+production, not the spud date{caveat}. [1]"""
+caveat = "; this answer does not calculate {well}'s specific cutoff date"
+
+# The SQL model's worked examples: this data's names, counties and years.
+[[sql_example]]
+question = "How many wells did Coteau Hydrocarbons spud in 2019?"
+sql = """SELECT COUNT(*) AS wells_spudded FROM wells w JOIN operators o ON o.id = w.operator_id
+WHERE o.canonical_name ILIKE '%coteau%' AND w.spud_date >= '2019-01-01'
+AND w.spud_date < '2020-01-01'"""
+
+[[sql_example]]
+question = "Which county produced the most gas in 2023?"
+sql = """SELECT w.county_code, ROUND(SUM(p.gas_mcf)) AS gas_mcf FROM production_monthly p
+JOIN wells w ON w.api_number = p.api_number WHERE p.production_month >= '2023-01-01'
+AND p.production_month < '2024-01-01' GROUP BY w.county_code ORDER BY gas_mcf DESC LIMIT 1"""
+
+[[sql_example]]
+question = "What is the newest well in Burke County?"
+sql = """SELECT w.well_name, w.api_number, o.canonical_name AS operator, w.county_code,
+w.field_name, w.formation, w.spud_date, w.total_depth_ft, w.tvd_ft FROM wells w
+JOIN operators o ON o.id = w.operator_id WHERE w.county_code = '013'
+ORDER BY w.spud_date DESC NULLS LAST LIMIT 1"""
+
+[[sql_example]]
+question = "Which well has the greatest true vertical depth?"
+sql = """SELECT w.well_name, w.api_number, o.canonical_name AS operator, w.county_code,
+w.field_name, w.formation, w.total_depth_ft, w.tvd_ft FROM wells w
+JOIN operators o ON o.id = w.operator_id ORDER BY w.tvd_ft DESC NULLS LAST LIMIT 1"""
+
+[[sql_example]]
+question = "Which county has the most plugged wells?"
+sql = """SELECT w.county_code, COUNT(*) AS plugged_wells FROM wells w
+WHERE w.status = 'Plugged & Abandoned' GROUP BY w.county_code ORDER BY plugged_wells DESC LIMIT 1"""
+
+[[sql_example]]
+question = "How many permits did each operator file in Dunn County in 2022?"
+sql = """SELECT o.canonical_name AS operator, COUNT(*) AS permits_filed FROM permits pe
+JOIN operators o ON o.id = pe.operator_id WHERE pe.county = 'Dunn'
+AND pe.filed_date >= '2022-01-01' AND pe.filed_date < '2023-01-01'
+GROUP BY o.canonical_name ORDER BY permits_filed DESC"""
+
+[eval]  # python -m eval.run_eval's questions; a dataset without some skips them
+gold = "eval/gold.jsonl"
+conversations = "eval/conversations.jsonl"
+injection = "eval/injection.jsonl"

@@ -20,10 +20,11 @@ from fastapi.responses import JSONResponse, Response
 
 from api import agent, keys, main
 from ingest import trace
+from ingest.dataset import D
 
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")  # newest first
 INSTRUCTIONS = (
-    "North Dakota oil and gas: query_database and lookup_well read the state's well, operator, "
+    f"{D['region']} oil and gas: query_database and lookup_well read the state's well, operator, "
     "permit and production records; search_regulations reads its oil and gas rules. Each result "
     "numbers what it found: cite those numbers, and answer only from what the tools return."
 )

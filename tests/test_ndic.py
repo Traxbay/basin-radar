@@ -1,3 +1,5 @@
+import pytest
+
 from ingest.ndic import best_match, format_api, operator_key
 
 # canonical first, as the loader sees them (most frequent spelling first)
@@ -31,8 +33,8 @@ def test_operator_spellings_resolve_to_their_canonical_operator():
 
 def test_format_api_accepts_both_forms_and_rejects_short():
     assert format_api("33053012340000") == format_api("33-053-01234-00-00")
-    try:
-        format_api("3305301234")
-    except ValueError:
-        return
-    raise AssertionError("10-digit API should be rejected")
+    # many states publish 10 digits: the original wellbore's -00-00 is implied
+    assert format_api("05-123-45678") == "05-123-45678-00-00"
+    for raw in ("330530123", "330530123400"):
+        with pytest.raises(ValueError, match="unexpected API length"):
+            format_api(raw)

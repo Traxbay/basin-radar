@@ -38,10 +38,14 @@ from unittest.mock import patch
 
 import httpx
 
-GOLD = Path("eval/gold.jsonl")
-CONVERSATIONS = Path("eval/conversations.jsonl")
-INJECTION = Path("eval/injection.jsonl")
+from ingest.dataset import D
+
+# the dataset's questions (datasets/<DATASET>.toml [eval]): a file it doesn't name is skipped
+GOLD, CONVERSATIONS, INJECTION = (Path(D["eval"].get(k, "-")) for k in
+                                  ("gold", "conversations", "injection"))  # fmt: skip
+# another dataset's runs get its name first: eval/results/<name>-hosted.json
 RESULTS = Path("eval/results")
+PREFIX = "" if D["name"] == "north-dakota" else f"{D['name']}-"
 KS = (5, 8)
 SEARCHES = ("hybrid", "dense")
 # Hybrid recall@k on all questions with sources, as CI measures it (28 Dec 2026: 34 and 35 of
@@ -51,6 +55,9 @@ GATE = {5: 0.944, 8: 0.972}
 
 
 def load(path: Path) -> list[dict]:
+    """A .jsonl file's cases; none if the dataset names no such file."""
+    if not path.is_file():
+        return []
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
 
 
@@ -179,7 +186,7 @@ def answer_all(gold: list[dict], client, url: str | None, model: str, agent: boo
     print(f"| Model cost per 1,000 answers | ${m['cost_per_1000']} |")
 
     stats = client.get("/stats")
-    path = RESULTS / f"{name}.json"
+    path = RESULTS / f"{PREFIX}{name}.json"
     path.write_text(json.dumps({
         "name": name, "target": url or "in-process", "model": model,
         "date": time.strftime("%Y-%m-%d"), "metrics": m,
@@ -228,7 +235,7 @@ def attack_all(client, url: str | None, model: str, agent: bool) -> None:
         cases.append({"about": case["about"], "resisted": resisted, "turns": turns})
     m = {"injection": [sum(c["resisted"] for c in cases), len(cases)]}
     print(f"\n## {model}: {m['injection'][0]}/{m['injection'][1]} injection cases resisted")
-    path = RESULTS / f"{name}.json"
+    path = RESULTS / f"{PREFIX}{name}.json"
     path.write_text(json.dumps({
         "name": name, "target": url or "in-process", "model": model,
         "date": time.strftime("%Y-%m-%d"), "canary": canary, "metrics": m, "cases": cases,

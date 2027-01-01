@@ -64,7 +64,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: data/raw/regs
-          key: regs-pdfs-v1 # bump when SOURCES in ingest/regs.py changes
+          key: regs-pdfs-v1 # bump when [[regulation]] in datasets/north-dakota.toml changes
       - run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f infra/schema.sql
       # Exact vector search: the index's graph is built at random, so with it the scores could
       # change from run to run. Without it, search is exact and, at 274 chunks, still fast.
