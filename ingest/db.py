@@ -72,6 +72,28 @@ MIGRATIONS = [
         )
         """,
     ),
+    (
+        "003_api_keys",
+        """
+        -- API keys (api/keys.py): each caller's own daily quota for /ask and the MCP tools. Only
+        -- a key's SHA-256 is kept; the key itself is shown once, when it is made. Neither table
+        -- is granted to radar_ro.
+        CREATE TABLE IF NOT EXISTS api_keys (
+            name       TEXT PRIMARY KEY,
+            key_sha256 TEXT NOT NULL UNIQUE,
+            per_day    INTEGER NOT NULL CHECK (per_day > 0),
+            created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+            revoked_at TIMESTAMPTZ
+        );
+        -- requests per caller per UTC day: a key's name, or 'anonymous' for callers without one
+        CREATE TABLE IF NOT EXISTS api_usage (
+            caller   TEXT NOT NULL,
+            day      DATE NOT NULL,
+            requests INTEGER NOT NULL,
+            PRIMARY KEY (caller, day)
+        )
+        """,
+    ),
 ]
 MIGRATION_LOCK = 4_207_119  # any fixed number: the advisory-lock key that serializes migrate()
 

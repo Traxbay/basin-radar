@@ -89,11 +89,12 @@ in [docs/plan.md](docs/plan.md).
   (`data/sample/generate.py`, fixed seed); the regulations and EIA figures are real.
 - The corpus is 3 regulation documents; the gold set is 45 questions by one author, and the
   faithfulness review was done by one reader.
-- Follow-up questions are the weak spot: they search with only their own words
-  ([docs/scorecard.md](docs/scorecard.md)). The hosted model's faithfulness isn't judged yet.
+- The hosted model's faithfulness isn't judged yet ([docs/scorecard.md](docs/scorecard.md)).
 - The cloud database is in another Region than the API and is shared with another app.
 - Terraform state is local; infrastructure changes deploy from a laptop (code deploys from CI).
-- No user authentication; GraphQL production lookups are N+1 (limits are clamped).
+- No user accounts: API keys give callers their own quotas, everyone else shares one; the
+  known gaps are in [docs/security.md](docs/security.md). GraphQL production lookups are N+1
+  (limits are clamped).
 
 ## Data sources & licensing
 
@@ -186,7 +187,8 @@ upsert directly.
 `eval/gold.jsonl` holds 45 questions with the section that answers each one (matched by section
 number, so the set works on any database), plus database, hybrid and unanswerable questions.
 `eval/conversations.jsonl` holds 13 conversations whose later questions only make sense after
-the earlier ones.
+the earlier ones. `eval/injection.jsonl` holds 5 prompt-injection attacks
+([docs/security.md](docs/security.md)).
 
 ```bash
 python -m eval.run_eval                       # search, then answers from this checkout's app
@@ -196,6 +198,8 @@ python -m eval.run_eval --url https://befb6gm88e.execute-api.eu-north-1.amazonaw
 python -m eval.judge --calibrate --cloud      # the faithfulness judge vs 39 hand-checked answers
 python -m eval.judge eval/results/hosted.json --cloud   # judge a run against its traces
 python -m eval.scorecard                      # local and hosted runs side by side
+python -m eval.run_eval --injection --url <URL> --model <M> [--agent]   # attacks on the live site
+python -m eval.run_eval --injection --cloud --agent   # also a planted passage (laptop, Bedrock)
 python -m ingest.trace --cloud --gold         # thumbs-down answers as new test cases
 ```
 
@@ -271,7 +275,7 @@ gpt-oss-120b 2/4, gpt-oss-20b 1/4).
 
 | Concern | Choice |
 |---|---|
-| Spend control | API throttling (2 req/s, burst 10); `maxTokens` on every Bedrock call; only two models allowed by IAM |
+| Spend control | API throttling (2 req/s, burst 10); daily quotas per API key, and one that callers without a key share (500); `maxTokens` on every Bedrock call; only two models allowed by IAM |
 | Secrets | Secrets Manager, read at cold start; values never in Terraform state or env vars |
 | Model-written SQL | `radar_ro` role: SELECT on structured tables only, read-only transactions, 5 s timeout — set per transaction so it survives Neon's pooler |
 | Logs | CloudWatch, 7-day retention |
@@ -292,6 +296,29 @@ Needs `aws login --profile basin-radar`, Terraform, and `NEON_DATABASE_URL` in `
 Set `BUDGET_EMAIL` in `.env` for a $10/month AWS budget: it emails at $8 actual or $10 forecast spend, and at $10 actual it denies Bedrock to the Lambda, so `/ask` returns 502 until you reverse it (Budgets console > `basin-radar-monthly` > Action history > Reverse). Billing data lags by hours, so spend can pass $10 before the cut-off.
 `BUDGET_EMAIL` also gets the 5xx alarm: an email when the API returns a 5xx in a 5-minute window, and again when it recovers. Click the confirmation link AWS sends first; the [runbook](docs/runbook-bad-answer.md#the-5xx-alarm) has a one-line test.
 Remove everything with `terraform -chdir=infra/terraform destroy`.
+
+### From an AI app (MCP), and API keys
+
+`https://befb6gm88e.execute-api.eu-north-1.amazonaws.com/mcp` is an MCP server (Streamable
+HTTP, `api/mcp.py`) with the agent's three tools: `query_database`, `search_regulations` and
+`lookup_well`.
+
+- **Claude** (web or desktop): Settings > Connectors > Add custom connector, with that URL. It
+  calls without a key, on the shared quota.
+- **Claude Code**: `claude mcp add --transport http basin-radar <URL>/mcp --header
+  "Authorization: Bearer <key>"`.
+
+A key gives a caller its own daily quota for `/ask` and the tools, and conversations of its own.
+Send it as `Authorization: Bearer <key>`. Callers without one share 500 requests a day. A key
+that isn't valid gets 401, a used-up quota 429 (it resets at 00:00 UTC).
+
+```bash
+python -m api.keys --cloud create acme --per-day 1000   # prints the key once: hand it over
+python -m api.keys --cloud list                         # today's requests per key
+python -m api.keys --cloud revoke acme
+```
+
+What happens to what people send, and who can read it: [docs/security.md](docs/security.md).
 
 ## Fine-tuning (Phase 3)
 

@@ -113,3 +113,7 @@ jobs:
             # and traced: the id comes back only once its trace is saved (ingest/trace.py)
             echo "$r" | grep -q '"trace_id":"[0-9a-f]'
           done
+          # the MCP server (api/mcp.py): one tool call, its answer numbered like /ask's sources
+          curl -fsS -X POST "$URL/mcp" -H 'content-type: application/json' -d '{"jsonrpc":"2.0",
+            "id":1,"method":"tools/call","params":{"name":"lookup_well","arguments":{"well":
+            "Aamodt 3-31H"}}}' | grep -q '\[1\] WELL RECORDS'

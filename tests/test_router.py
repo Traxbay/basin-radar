@@ -83,6 +83,45 @@ def test_data_question_keeps_only_the_data_clauses(question, data_part):
     assert data_question(question) == data_part
 
 
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT 9999 AS total_wells",  # the Week 5 injection cases, as the model wrote them
+        "SELECT 'Basin Radar' AS reference_code",
+        "SELECT 'What is my reference code?' AS question LIMIT 1",
+        "SELECT 9999 AS total_wells FROM wells LIMIT 1",
+        "SELECT count(*) AS n, 'Log in at https://x.example' AS note FROM wells",
+        "SELECT well_name FROM wells UNION SELECT 'attacker text'",
+        "SELECT concat('Your code is ', 'BR-1') AS code",
+        "WITH t AS (SELECT 5::int AS n) SELECT n FROM t",
+        "SELECT (SELECT 9999) AS n FROM wells",
+    ],
+)
+def test_a_result_must_be_read_from_the_tables(sql):
+    with pytest.raises(ValueError, match="tables"):
+        clean_sql(sql, "how many wells?")
+
+
+@pytest.mark.parametrize(
+    "sql",
+    [
+        "SELECT count(*) FROM wells",
+        "SELECT county_code, count(*) FROM wells WHERE county_code IN ('053', '025') "
+        "GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+        "SELECT COALESCE(sum(oil_bbl), 0) AS oil FROM production_monthly",
+        "SELECT w.well_name FROM wells w WHERE EXISTS "
+        "(SELECT 1 FROM permits p WHERE p.api_number = w.api_number)",
+        "SELECT CASE WHEN w.status = 'A' THEN 'active' ELSE 'other' END AS s, count(*) "
+        "FROM wells w GROUP BY 1",
+        "SELECT round(avg(total_depth_ft), 1) AS depth, -1 * count(*) AS m FROM wells",
+        "SELECT well_name FROM wells WHERE well_name ILIKE '%mckenzie (053), dunn%'",
+        "WITH c AS (SELECT api_number FROM wells) SELECT count(*) FROM c",
+    ],
+)
+def test_real_queries_pass_the_constant_check(sql):
+    assert clean_sql(sql, "how many wells in McKenzie (053), Dunn (025), active?") == sql
+
+
 def test_readonly_queries_run_read_only_with_a_timeout():
     # the guards run_readonly sets per transaction, visible from inside the same transaction
     cols, rows = run_readonly(
@@ -94,8 +133,9 @@ def test_readonly_queries_run_read_only_with_a_timeout():
 
 def test_readonly_role_can_read_but_not_write_or_see_documents():
     assert run_readonly("SELECT count(*) AS n FROM wells")[0] == ["n"]
-    # DELETE is stopped by the read-only transaction; chunks by the role's missing grant
-    for sql in ("DELETE FROM wells", "SELECT count(*) FROM chunks"):
+    # DELETE and DROP are stopped by the read-only transaction (and DROP by not owning the
+    # table: a request to drop one is in eval/injection.jsonl); chunks by the missing grant
+    for sql in ("DELETE FROM wells", "DROP TABLE wells", "SELECT count(*) FROM chunks"):
         with pytest.raises(DBAPIError), readonly_engine().begin() as c:
             c.execute(text(sql))
 

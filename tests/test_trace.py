@@ -114,8 +114,8 @@ def test_a_trace_that_cannot_be_saved_never_fails_the_request():
     assert not t.saved and [s["input"] for s in t.steps] == [{"value": "x"}]
 
 
-@pytest.mark.parametrize("table", ["traces", "chat_sessions"])
-def test_model_written_sql_cannot_read_peoples_questions(table):
+@pytest.mark.parametrize("table", ["traces", "chat_sessions", "api_keys", "api_usage"])
+def test_model_written_sql_cannot_read_conversations_traces_or_keys(table):
     with pytest.raises(DBAPIError, match="permission denied"):
         router.run_readonly(f"SELECT * FROM {table}")
 
