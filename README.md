@@ -33,7 +33,7 @@ Needs Docker, Python 3.14 and [Ollama](https://ollama.com) with `ollama pull lla
 ```bash
 cp .env.example .env && pip install -r requirements.txt
 docker compose up -d        # Postgres + pgvector, Redpanda, the API, the enricher
-python -m ingest.sample     # sample wells/production/permits; regulation PDFs to the enricher
+python -m ingest.load       # sample wells/production/permits; regulation PDFs to the enricher
 ```
 
 Then open http://localhost:8000/ (GraphQL explorer at `/graphql`). From a fresh clone this took
@@ -319,6 +319,14 @@ python -m api.keys --cloud revoke acme
 ```
 
 What happens to what people send, and who can read it: [docs/security.md](docs/security.md).
+
+### Another state's data
+
+Everything about North Dakota that isn't code is in
+[datasets/north-dakota.toml](datasets/north-dakota.toml): counties, how the exports name their
+columns, the regulations, and the SQL model's examples. `DATASET=<name>` serves another file
+instead. Taking a new dataset from raw files to answered questions:
+[docs/onboarding.md](docs/onboarding.md). A 5-minute demo: [docs/demo.md](docs/demo.md).
 
 ## Fine-tuning (Phase 3)
 

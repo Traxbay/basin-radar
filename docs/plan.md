@@ -187,7 +187,18 @@ Snowflake…); the weeks stay the same.
   configuration.
 - **Done when:** following your runbook, a new dataset is answering questions in under a day.
 - **Write:** the onboarding runbook and a 5-minute demo script.
-- **Status:** not started.
+- **Status:** built:
+  - Everything about North Dakota that isn't code is in `datasets/north-dakota.toml`, and the
+    radar serves the dataset `DATASET` names (`ingest/dataset.py`). With North Dakota, every
+    prompt and the sample data's load are byte-for-byte what they were before.
+  - The loader maps other exports' column names, county names without codes, 10-digit API
+    numbers, other date formats and separate year and month columns.
+  - A made-up second state in another export shape (`tests/fixtures/second-customer/`) loads.
+    No North Dakota text is left in its prompts, and the official MCP client looked up one of
+    its wells through `/mcp`.
+  - [docs/onboarding.md](onboarding.md) and [docs/demo.md](demo.md).
+  - Still to do: a real second state, by the runbook, timed (on the laptop, where the models
+    run).
 
 ### Side quests
 

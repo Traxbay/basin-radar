@@ -6,16 +6,17 @@ from datetime import date
 import httpx
 from sqlalchemy import Engine, text
 
+from ingest.dataset import D
 from ingest.db import engine_from_env
 
 BASE = "https://api.eia.gov/v2/petroleum/crd/crpdn/data/"
-# ND field production of crude oil, thousand barrels per month. EIA has no Williston-only
-# series; North Dakota is nearly all Williston output.
-SERIES = "MCRFPND1"
+# the dataset's state field production of crude oil, thousand barrels per month (North Dakota:
+# MCRFPND1; EIA has no Williston-only series, and North Dakota is nearly all Williston output)
+SERIES = D["eia"]["series"]
 
 
-def fetch_north_dakota(months: int = 24) -> list[dict]:
-    """Latest `months` of ND crude production, newest first, as raw EIA records."""
+def fetch(months: int = 24) -> list[dict]:
+    """Latest `months` of the state's crude production, newest first, as raw EIA records."""
     params = {
         "api_key": os.environ["EIA_API_KEY"],
         "frequency": "monthly",
@@ -61,5 +62,5 @@ def load(engine: Engine, records: list[dict]) -> int:
 if __name__ == "__main__":
     months = int(sys.argv[1]) if len(sys.argv) > 1 else 24
     engine = engine_from_env()  # also loads .env, which holds EIA_API_KEY
-    n = load(engine, fetch_north_dakota(months))
-    print(f"loaded {n} months of North Dakota crude production")
+    n = load(engine, fetch(months))
+    print(f"loaded {n} months of {D['region']} crude production")

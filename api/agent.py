@@ -23,6 +23,7 @@ from api.main import (
 )
 from api.router import SYSTEM_PROMPT, bedrock_messages, format_table, jsonable, query_database
 from ingest import ai, trace
+from ingest.dataset import D
 
 MAX_CALLS = 4  # model calls per question: up to 3 rounds of tool calls, then the answer
 LOOK_IT_UP = (
@@ -54,16 +55,15 @@ def tool(name: str, description: str, field: str, about: str) -> dict:
 
 TOOLS = [
     tool("query_database",
-         "Answers one question from the tables of North Dakota wells, operators, permits and "
-         "monthly production. Returns the SQL it ran and the rows.",
+         f"Answers one question from the tables of {D['region']} wells, operators, permits "
+         "and monthly production. Returns the SQL it ran and the rows.",
          "question", "One data question, with every name, county and year written out"),
     tool("search_regulations",
-         "Searches North Dakota oil and gas law (NDCC 38-08, NDAC 43-02-03) and NDIC Order "
-         "24665. Returns the best-matching passages.",
+         f"Searches {D['regulations']}. Returns the best-matching passages.",
          "query", "A section number, or the rule described in words"),
     tool("lookup_well",
-         "Looks up one well by name (such as Aamodt 3-31H) or API number. Returns its record, "
-         "or the closest names if none matches exactly.",
+         f"Looks up one well by name (such as {D['well_name_example']}) or API number. Returns "
+         "its record, or the closest names if none matches exactly.",
          "well", "The well's name or API number"),
 ]  # fmt: skip
 

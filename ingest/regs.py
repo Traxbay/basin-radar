@@ -1,5 +1,5 @@
 # ingest/regs.py
-"""ND flaring / gas-capture rules: download PDFs, extract and clean text, publish.
+"""The dataset's regulations: download PDFs, extract and clean text, publish.
 
 Chunking and embedding live here too; workers/enrich.py applies them when storing.
 """
@@ -14,31 +14,15 @@ import httpx
 from pypdf import PdfReader
 
 from ingest import ai, trace
+from ingest.dataset import D
 
-REGS_DIR = Path("data/raw/regs")
+REGS_DIR = Path(D.get("regs_dir", "data/raw/regs"))  # the dataset's regulation PDFs
 CHUNK_WORDS = 500  # ~650 tokens; nomic-embed-text handles 2048, Titan V2 8192
 OVERLAP_WORDS = 80
 EMBED_BATCH = 32
 
-# file -> (title, official URL, Internet Archive snapshot timestamp).
-# Downloads go through the archive because nd.gov is not reachable from every network.
-SOURCES = {
-    "ndac-43-02-03.pdf": (
-        "NDAC 43-02-03 Oil and Gas Conservation (incl. 43-02-03-60.2 flaring)",
-        "https://ndlegis.gov/information/acdata/pdf/43-02-03.pdf",
-        "20260505074633",
-    ),
-    "ndcc-38-08.pdf": (
-        "NDCC 38-08 Control of Gas and Oil Resources (incl. 38-08-06.4 flaring)",
-        "https://ndlegis.gov/cencode/t38c08.pdf",
-        "20260610120345",
-    ),
-    "ndic-order-24665-gas-capture.pdf": (
-        "NDIC Order 24665 Gas Capture Policy/Guidance",
-        "https://www.dmr.nd.gov/oilgas/GuidancePolicyNorthDakotaIndustrialCommissionorder24665.pdf",
-        "20260505225631",
-    ),
-}
+# file -> (title, official URL, Internet Archive snapshot timestamp or None), from the dataset
+SOURCES = {r["file"]: (r["title"], r["url"], r.get("snapshot")) for r in D["regulation"]}
 
 
 def download(dest: Path = REGS_DIR) -> None:
@@ -48,6 +32,8 @@ def download(dest: Path = REGS_DIR) -> None:
         path = dest / name
         if path.exists():
             continue
+        if not snapshot:
+            raise RuntimeError(f"{path}: missing, and the dataset gives no snapshot to fetch")
         archive_url = f"https://web.archive.org/web/{snapshot}id_/{url}"
         r = httpx.get(archive_url, timeout=120, follow_redirects=True)
         if r.is_error or not r.content.startswith(b"%PDF-"):
@@ -76,8 +62,8 @@ def chunk(text: str, size: int = CHUNK_WORDS, overlap: int = OVERLAP_WORDS) -> l
     return [" ".join(words[i : i + size]) for i in range(0, max(len(words) - overlap, 1), step)]
 
 
-# NDCC / NDAC section heading at line start, e.g. "38-08-06.4. " or "43-02-03-60.2. "
-SECTION_HEADING = re.compile(r"^\d{2}-\d{2}-\d{2}(?:-\d+)?(?:\.\d+)?\. ", re.M)
+# a section heading at line start, e.g. "38-08-06.4. " or "43-02-03-60.2. "
+SECTION_HEADING = re.compile(rf"^{D['section_number']}\. ", re.M)
 
 
 def chunk_sections(text: str, size: int = CHUNK_WORDS, overlap: int = OVERLAP_WORDS) -> list[str]:
@@ -163,7 +149,8 @@ if __name__ == "__main__":
         title, url, _ = SOURCES.get(pdf.name, (pdf.stem, None, None))
         text = extract_text(pdf)
         if engine is None:
-            print(f"{pdf.name}: published {publish('ndic', url, text, 'regulation', title)[:12]}")
+            doc = publish(D["name"], url, text, "regulation", title)
+            print(f"{pdf.name}: published {doc[:12]}")
         else:
-            doc_id, new = store(engine, document("ndic", url, text, "regulation", title))
+            doc_id, new = store(engine, document(D["name"], url, text, "regulation", title))
             print(f"{pdf.name}: stored as document {doc_id}{'' if new else ' (already there)'}")

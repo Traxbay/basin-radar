@@ -153,8 +153,8 @@ def test_flaring_duration_question_with_well_name_routes_to_regulations(monkeypa
     )
     monkeypatch.setattr(
         main,
-        "flaring_duration_source",
-        lambda: {
+        "reviewed_source",
+        lambda spec: {
             "document_id": 1,
             "title": "NDCC 38-08-06.4",
             "source_url": "https://example.invalid/rule",
@@ -172,7 +172,7 @@ def test_flaring_duration_question_with_well_name_routes_to_regulations(monkeypa
 
 def test_flaring_question_that_also_asks_for_data_keeps_its_data_half(monkeypatch):
     # found by the Phase 4 eval: the flaring shortcut used to drop the gas-production half
-    monkeypatch.setattr(main, "flaring_duration_source", lambda: pytest.fail("no shortcut"))
+    monkeypatch.setattr(main, "reviewed_source", lambda spec: pytest.fail("no shortcut"))
     monkeypatch.setattr(main, "classify_route", lambda q, **kw: "HYBRID")
     monkeypatch.setattr(
         main, "query_database", lambda q, **kw: ("SELECT 1", ["gas_mcf"], [(5332227,)])
